@@ -7,13 +7,18 @@ export default function HowPage() {
         <div className="wrap stack">
           <h1>How a night works</h1>
           <p>
-            A host picks one topic. People sit down at a quiet brewery or bar.
-            The night runs about 90 minutes.
+            Each night has one topic and a short video about that topic. The
+            video is posted with the night so people know what it is about
+            before they come.
           </p>
           <p>
-            It starts with a short video or a prompt. Then the host puts up a
-            few questions. The room talks. There is no lecture and no required
-            reading.
+            Thursday nights run 7 to 9 PM. Sunday afternoons run 2 to 4 PM.
+            People sit down at a quiet brewery or bar.
+          </p>
+          <p>
+            The host puts up the topic and the video&apos;s core idea, then the
+            questions that come from the video. The room talks. There is no
+            lecture and no required reading.
           </p>
           <p>
             Some nights use a tablet or TV for the questions, and a phone poll

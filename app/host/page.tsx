@@ -8,14 +8,13 @@ export default function HostPage() {
         <div className="wrap stack">
           <h1>Become a host</h1>
           <p>
-            The plan is to pay a few part-time city hosts so San Diego can have
-            several regular nights a week, then take the same shape to other US
-            cities.
+            Each city has one host running two nights a week: Thursday evening
+            and Sunday afternoon. TWD grows by adding hosts at other venues.
           </p>
           <p>
-            A host owns a regular night. They pick or receive the topic, set up
-            the room, open the deck, and keep the conversation moving for about
-            90 minutes. Aaron K and Bob K still build the decks and hold HQ.
+            A host sets up the room, opens the deck, and keeps the conversation
+            moving. Aaron K picks the topic. The questions come from that
+            night&apos;s video. Aaron K and Bob K hold HQ.
           </p>
           <p>
             If that sounds like work you want, leave your name, email, city, and

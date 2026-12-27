@@ -1,6 +1,8 @@
 import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { adminConfigured } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminLoginPage() {
   return (
     <div className="guest">

@@ -13,7 +13,7 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
           <Link href="/admin/hosts">Hosts</Link>
           <Link href="/admin/venues">Venues</Link>
           <Link href="/admin/nights">Nights</Link>
-          <Link href="/admin/decks">Decks</Link>
+          <Link href="/admin/topics">Topics</Link>
           <Link href="/admin/settings">Settings</Link>
           <Link href="/">Site</Link>
         </nav>

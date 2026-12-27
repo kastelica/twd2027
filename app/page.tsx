@@ -15,9 +15,9 @@ export default async function HomePage() {
         <div className="wrap stack">
           <h1>Thinking While Drinking</h1>
           <p className="lede">
-            Guided conversation nights in San Diego and Phoenix. One topic, a
-            short video or prompt, and about 90 minutes of open talk at a quiet
-            brewery or bar.
+            Guided conversation nights in San Diego and Phoenix. Thursday
+            evenings and Sunday afternoons. One topic, a short video, and open
+            talk at a quiet brewery or bar.
           </p>
           <p>
             About ten years, more than 1,100 public nights. The talk is the
@@ -48,7 +48,7 @@ export default async function HomePage() {
             <p>No nights are on the calendar yet.</p>
           ) : (
             <ul className="night-list">
-              {nights.map((night) => (
+              {nights.slice(0, 6).map((night) => (
                 <li key={night.id}>
                   <Link href={`/nights/${night.id}`}>
                     <div className="night-title">{night.title}</div>

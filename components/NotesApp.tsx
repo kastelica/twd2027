@@ -34,8 +34,8 @@ export function NotesApp({ nightId, hostKey }: { nightId: string; hostKey: strin
   const slideText =
     slide.kind === "welcome"
       ? "Welcome"
-      : slide.kind === "intro"
-        ? "Intro"
+      : slide.kind === "concept"
+        ? slide.topic
         : slide.kind === "close"
           ? "Close"
           : slide.body;

@@ -9,11 +9,15 @@ export function DeckApp({
   hostKey,
   guestUrl,
   qrDataUrl,
+  rewatchUrl,
+  videoQrDataUrl,
 }: {
   nightId: string;
   hostKey: string;
   guestUrl: string;
   qrDataUrl: string;
+  rewatchUrl: string;
+  videoQrDataUrl: string;
 }) {
   const [live, setLive] = useState<LivePayload | null>(null);
   const [error, setError] = useState("");
@@ -73,21 +77,19 @@ export function DeckApp({
           </div>
         ) : null}
 
-        {slide.kind === "intro" ? (
-          <div>
-            <h1>{slide.topic}</h1>
-            {slide.introKind === "youtube" && live.youtubeId ? (
-              <div className="video-frame">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${live.youtubeId}`}
-                  title="Intro video"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <p className="prompt">{slide.prompt || "Take a moment with the topic."}</p>
-            )}
+        {slide.kind === "concept" ? (
+          <div className="qr-wrap">
+            <div>
+              <h1>{slide.topic}</h1>
+              <p className="concept">{slide.concept}</p>
+              <p>Scan to watch the video on your phone. The room stays quiet.</p>
+              {slide.videoPlaceholder ? (
+                <p>Placeholder video. The real YouTube link is not set yet.</p>
+              ) : null}
+              <p>{rewatchUrl}</p>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={videoQrDataUrl} alt="QR code to rewatch the video" />
           </div>
         ) : null}
 

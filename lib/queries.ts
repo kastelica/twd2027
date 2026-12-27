@@ -2,8 +2,6 @@ import { sql, sqlOne } from "./db";
 import { parseOptions } from "./format";
 import { isEmail, newId, normalizeEmail } from "./ids";
 import type {
-  Deck,
-  DeckSlide,
   Host,
   HostStatus,
   LiveSlide,
@@ -11,6 +9,8 @@ import type {
   Person,
   PersonRole,
   PollResult,
+  Topic,
+  TopicItem,
   Venue,
 } from "./types";
 import { PERSON_ROLES } from "./types";
@@ -42,12 +42,16 @@ export async function listUpcomingNights(city?: string): Promise<Night[]> {
     `select n.*,
             v.name as venue_name,
             p.name as host_name,
-            d.topic as deck_topic,
+            t.title as topic_title,
+            t.video_url,
+            t.video_placeholder,
+            t.concept,
+            t.host_tips as topic_host_tips,
             (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
      from nights n
      left join venues v on v.id = n.venue_id
      left join people p on p.id = n.host_person_id
-     left join decks d on d.id = n.deck_id
+     left join topics t on t.id = n.topic_id
      where ${where}
      order by n.starts_at asc`,
     params,
@@ -70,12 +74,16 @@ export async function listNights(filters: {
     `select n.*,
             v.name as venue_name,
             p.name as host_name,
-            d.topic as deck_topic,
+            t.title as topic_title,
+            t.video_url,
+            t.video_placeholder,
+            t.concept,
+            t.host_tips as topic_host_tips,
             (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
      from nights n
      left join venues v on v.id = n.venue_id
      left join people p on p.id = n.host_person_id
-     left join decks d on d.id = n.deck_id
+     left join topics t on t.id = n.topic_id
      ${where}
      order by n.starts_at desc`,
     params,
@@ -87,12 +95,16 @@ export async function getNight(id: string): Promise<Night | null> {
     `select n.*,
             v.name as venue_name,
             p.name as host_name,
-            d.topic as deck_topic,
+            t.title as topic_title,
+            t.video_url,
+            t.video_placeholder,
+            t.concept,
+            t.host_tips as topic_host_tips,
             (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
      from nights n
      left join venues v on v.id = n.venue_id
      left join people p on p.id = n.host_person_id
-     left join decks d on d.id = n.deck_id
+     left join topics t on t.id = n.topic_id
      where n.id = $1`,
     [id],
   );
@@ -103,12 +115,16 @@ export async function getNightByCode(code: string): Promise<Night | null> {
     `select n.*,
             v.name as venue_name,
             p.name as host_name,
-            d.topic as deck_topic,
+            t.title as topic_title,
+            t.video_url,
+            t.video_placeholder,
+            t.concept,
+            t.host_tips as topic_host_tips,
             (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
      from nights n
      left join venues v on v.id = n.venue_id
      left join people p on p.id = n.host_person_id
-     left join decks d on d.id = n.deck_id
+     left join topics t on t.id = n.topic_id
      where n.guest_code = $1`,
     [code],
   );
@@ -274,61 +290,54 @@ export async function getVenue(id: string): Promise<Venue | null> {
   return sqlOne<Venue>("select * from venues where id = $1", [id]);
 }
 
-export async function listDecks(): Promise<Deck[]> {
-  return sql<Deck>("select * from decks order by updated_at desc");
+export async function listTopics(): Promise<Topic[]> {
+  return sql<Topic>("select * from topics order by title");
 }
 
-export async function getDeck(id: string): Promise<Deck | null> {
-  return sqlOne<Deck>("select * from decks where id = $1", [id]);
+export async function getTopic(id: string): Promise<Topic | null> {
+  return sqlOne<Topic>("select * from topics where id = $1", [id]);
 }
 
-export async function listDeckSlides(deckId: string): Promise<DeckSlide[]> {
-  return sql<DeckSlide>(
-    "select * from deck_slides where deck_id = $1 order by position, id",
-    [deckId],
+export async function listTopicItems(topicId: string): Promise<TopicItem[]> {
+  return sql<TopicItem>(
+    "select * from topic_items where topic_id = $1 order by position, id",
+    [topicId],
   );
 }
 
 export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
-  const topic = night.deck_topic || night.title || "Tonight";
-  const slides: LiveSlide[] = [{ kind: "welcome", topic }];
-  if (night.deck_id) {
-    const deck = await getDeck(night.deck_id);
-    if (deck) {
+  const topicTitle = night.topic_title || night.title || "Tonight";
+  const slides: LiveSlide[] = [{ kind: "welcome", topic: topicTitle }];
+  if (night.topic_id) {
+    const topic = await getTopic(night.topic_id);
+    if (topic) {
       slides.push({
-        kind: "intro",
-        topic: deck.topic,
-        introKind: deck.intro_kind,
-        youtube: deck.intro_youtube,
-        prompt: deck.intro_prompt,
+        kind: "concept",
+        topic: topic.title,
+        concept: topic.concept,
+        videoUrl: topic.video_url,
+        videoPlaceholder: topic.video_placeholder,
       });
-      const deckSlides = await listDeckSlides(deck.id);
-      for (const slide of deckSlides) {
-        if (slide.kind === "question") {
-          slides.push({ kind: "question", id: slide.id, body: slide.body });
-        } else if (slide.kind === "poll") {
-          slides.push({
-            kind: "poll",
-            id: slide.id,
-            body: slide.body,
-            pollKind: slide.poll_kind === "scale" ? "scale" : "choice",
-            options:
-              slide.poll_kind === "scale"
-                ? ["1", "2", "3", "4", "5"]
-                : parseOptions(slide.poll_options),
-          });
+      const items = await listTopicItems(topic.id);
+      for (const item of items) {
+        if (item.kind === "question") {
+          slides.push({ kind: "question", id: item.id, body: item.body });
         } else {
           slides.push({
-            kind: "cue",
-            id: slide.id,
-            body: slide.body,
-            minutes: slide.cue_minutes,
+            kind: "poll",
+            id: item.id,
+            body: item.body,
+            pollKind: item.poll_kind === "scale" ? "scale" : "choice",
+            options:
+              item.poll_kind === "scale"
+                ? ["1", "2", "3", "4", "5"]
+                : parseOptions(item.poll_options),
           });
         }
       }
     }
   }
-  slides.push({ kind: "close", topic });
+  slides.push({ kind: "close", topic: topicTitle });
   return slides;
 }
 

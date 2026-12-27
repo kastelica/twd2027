@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PublicShell } from "@/components/PublicShell";
+import { TopicVideo } from "@/components/TopicVideo";
 import { formatNightWhen } from "@/lib/format";
 import { listCities, listUpcomingNights } from "@/lib/queries";
 
@@ -20,7 +21,10 @@ export default async function NightsPage({
       <section className="band">
         <div className="wrap stack">
           <h1>Nights</h1>
-          <p>San Diego and Phoenix.</p>
+          <p>
+            San Diego and Phoenix. Thursday nights run 7 to 9 PM. Sunday
+            afternoons run 2 to 4 PM. Phoenix public nights start in March.
+          </p>
           {cities.length > 1 ? (
             <p>
               {cities.map((name) => (
@@ -44,12 +48,17 @@ export default async function NightsPage({
                 <li key={night.id}>
                   <Link href={`/nights/${night.id}`}>
                     <div className="night-title">{night.title}</div>
-                    <div>{formatNightWhen(night.starts_at, night.city)}</div>
-                    <div className="muted">
-                      {night.venue_name ?? "Venue to be announced"}
-                      {night.venue_tbc ? " · venue TBC" : ""}
-                    </div>
                   </Link>
+                  <TopicVideo
+                    url={night.video_url}
+                    placeholder={night.video_placeholder}
+                    title={night.title}
+                  />
+                  <p>{formatNightWhen(night.starts_at, night.city)}</p>
+                  <p className="muted">
+                    {night.venue_name ?? "Venue to be announced"}
+                    {night.venue_tbc ? " · venue TBC" : ""}
+                  </p>
                 </li>
               ))}
             </ul>

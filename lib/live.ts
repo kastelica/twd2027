@@ -1,4 +1,3 @@
-import { youtubeId } from "./youtube";
 import {
   buildLiveSlides,
   getLiveSession,
@@ -26,7 +25,8 @@ export type LivePayload = {
     venue_name: string | null;
     city: string;
   }[];
-  youtubeId: string | null;
+  videoUrl: string | null;
+  videoPlaceholder: boolean;
   hostTips?: string;
   questions?: { id: string; body: string; status: string; created_at: string }[];
 };
@@ -55,7 +55,7 @@ export async function loadLive(
   const upcoming = await listUpcomingNights(night.city);
   const payload: LivePayload = {
     nightId: night.id,
-    title: night.deck_topic || night.title,
+    title: night.topic_title || night.title,
     guestCode: night.guest_code,
     slideIndex,
     slideCount: slides.length,
@@ -75,11 +75,11 @@ export async function loadLive(
         venue_name: item.venue_name,
         city: item.city,
       })),
-    youtubeId: slide.kind === "intro" ? youtubeId(slide.youtube) : null,
+    videoUrl: night.video_url,
+    videoPlaceholder: Boolean(night.video_placeholder),
   };
   if (opts.host) {
-    const { getDeck } = await import("./queries");
-    payload.hostTips = night.deck_id ? ((await getDeck(night.deck_id))?.host_tips ?? "") : "";
+    payload.hostTips = night.topic_host_tips ?? "";
     payload.questions = await listGuestQuestions(night.id);
   }
   return payload;

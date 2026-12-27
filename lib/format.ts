@@ -26,45 +26,23 @@ export function formatNightShort(iso: string | Date, city?: string): string {
   }).format(date);
 }
 
-export function toDatetimeLocal(iso: string): string {
-  const date = new Date(iso);
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Los_Angeles",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
+export function toDatetimeLocal(iso: string, city?: string): string {
+  return formatLocal(new Date(iso), timeZoneForCity(city));
 }
 
-export function fromDatetimeLocal(value: string): string {
-  // Interpret the admin's datetime-local as Pacific time.
-  const guess = new Date(`${value}:00-08:00`);
-  const offsetGuess = new Date(`${value}:00-07:00`);
-  const asPacific = (d: Date) =>
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Los_Angeles",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).format(d);
-  const target = value.replace("T", ", ");
-  if (asPacific(guess).replace(",", "") && formatLocal(guess) === value) return guess.toISOString();
-  if (formatLocal(offsetGuess) === value) return offsetGuess.toISOString();
-  void target;
-  return guess.toISOString();
+export function fromDatetimeLocal(value: string, city?: string): string {
+  const zone = timeZoneForCity(city);
+  const offsets = zone === "America/Phoenix" ? ["-07:00"] : ["-08:00", "-07:00"];
+  for (const offset of offsets) {
+    const guess = new Date(`${value}:00${offset}`);
+    if (formatLocal(guess, zone) === value) return guess.toISOString();
+  }
+  return new Date(`${value}:00${offsets[0]}`).toISOString();
 }
 
-function formatLocal(date: Date): string {
+function formatLocal(date: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Los_Angeles",
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Thinking While Drinking",
   description:
-    "Guided conversation nights in San Diego and Phoenix. One topic, a short video or prompt, and about 90 minutes of open talk.",
+    "Guided conversation nights in San Diego and Phoenix. Thursday evenings and Sunday afternoons. One topic and a short video.",
 };
 
 export default function RootLayout({

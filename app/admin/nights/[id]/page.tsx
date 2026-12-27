@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { saveNight } from "@/lib/admin-actions";
 import { toDatetimeLocal } from "@/lib/format";
-import { getNight, listDecks, listHosts, listRsvps, listVenues } from "@/lib/queries";
+import { getNight, listHosts, listRsvps, listTopics, listVenues } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +15,10 @@ export default async function AdminNightPage({
   const { id } = await params;
   const night = await getNight(id);
   if (!night) notFound();
-  const [venues, hosts, decks, rsvps] = await Promise.all([
+  const [venues, hosts, topics, rsvps] = await Promise.all([
     listVenues(),
     listHosts(),
-    listDecks(),
+    listTopics(),
     listRsvps(id),
   ]);
 
@@ -43,20 +43,27 @@ export default async function AdminNightPage({
       <form className="form-grid" action={saveNight}>
         <input type="hidden" name="id" value={night.id} />
         <div>
-          <label htmlFor="title">Title</label>
-          <input id="title" name="title" defaultValue={night.title} required />
+          <label htmlFor="topic_id">Topic</label>
+          <select id="topic_id" name="topic_id" defaultValue={night.topic_id ?? ""} required>
+            <option value="">Choose a topic</option>
+            {topics.map((topic) => (
+              <option key={topic.id} value={topic.id}>
+                {topic.title}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label htmlFor="city">City</label>
           <input id="city" name="city" defaultValue={night.city} required />
         </div>
         <div>
-          <label htmlFor="starts_at">Date and time, Pacific</label>
+          <label htmlFor="starts_at">Date and time, local to the city</label>
           <input
             id="starts_at"
             name="starts_at"
             type="datetime-local"
-            defaultValue={toDatetimeLocal(night.starts_at)}
+            defaultValue={toDatetimeLocal(night.starts_at, night.city)}
             required
           />
         </div>
@@ -87,17 +94,6 @@ export default async function AdminNightPage({
           </select>
         </div>
         <div>
-          <label htmlFor="deck_id">Deck</label>
-          <select id="deck_id" name="deck_id" defaultValue={night.deck_id ?? ""}>
-            <option value="">None yet</option>
-            {decks.map((deck) => (
-              <option key={deck.id} value={deck.id}>
-                {deck.topic}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
           <label htmlFor="ticket_url">Ticket or RSVP URL</label>
           <input
             id="ticket_url"
@@ -121,8 +117,10 @@ export default async function AdminNightPage({
           <textarea id="notes" name="notes" defaultValue={night.notes} />
         </div>
         <label>
-          <input type="checkbox" name="is_example" defaultChecked={night.is_example} /> Example
-          listing
+          <input type="checkbox" name="is_trial" defaultChecked={night.is_trial} /> Private trial
+        </label>
+        <label>
+          <input type="checkbox" name="venue_tbc" defaultChecked={night.venue_tbc} /> Venue TBC
         </label>
         <div>
           <button type="submit">Save night</button>

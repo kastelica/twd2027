@@ -26,14 +26,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Demo deck night, on the proposed San Diego schedule:
+Demo night, on the proposed San Diego schedule:
 
 - Public night: `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1`
 - Tablet deck: `/deck/dddddddd-dddd-4ddd-8ddd-ddddddddddd1?k=host-putoff-demo`
 - Guest phone: `/g/putoff`
 - Host notes: `/notes/dddddddd-dddd-4ddd-8ddd-ddddddddddd1?k=host-putoff-demo`
 
-The example deck is **Why do we put things off?** with five questions and two polls.
+Topics live in admin. Each topic has a title, a YouTube link, the video's core concept, questions, and optional polls. Seeded videos are placeholders, not real links. If the local database was created before this schedule, delete `.pglite/` and start again, or let the app replace the seeded nights on the next start.
 
 ## Environment variables
 
@@ -51,7 +51,7 @@ The example deck is **Why do we put things off?** with five questions and two po
 2. Add a Postgres database from the Vercel Marketplace, or connect Supabase. Copy the connection string into `DATABASE_URL`.
 3. Set `ADMIN_PASSWORD`. Set `MEMBERSHIP_URL` when the Eventship membership page exists.
 4. Deploy. The build runs `next build` and then `node scripts/migrate.mjs`.
-5. Open `/admin`, sign in, and check People, Hosts, Venues, Nights, and Decks.
+5. Open `/admin`, sign in, and check People, Hosts, Venues, Nights, and Topics.
 
 On Vercel the app refuses to start without `DATABASE_URL`. Local runs without that variable use PGlite.
 
@@ -63,8 +63,8 @@ On Vercel the app refuses to start without `DATABASE_URL`. Local runs without th
 - Mark a person as a member by hand and store an optional member tier
 - Move host applicants through applied, trial, active, and paused, and record the regular night each host owns
 - Keep venues with contact, notes, quiet-enough, and wifi
-- Schedule nights with city, venue, host, deck, RSVPs, attendance, and an optional Eventship ticket or RSVP URL
-- Build decks: topic, YouTube intro or prompt, questions, polls, cues, and private host tips
+- Schedule nights with city, venue, host, topic, RSVPs, attendance, and an optional Eventship ticket or RSVP URL
+- Manage topics: title, YouTube link, core concept, questions, polls, and private host tips. Nights pick a topic.
 
 Email signup, membership interest, host interest, and local RSVP forms write into the people table.
 

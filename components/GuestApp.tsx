@@ -72,7 +72,18 @@ export function GuestApp({ nightId, guestCode }: { nightId: string; guestCode: s
     <div className="guest">
       <h1>{live.title}</h1>
       {slide.kind === "welcome" ? <p>The night is about to start. Keep this page open.</p> : null}
-      {slide.kind === "intro" ? <p>Watch or read the intro on the main screen.</p> : null}
+      {slide.kind === "concept" ? (
+        <div>
+          <p className="serif">{slide.concept}</p>
+          {slide.videoPlaceholder ? (
+            <p>Placeholder video. The real YouTube link is not set yet.</p>
+          ) : slide.videoUrl ? (
+            <p>
+              <a href={slide.videoUrl}>Watch the video</a>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {slide.kind === "question" ? <p className="serif">{slide.body}</p> : null}
       {slide.kind === "cue" ? <p>{slide.body}</p> : null}
       {slide.kind === "close" ? <p>Thanks for coming.</p> : null}

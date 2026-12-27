@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { RsvpForm } from "@/components/RsvpForm";
+import { TopicVideo } from "@/components/TopicVideo";
 import { formatNightWhen } from "@/lib/format";
 import { getNight } from "@/lib/queries";
 
@@ -20,6 +21,12 @@ export default async function NightPage({
       <section className="band">
         <div className="wrap stack">
           <h1>{night.title}</h1>
+          <TopicVideo
+            url={night.video_url}
+            placeholder={night.video_placeholder}
+            title={night.title}
+          />
+          {night.concept ? <p>{night.concept}</p> : null}
           <p>{formatNightWhen(night.starts_at, night.city)}</p>
           <p>
             {night.venue_name ?? "Venue to be announced"}
@@ -30,8 +37,8 @@ export default async function NightPage({
             {night.host_name ? ` · hosted by ${night.host_name}` : ""}
           </p>
           <p>
-            One topic, a short video or prompt, then about 90 minutes of open
-            conversation.
+            One topic and its video, then open conversation. Thursday nights run
+            7 to 9 PM. Sunday afternoons run 2 to 4 PM.
           </p>
           {night.ticket_url ? (
             <p>

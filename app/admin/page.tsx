@@ -28,7 +28,7 @@ export default async function AdminHomePage() {
         {" · "}
         <Link href="/admin/nights">Nights</Link>
         {" · "}
-        <Link href="/admin/decks">Decks</Link>
+        <Link href="/admin/topics">Topics</Link>
       </p>
     </AdminShell>
   );

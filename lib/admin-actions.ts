@@ -6,8 +6,8 @@ import { isAdmin } from "./auth";
 import { fromDatetimeLocal } from "./format";
 import { newGuestCode, newHostKey, newId } from "./ids";
 import {
-  getDeck,
-  listDeckSlides,
+  getTopic,
+  listTopicItems,
   setMemberTier,
   setPersonRoles,
   updateNotes,
@@ -99,34 +99,42 @@ export async function saveNight(formData: FormData) {
   if (ticketUrl && !isSafeHttpUrl(ticketUrl)) {
     redirect(`/admin/nights/${id}?error=url`);
   }
+  const city = String(formData.get("city") ?? "").trim() || "San Diego";
+  const topicId = String(formData.get("topic_id") ?? "") || null;
+  const topic = topicId ? await getTopic(topicId) : null;
+  const title = topic?.title || String(formData.get("title") ?? "").trim();
   await sql(
     `insert into nights (
-        id, city, venue_id, host_person_id, deck_id, starts_at, title,
-        attendance_count, notes, is_example, guest_code, host_key, ticket_url, updated_at
-      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13, now())
+        id, city, venue_id, host_person_id, topic_id, starts_at, title,
+        attendance_count, notes, is_example, is_trial, venue_tbc, guest_code, host_key, ticket_url, updated_at
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15, now())
      on conflict (id) do update set
         city = excluded.city,
         venue_id = excluded.venue_id,
         host_person_id = excluded.host_person_id,
-        deck_id = excluded.deck_id,
+        topic_id = excluded.topic_id,
         starts_at = excluded.starts_at,
         title = excluded.title,
         attendance_count = excluded.attendance_count,
         notes = excluded.notes,
         is_example = excluded.is_example,
+        is_trial = excluded.is_trial,
+        venue_tbc = excluded.venue_tbc,
         ticket_url = excluded.ticket_url,
         updated_at = now()`,
     [
       id,
-      String(formData.get("city") ?? "").trim() || "San Diego",
+      city,
       String(formData.get("venue_id") ?? "") || null,
       String(formData.get("host_person_id") ?? "") || null,
-      String(formData.get("deck_id") ?? "") || null,
-      fromDatetimeLocal(String(formData.get("starts_at") ?? "")),
-      String(formData.get("title") ?? "").trim(),
+      topicId,
+      fromDatetimeLocal(String(formData.get("starts_at") ?? ""), city),
+      title,
       attendanceRaw === "" ? null : Number(attendanceRaw),
       String(formData.get("notes") ?? ""),
       formData.get("is_example") === "on",
+      formData.get("is_trial") === "on",
+      formData.get("venue_tbc") === "on",
       guest,
       hostKey,
       ticketUrl,
@@ -141,84 +149,89 @@ export async function saveNight(formData: FormData) {
   redirect(`/admin/nights/${id}`);
 }
 
-export async function saveDeck(formData: FormData) {
+export async function saveTopic(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "") || newId();
-  const introKind = String(formData.get("intro_kind") ?? "prompt") === "youtube" ? "youtube" : "prompt";
+  const videoUrl = String(formData.get("video_url") ?? "").trim();
+  if (videoUrl && !videoUrl.startsWith("https://example.invalid/") && !isSafeHttpUrl(videoUrl)) {
+    redirect(`/admin/topics/${id}?error=url`);
+  }
+  const title = String(formData.get("title") ?? "").trim();
   await sql(
-    `insert into decks (id, topic, intro_kind, intro_youtube, intro_prompt, host_tips, updated_at)
+    `insert into topics (id, title, video_url, video_placeholder, concept, host_tips, updated_at)
      values ($1,$2,$3,$4,$5,$6, now())
      on conflict (id) do update set
-       topic = excluded.topic,
-       intro_kind = excluded.intro_kind,
-       intro_youtube = excluded.intro_youtube,
-       intro_prompt = excluded.intro_prompt,
+       title = excluded.title,
+       video_url = excluded.video_url,
+       video_placeholder = excluded.video_placeholder,
+       concept = excluded.concept,
        host_tips = excluded.host_tips,
        updated_at = now()`,
     [
       id,
-      String(formData.get("topic") ?? "").trim(),
-      introKind,
-      String(formData.get("intro_youtube") ?? "").trim(),
-      String(formData.get("intro_prompt") ?? "").trim(),
+      title,
+      videoUrl,
+      formData.get("video_placeholder") === "on",
+      String(formData.get("concept") ?? "").trim(),
       String(formData.get("host_tips") ?? ""),
     ],
   );
-  revalidatePath("/admin/decks");
-  redirect(`/admin/decks/${id}`);
+  await sql(`update nights set title = $2, updated_at = now() where topic_id = $1`, [id, title]);
+  revalidatePath("/admin/topics");
+  revalidatePath("/nights");
+  redirect(`/admin/topics/${id}`);
 }
 
-export async function addDeckSlide(formData: FormData) {
+export async function addTopicItem(formData: FormData) {
   await requireAdmin();
-  const deckId = String(formData.get("deck_id") ?? "");
-  const deck = await getDeck(deckId);
-  if (!deck) return;
-  const slides = await listDeckSlides(deckId);
-  const kind = String(formData.get("kind") ?? "question");
+  const topicId = String(formData.get("topic_id") ?? "");
+  const topic = await getTopic(topicId);
+  if (!topic) return;
+  const items = await listTopicItems(topicId);
+  const kind = String(formData.get("kind") ?? "question") === "poll" ? "poll" : "question";
   const pollKind = String(formData.get("poll_kind") ?? "choice") === "scale" ? "scale" : "choice";
   const options = String(formData.get("poll_options") ?? "")
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
   await sql(
-    `insert into deck_slides (id, deck_id, position, kind, body, poll_kind, poll_options, cue_minutes)
-     values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    `insert into topic_items (id, topic_id, position, kind, body, poll_kind, poll_options)
+     values ($1,$2,$3,$4,$5,$6,$7)`,
     [
       newId(),
-      deckId,
-      slides.length + 1,
-      kind === "poll" || kind === "cue" ? kind : "question",
+      topicId,
+      items.length + 1,
+      kind,
       String(formData.get("body") ?? "").trim(),
       kind === "poll" ? pollKind : null,
       JSON.stringify(kind === "poll" && pollKind === "scale" ? ["1", "2", "3", "4", "5"] : options),
-      kind === "cue" ? Number(formData.get("cue_minutes") ?? 0) || null : null,
     ],
   );
-  revalidatePath(`/admin/decks/${deckId}`);
+  revalidatePath(`/admin/topics/${topicId}`);
 }
 
-export async function deleteDeckSlide(formData: FormData) {
+export async function deleteTopicItem(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const deckId = String(formData.get("deck_id") ?? "");
-  await sql("delete from deck_slides where id = $1", [id]);
-  revalidatePath(`/admin/decks/${deckId}`);
+  const topicId = String(formData.get("topic_id") ?? "");
+  await sql("delete from topic_items where id = $1", [id]);
+  revalidatePath(`/admin/topics/${topicId}`);
 }
 
-export async function moveDeckSlide(formData: FormData) {
+export async function moveTopicItem(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const deckId = String(formData.get("deck_id") ?? "");
+  const topicId = String(formData.get("topic_id") ?? "");
   const dir = String(formData.get("dir") ?? "");
-  const slides = await listDeckSlides(deckId);
-  const index = slides.findIndex((slide) => slide.id === id);
+  const items = await listTopicItems(topicId);
+  const index = items.findIndex((item) => item.id === id);
   const swapWith = dir === "up" ? index - 1 : index + 1;
-  if (index < 0 || swapWith < 0 || swapWith >= slides.length) return;
-  const a = slides[index];
-  const b = slides[swapWith];
-  await sql("update deck_slides set position = $2 where id = $1", [a.id, b.position]);
-  await sql("update deck_slides set position = $2 where id = $1", [b.id, a.position]);
-  revalidatePath(`/admin/decks/${deckId}`);
+  if (index < 0 || swapWith < 0 || swapWith >= items.length) return;
+  const a = items[index];
+  const b = items[swapWith];
+  await sql("update topic_items set position = $2 where id = $1", [a.id, b.position]);
+  await sql("update topic_items set position = $2 where id = $1", [b.id, a.position]);
+  revalidatePath(`/admin/topics/${topicId}`);
 }
 
 export async function saveSettings(formData: FormData) {

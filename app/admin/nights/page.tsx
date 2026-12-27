@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
 import { saveNight } from "@/lib/admin-actions";
 import { formatNightShort } from "@/lib/format";
-import { listDecks, listHosts, listNights, listVenues } from "@/lib/queries";
+import { listHosts, listNights, listTopics, listVenues } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +12,11 @@ export default async function AdminNightsPage({
   searchParams: Promise<{ city?: string }>;
 }) {
   const { city } = await searchParams;
-  const [nights, venues, hosts, decks] = await Promise.all([
+  const [nights, venues, hosts, topics] = await Promise.all([
     listNights({ city }),
     listVenues(),
     listHosts(),
-    listDecks(),
+    listTopics(),
   ]);
 
   return (
@@ -31,6 +31,7 @@ export default async function AdminNightsPage({
           <thead>
             <tr>
               <th>When</th>
+              <th>Trial</th>
               <th>Title</th>
               <th>City</th>
               <th>Venue</th>
@@ -41,7 +42,8 @@ export default async function AdminNightsPage({
           <tbody>
             {nights.map((night) => (
               <tr key={night.id}>
-                <td>{formatNightShort(night.starts_at)}</td>
+                <td>{formatNightShort(night.starts_at, night.city)}</td>
+                <td>{night.is_trial ? "trial" : ""}</td>
                 <td>
                   <Link href={`/admin/nights/${night.id}`}>{night.title}</Link>
                   {night.is_example ? " · example" : ""}
@@ -57,7 +59,7 @@ export default async function AdminNightsPage({
       </div>
 
       <h2>Add a night</h2>
-      <NightFields venues={venues} hosts={hosts} decks={decks} />
+      <NightFields venues={venues} hosts={hosts} topics={topics} />
     </AdminShell>
   );
 }
@@ -65,24 +67,31 @@ export default async function AdminNightsPage({
 function NightFields({
   venues,
   hosts,
-  decks,
+  topics,
 }: {
   venues: { id: string; name: string }[];
   hosts: { person_id: string; name: string }[];
-  decks: { id: string; topic: string }[];
+  topics: { id: string; title: string }[];
 }) {
   return (
     <form className="form-grid" action={saveNight}>
       <div>
-        <label htmlFor="title">Title</label>
-        <input id="title" name="title" required />
+        <label htmlFor="topic_id">Topic</label>
+        <select id="topic_id" name="topic_id" required defaultValue="">
+          <option value="">Choose a topic</option>
+          {topics.map((topic) => (
+            <option key={topic.id} value={topic.id}>
+              {topic.title}
+            </option>
+          ))}
+        </select>
       </div>
       <div>
         <label htmlFor="city">City</label>
         <input id="city" name="city" defaultValue="San Diego" required />
       </div>
       <div>
-        <label htmlFor="starts_at">Date and time, Pacific</label>
+        <label htmlFor="starts_at">Date and time, local to the city</label>
         <input id="starts_at" name="starts_at" type="datetime-local" required />
       </div>
       <div>
@@ -108,17 +117,6 @@ function NightFields({
         </select>
       </div>
       <div>
-        <label htmlFor="deck_id">Deck</label>
-        <select id="deck_id" name="deck_id" defaultValue="">
-          <option value="">None yet</option>
-          {decks.map((deck) => (
-            <option key={deck.id} value={deck.id}>
-              {deck.topic}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div>
         <label htmlFor="ticket_url">Ticket or RSVP URL</label>
         <input id="ticket_url" name="ticket_url" placeholder="https://" />
       </div>
@@ -127,7 +125,10 @@ function NightFields({
         <textarea id="notes" name="notes" />
       </div>
       <label>
-        <input type="checkbox" name="is_example" /> Example listing
+        <input type="checkbox" name="is_trial" /> Private trial
+      </label>
+      <label>
+        <input type="checkbox" name="venue_tbc" defaultChecked /> Venue TBC
       </label>
       <div>
         <button type="submit">Save night</button>

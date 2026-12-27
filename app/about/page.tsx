@@ -15,8 +15,8 @@ export default function AboutPage() {
           <h2>Bob K</h2>
           <p>Co-host and HQ.</p>
           <p>
-            The next step is a few paid city hosts, regular nights in San Diego,
-            and then other US cities.
+            The next step is paid city hosts. Each host runs Thursday evening
+            and Sunday afternoon. San Diego is first. Phoenix starts in March.
           </p>
         </div>
       </section>

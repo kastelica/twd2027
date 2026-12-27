@@ -48,24 +48,23 @@ export type Venue = {
   is_example: boolean;
 };
 
-export type Deck = {
+export type Topic = {
   id: string;
-  topic: string;
-  intro_kind: "youtube" | "prompt";
-  intro_youtube: string;
-  intro_prompt: string;
+  title: string;
+  video_url: string;
+  video_placeholder: boolean;
+  concept: string;
   host_tips: string;
 };
 
-export type DeckSlide = {
+export type TopicItem = {
   id: string;
-  deck_id: string;
+  topic_id: string;
   position: number;
-  kind: "question" | "poll" | "cue";
+  kind: "question" | "poll";
   body: string;
   poll_kind: "choice" | "scale" | null;
   poll_options: string;
-  cue_minutes: number | null;
 };
 
 export type Night = {
@@ -74,6 +73,7 @@ export type Night = {
   venue_id: string | null;
   host_person_id: string | null;
   deck_id: string | null;
+  topic_id: string | null;
   starts_at: string;
   title: string;
   attendance_count: number | null;
@@ -86,13 +86,23 @@ export type Night = {
   ticket_url: string;
   venue_name: string | null;
   host_name: string | null;
-  deck_topic: string | null;
+  topic_title: string | null;
+  video_url: string | null;
+  video_placeholder: boolean | null;
+  concept: string | null;
+  topic_host_tips: string | null;
   rsvp_count: number;
 };
 
 export type LiveSlide =
   | { kind: "welcome"; topic: string }
-  | { kind: "intro"; topic: string; introKind: "youtube" | "prompt"; youtube: string; prompt: string }
+  | {
+      kind: "concept";
+      topic: string;
+      concept: string;
+      videoUrl: string;
+      videoPlaceholder: boolean;
+    }
   | { kind: "question"; id: string; body: string }
   | {
       kind: "poll";
