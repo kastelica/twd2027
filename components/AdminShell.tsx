@@ -7,7 +7,9 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="admin-shell">
       <header className="admin-header">
-        <Link href="/admin">TWD admin</Link>
+        <Link className="admin-brand" href="/admin">
+          TWD admin
+        </Link>
         <nav className="admin-nav">
           <Link href="/admin/people">People</Link>
           <Link href="/admin/hosts">Hosts</Link>

@@ -75,8 +75,8 @@ export async function loadLive(
         venue_name: item.venue_name,
         city: item.city,
       })),
-    videoUrl: night.video_url,
-    videoPlaceholder: Boolean(night.video_placeholder),
+    videoUrl: night.youtube_url,
+    videoPlaceholder: !night.youtube_url,
   };
   if (opts.host) {
     payload.hostTips = night.topic_host_tips ?? "";

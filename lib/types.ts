@@ -52,6 +52,10 @@ export type Topic = {
   id: string;
   title: string;
   video_url: string;
+  youtube_url: string;
+  video_title: string;
+  channel_name: string;
+  duration: string;
   video_placeholder: boolean;
   concept: string;
   host_tips: string;
@@ -90,6 +94,10 @@ export type Night = {
   host_name: string | null;
   topic_title: string | null;
   video_url: string | null;
+  youtube_url: string | null;
+  video_title: string | null;
+  channel_name: string | null;
+  duration: string | null;
   video_placeholder: boolean | null;
   concept: string | null;
   topic_proposed: boolean | null;
@@ -98,7 +106,14 @@ export type Night = {
 };
 
 export type LiveSlide =
-  | { kind: "welcome"; topic: string }
+  | {
+      kind: "video";
+      topic: string;
+      youtubeUrl: string;
+      videoTitle: string;
+      channelName: string;
+      duration: string;
+    }
   | {
       kind: "concept";
       topic: string;

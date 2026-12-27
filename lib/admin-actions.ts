@@ -152,17 +152,25 @@ export async function saveNight(formData: FormData) {
 export async function saveTopic(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "") || newId();
-  const videoUrl = String(formData.get("video_url") ?? "").trim();
-  if (videoUrl && !videoUrl.startsWith("https://example.invalid/") && !isSafeHttpUrl(videoUrl)) {
+  const youtubeUrl = String(formData.get("youtube_url") ?? formData.get("video_url") ?? "").trim();
+  if (youtubeUrl && !isSafeHttpUrl(youtubeUrl)) {
     redirect(`/admin/topics/${id}?error=url`);
   }
   const title = String(formData.get("title") ?? "").trim();
+  const placeholder = youtubeUrl === "";
   await sql(
-    `insert into topics (id, title, video_url, video_placeholder, concept, host_tips, proposed, new_proposal, updated_at)
-     values ($1,$2,$3,$4,$5,$6,$7,$8, now())
+    `insert into topics (
+        id, title, video_url, youtube_url, video_title, channel_name, duration,
+        video_placeholder, concept, host_tips, proposed, new_proposal, updated_at
+      )
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now())
      on conflict (id) do update set
        title = excluded.title,
        video_url = excluded.video_url,
+       youtube_url = excluded.youtube_url,
+       video_title = excluded.video_title,
+       channel_name = excluded.channel_name,
+       duration = excluded.duration,
        video_placeholder = excluded.video_placeholder,
        concept = excluded.concept,
        host_tips = excluded.host_tips,
@@ -172,8 +180,12 @@ export async function saveTopic(formData: FormData) {
     [
       id,
       title,
-      videoUrl,
-      formData.get("video_placeholder") === "on",
+      youtubeUrl,
+      youtubeUrl,
+      String(formData.get("video_title") ?? "").trim(),
+      String(formData.get("channel_name") ?? "").trim(),
+      String(formData.get("duration") ?? "").trim(),
+      placeholder,
       String(formData.get("concept") ?? "").trim(),
       String(formData.get("host_tips") ?? ""),
       formData.get("proposed") === "on",

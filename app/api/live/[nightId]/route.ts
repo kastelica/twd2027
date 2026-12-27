@@ -78,6 +78,13 @@ export async function POST(
     return NextResponse.json(await loadLive(night, { host: true }));
   }
 
+  if (action === "goto") {
+    const target = Number(body.slideIndex ?? 0);
+    const next = Math.min(Math.max(Number.isFinite(target) ? target : 0, 0), slides.length - 1);
+    await setSlideIndex(nightId, next);
+    return NextResponse.json(await loadLive(night, { host: true }));
+  }
+
   if (action === "timer") {
     const fallback = live.slide.kind === "cue" ? live.slide.minutes : 5;
     const minutes = Number(body.minutes ?? fallback ?? 5);

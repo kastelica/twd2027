@@ -16,14 +16,13 @@ export default function HowPage() {
             People sit down at a quiet brewery or bar.
           </p>
           <p>
-            The host puts up the topic and the video&apos;s core idea, then the
-            questions that come from the video. The room talks. There is no
-            lecture and no required reading.
+            The night opens with that video. Then the host puts up the
+            video&apos;s core idea, then the questions that come from it. The
+            room talks. There is no lecture and no required reading.
           </p>
           <p>
-            Some nights use a tablet or TV for the questions, and a phone poll
-            if the host wants a quick read of the room. You do not need an
-            account.
+            Some nights use a tablet or TV for the questions. Afterward there
+            is a short survey. You do not need an account.
           </p>
           <p>
             Come as you are. Listen. Say something if you want to. Drinks are

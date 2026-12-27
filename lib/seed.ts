@@ -119,18 +119,14 @@ async function replaceSchedule(): Promise<void> {
   for (const [index, night] of NIGHTS.entries()) {
     const topicId = `cccccccc-cccc-4ccc-8ccc-${String(index + 1).padStart(12, "0")}`;
     topicIds.push(topicId);
-    const slug = night.title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
     await sql(
       `insert into topics (
-          id, title, video_url, video_placeholder, concept, host_tips, proposed, new_proposal
-        ) values ($1, $2, $3, true, $4, $5, true, $6)`,
+          id, title, video_url, youtube_url, video_title, channel_name, duration,
+          video_placeholder, concept, host_tips, proposed, new_proposal
+        ) values ($1, $2, '', '', '', '', '', true, $3, $4, true, $5)`,
       [
         topicId,
         night.title,
-        `https://example.invalid/placeholder-video/${slug}`,
         "Placeholder. Replace this with the video's core concept in one or two lines.",
         index < 3
           ? "Example questions only. Replace them with questions from the video."

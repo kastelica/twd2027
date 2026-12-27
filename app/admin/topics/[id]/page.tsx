@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { addTopicItem, deleteTopicItem, moveTopicItem, saveTopic } from "@/lib/admin-actions";
-import { parseOptions } from "@/lib/format";
 import { getTopic, listTopicItems } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -26,17 +25,21 @@ export default async function TopicEditPage({
           <input id="title" name="title" defaultValue={topic.title} required />
         </div>
         <div>
-          <label htmlFor="video_url">YouTube link</label>
-          <input id="video_url" name="video_url" defaultValue={topic.video_url} />
+          <label htmlFor="youtube_url">YouTube URL</label>
+          <input id="youtube_url" name="youtube_url" defaultValue={topic.youtube_url} />
         </div>
-        <label>
-          <input
-            type="checkbox"
-            name="video_placeholder"
-            defaultChecked={topic.video_placeholder}
-          />{" "}
-          Placeholder video
-        </label>
+        <div>
+          <label htmlFor="video_title">Video title</label>
+          <input id="video_title" name="video_title" defaultValue={topic.video_title} />
+        </div>
+        <div>
+          <label htmlFor="channel_name">Channel name</label>
+          <input id="channel_name" name="channel_name" defaultValue={topic.channel_name} />
+        </div>
+        <div>
+          <label htmlFor="duration">Duration</label>
+          <input id="duration" name="duration" defaultValue={topic.duration} placeholder="8:12" />
+        </div>
         <label>
           <input type="checkbox" name="proposed" defaultChecked={topic.proposed} /> Proposed
         </label>
@@ -56,16 +59,13 @@ export default async function TopicEditPage({
         </div>
       </form>
 
-      <h2>Questions and polls</h2>
-      <p>The deck follows this order after the welcome and the concept.</p>
-      {items.map((item) => (
-        <div key={item.id} style={{ marginBottom: "1rem" }}>
-          <p>
-            {item.kind}
-            {item.poll_kind ? ` · ${item.poll_kind}` : ""}
-          </p>
+      <h2>Questions</h2>
+      <p>The deck plays this video first, then the concept, then these questions.</p>
+      {items
+        .filter((item) => item.kind === "question")
+        .map((item) => (
+        <div className="topic-item" key={item.id}>
           <p>{item.body}</p>
-          {item.kind === "poll" ? <p>{parseOptions(item.poll_options).join(" · ")}</p> : null}
           <form action={moveTopicItem} style={{ display: "inline" }}>
             <input type="hidden" name="id" value={item.id} />
             <input type="hidden" name="topic_id" value={topic.id} />
@@ -92,30 +92,13 @@ export default async function TopicEditPage({
         </div>
       ))}
 
-      <h2>Add a question or poll</h2>
+      <h2>Add a question</h2>
       <form className="form-grid" action={addTopicItem}>
         <input type="hidden" name="topic_id" value={topic.id} />
-        <div>
-          <label htmlFor="kind">Kind</label>
-          <select id="kind" name="kind" defaultValue="question">
-            <option value="question">Question</option>
-            <option value="poll">Poll</option>
-          </select>
-        </div>
+        <input type="hidden" name="kind" value="question" />
         <div>
           <label htmlFor="body">Text</label>
           <textarea id="body" name="body" required />
-        </div>
-        <div>
-          <label htmlFor="poll_kind">Poll type</label>
-          <select id="poll_kind" name="poll_kind" defaultValue="choice">
-            <option value="choice">Multiple choice</option>
-            <option value="scale">1 to 5</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="poll_options">Choices, one per line</label>
-          <textarea id="poll_options" name="poll_options" />
         </div>
         <div>
           <button type="submit">Add</button>

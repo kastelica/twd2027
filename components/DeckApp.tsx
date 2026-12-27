@@ -1,57 +1,71 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { formatNightShort } from "@/lib/format";
+import { TopicVideo } from "@/components/TopicVideo";
 import type { LivePayload } from "@/lib/live";
 
 export function DeckApp({
   nightId,
   hostKey,
-  guestCode,
-  guestUrl,
-  qrDataUrl,
-  rewatchPath,
-  rewatchUrl,
-  videoQrDataUrl,
+  topic,
+  surveyPath,
+  stillUrl,
+  surveyQrDataUrl,
 }: {
   nightId: string;
   hostKey: string;
-  guestCode: string;
-  guestUrl: string;
-  qrDataUrl: string;
-  rewatchPath: string;
-  rewatchUrl: string;
-  videoQrDataUrl: string;
+  topic: string;
+  surveyPath: string;
+  stillUrl: string;
+  surveyQrDataUrl: string;
 }) {
   const [live, setLive] = useState<LivePayload | null>(null);
   const [error, setError] = useState("");
-  const [guestLink, setGuestLink] = useState(guestUrl);
-  const [guestQr, setGuestQr] = useState(qrDataUrl);
-  const [rewatchLink, setRewatchLink] = useState(rewatchUrl);
-  const [rewatchQr, setRewatchQr] = useState(videoQrDataUrl);
+  const [surveyQr, setSurveyQr] = useState(surveyQrDataUrl);
+  const [overlay, setOverlay] = useState(true);
+  const hideTimer = useRef<number | null>(null);
+  const touchX = useRef<number | null>(null);
+  const touchOnVideo = useRef(false);
+
+  const hostQuery = hostKey ? `?k=${encodeURIComponent(hostKey)}` : "";
+
+  const showOverlay = useCallback(() => {
+    setOverlay(true);
+    if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => setOverlay(false), 2800);
+  }, []);
 
   useEffect(() => {
-    const origin = window.location.origin;
-    const nextGuest = `${origin}/g/${guestCode}`;
-    const nextRewatch = rewatchPath.startsWith("http") ? rewatchPath : `${origin}${rewatchPath}`;
-    setGuestLink(nextGuest);
-    setRewatchLink(nextRewatch);
-    void QRCode.toDataURL(nextGuest, { width: 640, margin: 1 }).then(setGuestQr);
-    void QRCode.toDataURL(nextRewatch, { width: 640, margin: 1 }).then(setRewatchQr);
-  }, [guestCode, rewatchPath]);
+    const surveyUrl = `${window.location.origin}${surveyPath}`;
+    void QRCode.toDataURL(surveyUrl, {
+      width: 640,
+      margin: 1,
+      color: { dark: "#241014", light: "#f7f1e6" },
+    }).then(setSurveyQr);
+  }, [surveyPath]);
 
   const load = useCallback(async () => {
-    const response = await fetch(`/api/live/${nightId}?k=${encodeURIComponent(hostKey)}`, {
-      cache: "no-store",
-    });
+    const response = await fetch(`/api/live/${nightId}${hostQuery}`, { cache: "no-store" });
     if (!response.ok) {
       setError("Could not load the deck.");
       return;
     }
     setLive((await response.json()) as LivePayload);
     setError("");
-  }, [hostKey, nightId]);
+  }, [hostQuery, nightId]);
+
+  const act = useCallback(
+    async (action: string, extra: Record<string, unknown> = {}) => {
+      const response = await fetch(`/api/live/${nightId}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action, hostKey, ...extra }),
+      });
+      if (response.ok) setLive((await response.json()) as LivePayload);
+    },
+    [hostKey, nightId],
+  );
 
   useEffect(() => {
     void load();
@@ -59,14 +73,30 @@ export function DeckApp({
     return () => clearInterval(timer);
   }, [load]);
 
-  async function act(action: string, extra: Record<string, unknown> = {}) {
-    const response = await fetch(`/api/live/${nightId}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, hostKey, ...extra }),
-    });
-    if (response.ok) setLive((await response.json()) as LivePayload);
-  }
+  useEffect(() => {
+    showOverlay();
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("button, a, iframe, input, textarea, .video-embed")) return;
+      if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+        event.preventDefault();
+        void act("next");
+        showOverlay();
+      }
+      if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        void act("back");
+        showOverlay();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousemove", showOverlay);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousemove", showOverlay);
+      if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    };
+  }, [act, showOverlay]);
 
   if (!live) {
     return (
@@ -80,108 +110,133 @@ export function DeckApp({
 
   const slide = live.slide;
   const remaining = timerLabel(live.timer.startedAt, live.timer.minutes);
+  const progress = live.slideCount === 0 ? 0 : ((live.slideIndex + 1) / live.slideCount) * 100;
 
   return (
-    <div className="deck">
-      <div className="deck-stage">
-        {slide.kind === "welcome" ? (
-          <div className="qr-wrap">
-            <div>
-              <h1>{slide.topic}</h1>
-              <p>Scan to vote and send a question. No sign-up.</p>
-              <p>{guestLink}</p>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={guestQr} alt="QR code for the guest page" />
-          </div>
-        ) : null}
-
-        {slide.kind === "concept" ? (
-          <div className="qr-wrap">
-            <div>
-              <h1>{slide.topic}</h1>
-              <p className="concept">{slide.concept}</p>
-              <p>Scan to watch the video on your phone. The room stays quiet.</p>
-              {slide.videoPlaceholder ? (
-                <p>Placeholder video. The real YouTube link is not set yet.</p>
-              ) : null}
-              <p>{rewatchLink}</p>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={rewatchQr} alt="QR code to rewatch the video" />
-          </div>
-        ) : null}
-
-        {slide.kind === "question" ? <p className="question">{slide.body}</p> : null}
-
-        {slide.kind === "poll" ? (
-          <div>
-            <h2>{slide.body}</h2>
-            <p>Vote on your phone.</p>
-            <div className="bars">
-              {(live.poll?.results ?? []).map((row) => {
-                const total = live.poll?.total || 0;
-                const width = total === 0 ? 0 : Math.round((row.count / total) * 100);
-                return (
-                  <div className="bar-row" key={row.value}>
-                    <div className="bar-label">
-                      <span>{slide.pollKind === "scale" ? `${row.value} of 5` : row.value}</span>
-                      <span>{row.count}</span>
-                    </div>
-                    <div className="bar-track">
-                      <div className="bar-fill" style={{ width: `${width}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-
-        {slide.kind === "cue" ? (
-          <div>
-            <p className="prompt">{slide.body}</p>
-            {remaining ? <p>{remaining}</p> : null}
-            {slide.minutes ? (
-              <p>
-                <button type="button" onClick={() => void act("timer", { minutes: slide.minutes })}>
-                  Start {slide.minutes} minute timer
-                </button>
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-
-        {slide.kind === "close" ? (
-          <div>
-            <h1>Thanks for coming</h1>
-            <p>Next nights</p>
-            {live.nextNights.length === 0 ? (
-              <p>No other nights are on the calendar yet.</p>
-            ) : (
-              <ul>
-                {live.nextNights.map((night) => (
-                  <li key={night.id}>
-                    {night.title} · {formatNightShort(night.starts_at, night.city)}
-                    {night.venue_name ? ` · ${night.venue_name}` : ""}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ) : null}
+    <div
+      className={`deck${slide.kind === "video" ? " deck-video-slide" : ""}`}
+      onClick={(event) => {
+        const target = event.target as HTMLElement;
+        if (target.closest("button, a, iframe, .video-embed")) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (event.clientX - bounds.left < bounds.width * 0.28) void act("back");
+        else void act("next");
+        showOverlay();
+      }}
+      onTouchStart={(event) => {
+        const target = event.target as HTMLElement;
+        touchOnVideo.current = Boolean(target.closest(".video-embed, iframe, button, a"));
+        touchX.current = event.changedTouches[0]?.clientX ?? null;
+        showOverlay();
+      }}
+      onTouchEnd={(event) => {
+        const start = touchX.current;
+        const end = event.changedTouches[0]?.clientX;
+        const onVideo = touchOnVideo.current;
+        touchX.current = null;
+        touchOnVideo.current = false;
+        if (onVideo || start == null || end == null) return;
+        const delta = end - start;
+        if (Math.abs(delta) < 40) return;
+        void act(delta < 0 ? "next" : "back");
+      }}
+    >
+      <div className="deck-backdrop" aria-hidden="true">
+        {stillUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={stillUrl} alt="" />
+        ) : (
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+            <rect width="640" height="360" fill="#2a1216" />
+            <circle cx="470" cy="78" r="70" fill="#7a2e3a" />
+            <circle cx="140" cy="260" r="110" fill="#3d1c22" />
+          </svg>
+        )}
       </div>
-      <div className="deck-controls">
-        <button type="button" onClick={() => void act("back")}>
-          Back
+      <div className="deck-shade" />
+      <div className="deck-progress" style={{ width: `${progress}%` }} />
+
+      <div className="deck-stage">
+        <div className="deck-slide" key={`${slide.kind}-${live.slideIndex}`}>
+          {slide.kind === "video" ? (
+            <div className="deck-video">
+              <TopicVideo
+                youtubeUrl={slide.youtubeUrl}
+                title={slide.topic}
+                videoTitle={slide.videoTitle}
+                channelName={slide.channelName}
+                duration={slide.duration}
+                variant="deck"
+              />
+            </div>
+          ) : null}
+
+          {slide.kind === "concept" ? (
+            <p className="pull-quote">{slide.concept}</p>
+          ) : null}
+
+          {slide.kind === "question" ? <p className="question">{slide.body}</p> : null}
+
+          {slide.kind === "cue" ? (
+            <div>
+              <p className="question">{slide.body}</p>
+              {remaining ? <p className="deck-note">{remaining}</p> : null}
+            </div>
+          ) : null}
+
+          {slide.kind === "close" ? (
+            <div className="qr-panel">
+              <div>
+                <h1>Thanks for coming</h1>
+                <p className="deck-note">
+                  A short survey is ready if you want to say how the night went.
+                </p>
+              </div>
+              <div className="qr-frame">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={surveyQr} alt="QR code for the survey" />
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div className={`deck-overlay${overlay ? " is-visible" : ""}`}>
+        <button
+          type="button"
+          onClick={() => {
+            void act("back");
+            showOverlay();
+          }}
+        >
+          Previous
         </button>
         <span>
           {live.slideIndex + 1} / {live.slideCount}
         </span>
-        <button type="button" onClick={() => void act("next")}>
+        <button
+          type="button"
+          onClick={() => {
+            void act("next");
+            showOverlay();
+          }}
+        >
           Next
         </button>
+        {remaining ? <span>{remaining}</span> : null}
+        {slide.kind === "cue" && slide.minutes ? (
+          <button
+            type="button"
+            onClick={() => {
+              void act("timer", { minutes: slide.minutes });
+              showOverlay();
+            }}
+          >
+            Timer
+          </button>
+        ) : null}
       </div>
+      <span hidden>{topic}</span>
     </div>
   );
 }
@@ -192,5 +247,5 @@ function timerLabel(startedAt: string | null, minutes: number | null): string {
   const left = Math.max(0, end - Date.now());
   const m = Math.floor(left / 60000);
   const s = Math.floor((left % 60000) / 1000);
-  return `${m}:${s.toString().padStart(2, "0")} left`;
+  return `${m}:${s.toString().padStart(2, "0")}`;
 }

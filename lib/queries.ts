@@ -1,5 +1,4 @@
 import { sql, sqlOne } from "./db";
-import { parseOptions } from "./format";
 import { isEmail, newId, normalizeEmail } from "./ids";
 import type {
   Host,
@@ -44,6 +43,10 @@ export async function listUpcomingNights(city?: string): Promise<Night[]> {
             p.name as host_name,
             t.title as topic_title,
             t.video_url,
+            t.youtube_url,
+            t.video_title,
+            t.channel_name,
+            t.duration,
             t.video_placeholder,
             t.concept,
             t.proposed as topic_proposed,
@@ -77,6 +80,10 @@ export async function listNights(filters: {
             p.name as host_name,
             t.title as topic_title,
             t.video_url,
+            t.youtube_url,
+            t.video_title,
+            t.channel_name,
+            t.duration,
             t.video_placeholder,
             t.concept,
             t.proposed as topic_proposed,
@@ -99,6 +106,10 @@ export async function getNight(id: string): Promise<Night | null> {
             p.name as host_name,
             t.title as topic_title,
             t.video_url,
+            t.youtube_url,
+            t.video_title,
+            t.channel_name,
+            t.duration,
             t.video_placeholder,
             t.concept,
             t.proposed as topic_proposed,
@@ -124,6 +135,10 @@ export async function getNightByCode(code: string): Promise<Night | null> {
             p.name as host_name,
             t.title as topic_title,
             t.video_url,
+            t.youtube_url,
+            t.video_title,
+            t.channel_name,
+            t.duration,
             t.video_placeholder,
             t.concept,
             t.proposed as topic_proposed,
@@ -318,32 +333,39 @@ export async function listTopicItems(topicId: string): Promise<TopicItem[]> {
 
 export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
   const topicTitle = night.topic_title || night.title || "Tonight";
-  const slides: LiveSlide[] = [{ kind: "welcome", topic: topicTitle }];
+  const slides: LiveSlide[] = [];
+  if (!night.topic_id) {
+    slides.push({
+      kind: "video",
+      topic: topicTitle,
+      youtubeUrl: "",
+      videoTitle: "",
+      channelName: "",
+      duration: "",
+    });
+  }
   if (night.topic_id) {
     const topic = await getTopic(night.topic_id);
     if (topic) {
       slides.push({
+        kind: "video",
+        topic: topic.title,
+        youtubeUrl: topic.youtube_url || "",
+        videoTitle: topic.video_title || "",
+        channelName: topic.channel_name || "",
+        duration: topic.duration || "",
+      });
+      slides.push({
         kind: "concept",
         topic: topic.title,
         concept: topic.concept,
-        videoUrl: topic.video_url,
-        videoPlaceholder: topic.video_placeholder,
+        videoUrl: topic.youtube_url || topic.video_url,
+        videoPlaceholder: !topic.youtube_url,
       });
       const items = await listTopicItems(topic.id);
       for (const item of items) {
         if (item.kind === "question") {
           slides.push({ kind: "question", id: item.id, body: item.body });
-        } else {
-          slides.push({
-            kind: "poll",
-            id: item.id,
-            body: item.body,
-            pollKind: item.poll_kind === "scale" ? "scale" : "choice",
-            options:
-              item.poll_kind === "scale"
-                ? ["1", "2", "3", "4", "5"]
-                : parseOptions(item.poll_options),
-          });
         }
       }
     }
@@ -467,6 +489,48 @@ export async function setPersonRoles(personId: string, roles: PersonRole[]): Pro
   for (const role of roles) {
     await addRole(personId, role);
   }
+}
+
+export type SurveyResponse = {
+  id: string;
+  night_id: string;
+  conversation: string;
+  topic_landed: string;
+  come_again: string;
+  note: string;
+  email: string;
+  created_at: string;
+};
+
+export async function addSurveyResponse(input: {
+  nightId: string;
+  conversation: string;
+  topicLanded: string;
+  comeAgain: string;
+  note: string;
+  email: string;
+}): Promise<void> {
+  await sql(
+    `insert into survey_responses
+      (id, night_id, conversation, topic_landed, come_again, note, email)
+     values ($1, $2, $3, $4, $5, $6, $7)`,
+    [
+      newId(),
+      input.nightId,
+      input.conversation,
+      input.topicLanded,
+      input.comeAgain,
+      input.note,
+      input.email,
+    ],
+  );
+}
+
+export async function listSurveyResponses(nightId: string): Promise<SurveyResponse[]> {
+  return sql<SurveyResponse>(
+    `select * from survey_responses where night_id = $1 order by created_at desc`,
+    [nightId],
+  );
 }
 
 export async function updateNotes(

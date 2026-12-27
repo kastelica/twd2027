@@ -18,7 +18,7 @@ export default async function TopicsPage() {
             <Link href={`/admin/topics/${topic.id}`}>{topic.title}</Link>
             {topic.proposed ? " · proposed" : ""}
             {topic.new_proposal ? " · new proposal" : ""}
-            {topic.video_placeholder ? " · placeholder video" : ""}
+            {topic.youtube_url ? "" : " · video not set"}
           </li>
         ))}
       </ul>
@@ -29,12 +29,21 @@ export default async function TopicsPage() {
           <input id="title" name="title" required />
         </div>
         <div>
-          <label htmlFor="video_url">YouTube link</label>
-          <input id="video_url" name="video_url" />
+          <label htmlFor="youtube_url">YouTube URL</label>
+          <input id="youtube_url" name="youtube_url" />
         </div>
-        <label>
-          <input type="checkbox" name="video_placeholder" /> Placeholder video
-        </label>
+        <div>
+          <label htmlFor="video_title">Video title</label>
+          <input id="video_title" name="video_title" />
+        </div>
+        <div>
+          <label htmlFor="channel_name">Channel name</label>
+          <input id="channel_name" name="channel_name" />
+        </div>
+        <div>
+          <label htmlFor="duration">Duration</label>
+          <input id="duration" name="duration" placeholder="8:12" />
+        </div>
         <label>
           <input type="checkbox" name="proposed" defaultChecked /> Proposed
         </label>

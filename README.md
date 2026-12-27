@@ -6,7 +6,7 @@ Public site, night deck, and a lightweight CRM for Thinking While Drinking. This
 
 - Public pages: home, nights, how a night works, become a host, membership, about, email signup
 - Team nights still live on the current site: [thinkingwhiledrinking.org/business](https://thinkingwhiledrinking.org/business)
-- Night deck for a tablet or TV, guest phone polls, and a host notes view
+- Night deck for a tablet or TV, a post-event survey, and a host notes view
 - Admin behind one `ADMIN_PASSWORD` for local runs. No user accounts.
 
 Paid membership and night tickets will live on [Eventship](https://eventship.com). This app does not take payment.
@@ -30,10 +30,11 @@ Demo night, on the proposed San Diego schedule:
 
 - Public night: `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1`
 - Tablet deck: `/deck/dddddddd-dddd-4ddd-8ddd-ddddddddddd1`
-- Guest phone: `/g/putoff`
-- After signing in locally, the night page in admin also shows the host notes link.
+- Survey: `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/survey`
+- Old guest path `/g/putoff` opens that survey.
+- After signing in locally, the night page shows Start slideshow. Public visitors do not see that button.
 
-Topics live in admin. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube link, the video's core concept, questions, and optional polls. Seeded slate titles are marked proposed. Seeded videos are placeholders, not real links. Only the first three topics have example questions. If the local database was created before this schedule, the app replaces the seeded nights and topics on the next start.
+Topics live in admin. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube URL, the video title, channel name, duration, the video's core concept, and questions. Seeded slate titles are marked proposed. Seeded videos are placeholders until the real YouTube links are added. If a topic has no YouTube URL, the night page and the first deck slide say the video is not set yet. Only the first three topics have example questions. If the local database was created before this schedule, the app replaces the seeded nights and topics on the next start.
 
 ## Environment variables
 
@@ -66,7 +67,8 @@ TODO: Admin needs a real login before any Vercel deploy or public launch. The pr
 - Move host applicants through applied, trial, active, and paused, and record the regular night each host owns
 - Keep venues with contact, notes, quiet-enough, and wifi
 - Schedule nights with city, venue, host, topic, RSVPs, attendance, and an optional Eventship ticket or RSVP URL
-- Manage topics: title, YouTube link, core concept, questions, polls, and private host tips. Nights pick a topic.
+- Manage topics: title, YouTube URL, video title, channel name, duration, core concept, questions, and private host tips. Nights pick a topic.
+- Read survey responses for each night.
 
 Email signup, membership interest, host interest, and local RSVP forms write into the people table.
 

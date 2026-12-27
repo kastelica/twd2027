@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { saveNight } from "@/lib/admin-actions";
 import { toDatetimeLocal } from "@/lib/format";
-import { getNight, listHosts, listRsvps, listTopics, listVenues } from "@/lib/queries";
+import { getNight, listHosts, listRsvps, listSurveyResponses, listTopics, listVenues } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -15,25 +15,22 @@ export default async function AdminNightPage({
   const { id } = await params;
   const night = await getNight(id);
   if (!night) notFound();
-  const [venues, hosts, topics, rsvps] = await Promise.all([
+  const [venues, hosts, topics, rsvps, surveys] = await Promise.all([
     listVenues(),
     listHosts(),
     listTopics(),
     listRsvps(id),
+    listSurveyResponses(id),
   ]);
 
   return (
     <AdminShell>
       <h1>{night.title}</h1>
-      <p>
-        Guest page: <Link href={`/g/${night.guest_code}`}>/g/{night.guest_code}</Link>
-      </p>
-      <p>
-        Deck:{" "}
-        <Link href={`/deck/${night.id}?k=${night.host_key}`}>
-          /deck/{night.id}?k={night.host_key}
-        </Link>
-      </p>
+      <div className="admin-links">
+        <Link href={`/nights/${night.id}/survey`}>Survey</Link>
+        <Link href={`/deck/${night.id}`}>Start slideshow</Link>
+        <Link href={`/nights/${night.id}`}>Night page</Link>
+      </div>
       <p>
         Host notes:{" "}
         <Link href={`/notes/${night.id}?k=${night.host_key}`}>
@@ -126,6 +123,18 @@ export default async function AdminNightPage({
           <button type="submit">Save night</button>
         </div>
       </form>
+
+      <h2>Survey</h2>
+      {surveys.length === 0 ? <p>No survey responses yet.</p> : null}
+      <ul>
+        {surveys.map((response) => (
+          <li key={response.id}>
+            {response.conversation} · {response.topic_landed} · {response.come_again}
+            {response.note ? ` · ${response.note}` : ""}
+            {response.email ? ` · ${response.email}` : ""}
+          </li>
+        ))}
+      </ul>
 
       <h2>RSVPs</h2>
       {rsvps.length === 0 ? <p>None yet.</p> : null}
