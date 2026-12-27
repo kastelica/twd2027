@@ -39,8 +39,12 @@ export default async function DeckPage({
     <DeckApp
       nightId={night.id}
       hostKey={night.host_key}
+      guestCode={night.guest_code}
       guestUrl={guestUrl}
       qrDataUrl={qrDataUrl}
+      rewatchPath={
+        night.video_url && !night.video_placeholder ? night.video_url : `/nights/${night.id}`
+      }
       rewatchUrl={rewatchUrl}
       videoQrDataUrl={videoQrDataUrl}
     />

@@ -1,26 +1,45 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { formatNightShort } from "@/lib/format";
 import type { LivePayload } from "@/lib/live";
 
 export function DeckApp({
   nightId,
   hostKey,
+  guestCode,
   guestUrl,
   qrDataUrl,
+  rewatchPath,
   rewatchUrl,
   videoQrDataUrl,
 }: {
   nightId: string;
   hostKey: string;
+  guestCode: string;
   guestUrl: string;
   qrDataUrl: string;
+  rewatchPath: string;
   rewatchUrl: string;
   videoQrDataUrl: string;
 }) {
   const [live, setLive] = useState<LivePayload | null>(null);
   const [error, setError] = useState("");
+  const [guestLink, setGuestLink] = useState(guestUrl);
+  const [guestQr, setGuestQr] = useState(qrDataUrl);
+  const [rewatchLink, setRewatchLink] = useState(rewatchUrl);
+  const [rewatchQr, setRewatchQr] = useState(videoQrDataUrl);
+
+  useEffect(() => {
+    const origin = window.location.origin;
+    const nextGuest = `${origin}/g/${guestCode}`;
+    const nextRewatch = rewatchPath.startsWith("http") ? rewatchPath : `${origin}${rewatchPath}`;
+    setGuestLink(nextGuest);
+    setRewatchLink(nextRewatch);
+    void QRCode.toDataURL(nextGuest, { width: 640, margin: 1 }).then(setGuestQr);
+    void QRCode.toDataURL(nextRewatch, { width: 640, margin: 1 }).then(setRewatchQr);
+  }, [guestCode, rewatchPath]);
 
   const load = useCallback(async () => {
     const response = await fetch(`/api/live/${nightId}?k=${encodeURIComponent(hostKey)}`, {
@@ -70,10 +89,10 @@ export function DeckApp({
             <div>
               <h1>{slide.topic}</h1>
               <p>Scan to vote and send a question. No sign-up.</p>
-              <p>{guestUrl}</p>
+              <p>{guestLink}</p>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qrDataUrl} alt="QR code for the guest page" />
+            <img src={guestQr} alt="QR code for the guest page" />
           </div>
         ) : null}
 
@@ -86,10 +105,10 @@ export function DeckApp({
               {slide.videoPlaceholder ? (
                 <p>Placeholder video. The real YouTube link is not set yet.</p>
               ) : null}
-              <p>{rewatchUrl}</p>
+              <p>{rewatchLink}</p>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={videoQrDataUrl} alt="QR code to rewatch the video" />
+            <img src={rewatchQr} alt="QR code to rewatch the video" />
           </div>
         ) : null}
 

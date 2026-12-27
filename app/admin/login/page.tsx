@@ -3,14 +3,14 @@ import { adminConfigured } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminLoginPage() {
+export default async function AdminLoginPage() {
   return (
     <div className="guest">
       <h1>Admin</h1>
-      {adminConfigured() ? (
+      {(await adminConfigured()) ? (
         <AdminLoginForm />
       ) : (
-        <p>Set ADMIN_PASSWORD in the environment, then reload this page.</p>
+        <p>Admin sign-in is not set up yet.</p>
       )}
     </div>
   );

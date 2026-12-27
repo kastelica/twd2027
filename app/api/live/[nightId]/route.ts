@@ -26,7 +26,7 @@ export async function GET(
   const night = await getNight(nightId);
   if (!night) return NextResponse.json({ error: "Night not found." }, { status: 404 });
   const key = hostKeyFrom(request);
-  const host = requestIsAdmin(request) || night.host_key === key;
+  const host = (await requestIsAdmin(request)) || night.host_key === key;
   const guest = new URL(request.url).searchParams.get("g");
   if (!host && guest !== night.guest_code) {
     return NextResponse.json({ error: "Not allowed." }, { status: 403 });
@@ -65,7 +65,7 @@ export async function POST(
   }
 
   const key = String(body.hostKey ?? hostKeyFrom(request));
-  const allowed = requestIsAdmin(request) || (await nightFromHost(nightId, key));
+  const allowed = (await requestIsAdmin(request)) || (await nightFromHost(nightId, key));
   if (!allowed) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
 
   const slides = await buildLiveSlides(night);
