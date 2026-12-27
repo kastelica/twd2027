@@ -9,14 +9,14 @@ export function DeckApp({
   nightId,
   hostKey,
   topic,
-  surveyPath,
+  surveyUrl,
   stillUrl,
   surveyQrDataUrl,
 }: {
   nightId: string;
   hostKey: string;
   topic: string;
-  surveyPath: string;
+  surveyUrl: string;
   stillUrl: string;
   surveyQrDataUrl: string;
 }) {
@@ -57,13 +57,12 @@ export function DeckApp({
   }, [prepKey]);
 
   useEffect(() => {
-    const surveyUrl = `${window.location.origin}${surveyPath}`;
     void QRCode.toDataURL(surveyUrl, {
       width: 640,
       margin: 1,
       color: { dark: "#241014", light: "#f7f1e6" },
     }).then(setSurveyQr);
-  }, [surveyPath]);
+  }, [surveyUrl]);
 
   const load = useCallback(async () => {
     const response = await fetch(`/api/live/${nightId}${hostQuery}`, { cache: "no-store" });

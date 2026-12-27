@@ -6,11 +6,16 @@ export function SignupForm({
   kind,
   cityDefault = "San Diego",
   extra,
+  compact = false,
+  idPrefix,
 }: {
   kind: "email_signup" | "membership_interest" | "host_interest";
   cityDefault?: string;
   extra?: boolean;
+  compact?: boolean;
+  idPrefix?: string;
 }) {
+  const prefix = idPrefix ?? kind;
   const [status, setStatus] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -33,27 +38,27 @@ export function SignupForm({
   }
 
   return (
-    <form className="form-grid" onSubmit={onSubmit}>
+    <form className={`form-grid${compact ? " form-compact" : ""}`} onSubmit={onSubmit}>
       {kind !== "email_signup" ? (
         <div>
-          <label htmlFor={`${kind}-name`}>Name</label>
-          <input id={`${kind}-name`} name="name" required />
+          <label htmlFor={`${prefix}-name`}>Name</label>
+          <input id={`${prefix}-name`} name="name" required />
         </div>
       ) : null}
       <div>
-        <label htmlFor={`${kind}-email`}>Email</label>
-        <input id={`${kind}-email`} name="email" type="email" required />
+        <label htmlFor={`${prefix}-email`}>Email</label>
+        <input id={`${prefix}-email`} name="email" type="email" required />
       </div>
       {kind !== "email_signup" ? (
         <div>
-          <label htmlFor={`${kind}-city`}>City</label>
-          <input id={`${kind}-city`} name="city" defaultValue={cityDefault} required />
+          <label htmlFor={`${prefix}-city`}>City</label>
+          <input id={`${prefix}-city`} name="city" defaultValue={cityDefault} required />
         </div>
       ) : null}
       {extra ? (
         <div>
-          <label htmlFor={`${kind}-words`}>A few words</label>
-          <textarea id={`${kind}-words`} name="words" required />
+          <label htmlFor={`${prefix}-words`}>A few words</label>
+          <textarea id={`${prefix}-words`} name="words" required />
         </div>
       ) : null}
       <div>

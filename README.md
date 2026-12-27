@@ -50,7 +50,7 @@ Add these in Vercel under Project Settings → Environment Variables. `.env.exam
 | `BLOB_READ_WRITE_TOKEN` | Yes on Vercel for saving forms | Auto-added when you connect a Blob store under Vercel Storage. Submissions are stored as JSON records. Local runs without this token write to `.data/`. |
 | `ADMIN_SESSION_SECRET` | No | Signs the admin session cookie. If unset, the app derives a secret from `ADMIN_PASSWORD`. |
 | `MEMBERSHIP_URL` | No | Eventship membership page. Leave blank until the real URL is known. Admin Settings can override it. |
-| `NEXT_PUBLIC_SITE_URL` | No | Public origin used in QR codes if the request host is not the address guests should open. |
+| `NEXT_PUBLIC_SITE_URL` | No | Public origin for canonical URLs, Open Graph, the sitemap, and QR codes. Defaults to `https://thinkingwhiledrinking.org`. |
 
 `VERCEL` is set by Vercel. Do not add it yourself.
 

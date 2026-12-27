@@ -24,12 +24,16 @@ export default async function RecapPage({
 
   return (
     <PublicShell>
-      <section className="band">
+      <section className="band band-ink">
         <div className="wrap stack">
           <h1>Night recap</h1>
-          <p className="measure">
+          <p className="lede">
             {night.title} · {formatNightWhen(night.starts_at, night.city)}
           </p>
+        </div>
+      </section>
+      <section className="band">
+        <div className="wrap wrap-narrow stack">
           {allowed ? (
             <>
               <p className="measure">

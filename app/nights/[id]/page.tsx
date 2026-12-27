@@ -11,6 +11,21 @@ import { getNight, listTopicItems } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const night = await getNight(id);
+  if (!night) return { title: "Night" };
+  return {
+    title: night.title,
+    description: night.concept || night.title,
+    alternates: { canonical: `/nights/${night.id}` },
+  };
+}
+
 function nightHours(iso: string, city: string): string {
   const weekday = new Intl.DateTimeFormat("en-US", {
     weekday: "long",

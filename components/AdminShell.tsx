@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { SiteFooter } from "@/components/SiteFooter";
 import { isAdmin } from "@/lib/auth";
 
 export async function AdminShell({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
       <div className="admin-main">{children}</div>
+      <SiteFooter />
     </div>
   );
 }

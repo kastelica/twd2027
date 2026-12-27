@@ -17,15 +17,21 @@ export default async function SurveyPage({
 
   return (
     <PublicShell>
-      <section className="band">
+      <section className="band band-ink">
         <div className="wrap wrap-narrow stack">
           <h1>After the night</h1>
           <p className="lede">{night.title}</p>
-          <p className="muted">
+          <p>
             {formatNightWhen(night.starts_at, night.city)} · {night.city}
           </p>
+        </div>
+      </section>
+      <section className="band">
+        <div className="wrap wrap-narrow stack">
           <p>Three short questions. No account.</p>
-          <SurveyForm nightId={night.id} />
+          <div className="detail-block">
+            <SurveyForm nightId={night.id} />
+          </div>
         </div>
       </section>
     </PublicShell>

@@ -5,6 +5,11 @@ import { getNight } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Host",
+  alternates: { canonical: "/host" },
+};
+
 export default async function HostPage({
   searchParams,
 }: {
@@ -16,7 +21,7 @@ export default async function HostPage({
 
   return (
     <PublicShell>
-      <section className="band">
+      <section className="band band-ink">
         <div className="wrap stack">
           <h1>Host this topic</h1>
           <p className="lede measure">
@@ -32,7 +37,7 @@ export default async function HostPage({
         </div>
       </section>
 
-      <section className="band band-alt">
+      <section className="band">
         <div className="wrap split">
           <h2>How hosting works</h2>
           <div className="stack measure">
@@ -45,9 +50,7 @@ export default async function HostPage({
               The host greets people, plays the video, guides the conversation,
               keeps it fair, and sends a short recap after.
             </p>
-            <p>
-              Bob K and Aaron K at TWD HQ are a call away if a host gets stuck.
-            </p>
+            <p>Bob K and Aaron K at TWD HQ are a call away if a host gets stuck.</p>
             <p>
               <Link href="/host/playbook">Read the host playbook</Link>
             </p>
@@ -55,7 +58,7 @@ export default async function HostPage({
         </div>
       </section>
 
-      <section className="band">
+      <section className="band band-alt">
         <div className="wrap split">
           <h2>Pay, proposed</h2>
           <div className="stack measure">
@@ -66,20 +69,18 @@ export default async function HostPage({
         </div>
       </section>
 
-      <section className="band band-alt">
+      <section className="band">
         <div className="wrap split">
           <h2>Onboarding</h2>
-          <div className="stack measure">
-            <p>Apply.</p>
-            <p>A short call with Aaron K.</p>
-            <p>Shadow a night.</p>
-            <p>Paid trial nights.</p>
+          <div className="how-row">
+            <p>Apply, then a short call with Aaron K.</p>
+            <p>Shadow a night, then paid trial nights.</p>
             <p>Then your regular nights.</p>
           </div>
         </div>
       </section>
 
-      <section className="band">
+      <section className="band band-alt">
         <div className="wrap topic-layout">
           <div className="stack measure">
             <h2>Apply to host</h2>

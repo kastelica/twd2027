@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 
 export function RsvpForm({ nightId }: { nightId: string }) {
   const [status, setStatus] = useState("");
+  const [done, setDone] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,7 +22,17 @@ export function RsvpForm({ nightId }: { nightId: string }) {
       return;
     }
     form.reset();
-    setStatus("You are on the list.");
+    setDone(true);
+    setStatus("");
+  }
+
+  if (done) {
+    return (
+      <div className="thank-you">
+        <h2>You are on the list</h2>
+        <p>The host will have your name for a rough count. Come as you are.</p>
+      </div>
+    );
   }
 
   return (

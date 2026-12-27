@@ -6,6 +6,11 @@ import { listCities, listUpcomingNights } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Nights",
+  alternates: { canonical: "/nights" },
+};
+
 export default async function NightsPage({
   searchParams,
 }: {
@@ -19,14 +24,12 @@ export default async function NightsPage({
 
   return (
     <PublicShell>
-      <section className="band">
+      <section className="band band-ink">
         <div className="wrap stack">
           <h1>Nights</h1>
-          <p className="measure">
+          <p className="lede measure">
             San Diego and Phoenix. Thursday nights run 7 to 9 PM. Sunday
-            afternoons run 2 to 4 PM. Each night has its own topic. When both
-            cities meet on the same date, they use that night&apos;s topic.
-            Phoenix public nights start in March.
+            afternoons run 2 to 4 PM. Each night has its own topic.
           </p>
           <div className="city-switch">
             {cities.map((name) => (
@@ -42,7 +45,7 @@ export default async function NightsPage({
         </div>
       </section>
 
-      <section className="band band-alt">
+      <section className="band">
         <div className="wrap">
           {nights.length === 0 ? (
             <p>No upcoming nights in {city} yet.</p>

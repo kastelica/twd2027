@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { PublicShell } from "@/components/PublicShell";
 
+export const metadata = {
+  title: "Host playbook",
+  alternates: { canonical: "/host/playbook" },
+};
+
 export default function HostPlaybookPage() {
   return (
     <PublicShell>
-      <section className="band">
+      <section className="band band-ink">
         <div className="wrap stack">
           <h1>Host playbook</h1>
           <p className="lede measure">

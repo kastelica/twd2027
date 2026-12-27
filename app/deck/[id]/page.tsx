@@ -1,6 +1,8 @@
 import QRCode from "qrcode";
 import { DeckApp } from "@/components/DeckApp";
+import { PublicShell } from "@/components/PublicShell";
 import { isAdmin } from "@/lib/auth";
+import { siteOrigin } from "@/lib/origin";
 import { getNight } from "@/lib/queries";
 import { youtubeId } from "@/lib/youtube";
 
@@ -19,14 +21,19 @@ export default async function DeckPage({
   const admin = await isAdmin();
   if (!night || (!admin && k !== night.host_key)) {
     return (
-      <div className="guest">
-        <h1>Host deck</h1>
-        <p>Open the host link from admin. This screen is for the tablet or TV.</p>
-      </div>
+      <PublicShell>
+        <section className="band band-ink">
+          <div className="wrap stack">
+            <h1>Host deck</h1>
+            <p className="lede">Open the host link from admin. This screen is for the tablet or TV.</p>
+          </div>
+        </section>
+      </PublicShell>
     );
   }
 
   const surveyPath = `/nights/${night.id}/survey`;
+  const surveyUrl = `${await siteOrigin()}${surveyPath}`;
   const stillId = night.youtube_url ? youtubeId(night.youtube_url) : null;
 
   return (
@@ -34,9 +41,9 @@ export default async function DeckPage({
       nightId={night.id}
       hostKey={admin ? "" : night.host_key}
       topic={night.topic_title || night.title}
-      surveyPath={surveyPath}
+      surveyUrl={surveyUrl}
       stillUrl={stillId ? `https://i.ytimg.com/vi/${stillId}/hqdefault.jpg` : ""}
-      surveyQrDataUrl={await QRCode.toDataURL(surveyPath, {
+      surveyQrDataUrl={await QRCode.toDataURL(surveyUrl, {
         width: 640,
         margin: 1,
         color: { dark: "#241014", light: "#f7f1e6" },

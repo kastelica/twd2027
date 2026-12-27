@@ -28,7 +28,7 @@ export function NotesApp({ nightId, hostKey }: { nightId: string; hostKey: strin
     if (response.ok) setLive((await response.json()) as LivePayload);
   }
 
-  if (!live) return <div className="guest">Loading host notes…</div>;
+  if (!live) return <div className="stack">Loading host notes…</div>;
 
   const slide = live.slide;
   const slideText =
@@ -41,7 +41,7 @@ export function NotesApp({ nightId, hostKey }: { nightId: string; hostKey: strin
           : slide.body;
 
   return (
-    <div className="guest">
+    <div className="stack">
       <h1>Host notes</h1>
       <p>
         Slide {live.slideIndex + 1} of {live.slideCount}: {slideText}
