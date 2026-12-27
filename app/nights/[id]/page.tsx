@@ -4,6 +4,7 @@ import { DateBlock } from "@/components/DateBlock";
 import { PublicShell } from "@/components/PublicShell";
 import { RsvpForm } from "@/components/RsvpForm";
 import { TopicVideo } from "@/components/TopicVideo";
+import { VenueLine } from "@/components/VenueLine";
 import { isAdmin } from "@/lib/auth";
 import { formatNightWhen } from "@/lib/format";
 import { getNight, listTopicItems } from "@/lib/queries";
@@ -88,8 +89,11 @@ export default async function NightPage({
                 <div>
                   <dt>Venue</dt>
                   <dd>
-                    {night.venue_name ?? "Venue to be announced"}
-                    {night.venue_tbc ? " · venue TBC" : ""}
+                    <VenueLine
+                      venueName={night.venue_name}
+                      city={night.city}
+                      venueTbc={night.venue_tbc}
+                    />
                   </dd>
                 </div>
                 <div>
@@ -112,7 +116,7 @@ export default async function NightPage({
             </div>
 
             {night.ticket_url ? (
-              <div className="rsvp-card">
+              <div className="rsvp-card" id="rsvp">
                 <h2>RSVP</h2>
                 <p>
                   <a className="button" href={night.ticket_url}>
@@ -121,7 +125,7 @@ export default async function NightPage({
                 </p>
               </div>
             ) : (
-              <div className="rsvp-card">
+              <div className="rsvp-card" id="rsvp">
                 <h2>RSVP</h2>
                 <p>Leave a name and email so the host has a rough count.</p>
                 <RsvpForm nightId={night.id} />

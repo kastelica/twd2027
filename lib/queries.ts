@@ -1,5 +1,15 @@
-import { sql, sqlOne } from "./db";
-import { isEmail, newId, normalizeEmail } from "./ids";
+import {
+  CITIES,
+  HOSTS,
+  NIGHTS,
+  PEOPLE,
+  TOPICS,
+  VENUES,
+  type HostRecord,
+  type NightRecord,
+} from "./content";
+import { isEmail, newGuestCode, newHostKey, newId, normalizeEmail } from "./ids";
+import { getRecord, listRecords, putRecord } from "./store";
 import type {
   ApplicationStatus,
   Host,
@@ -17,114 +27,168 @@ import type {
 } from "./types";
 import { PERSON_ROLES } from "./types";
 
-function asRoles(value: unknown): PersonRole[] {
-  if (Array.isArray(value)) {
-    return value.filter((role): role is PersonRole =>
-      PERSON_ROLES.includes(role as PersonRole),
-    );
+type RsvpRecord = {
+  night_id: string;
+  person_id: string;
+  created_at: string;
+};
+
+type LiveSession = {
+  night_id: string;
+  slide_index: number;
+  timer_started_at: string | null;
+  timer_minutes: number | null;
+};
+
+type PollVote = {
+  night_id: string;
+  slide_id: string;
+  voter_key: string;
+  value: string;
+};
+
+type GuestQuestion = {
+  id: string;
+  night_id: string;
+  body: string;
+  status: string;
+  created_at: string;
+};
+
+function nowIso(): string {
+  return new Date().toISOString();
+}
+
+function topicById(id: string | null): Topic | null {
+  if (!id) return null;
+  const topic = TOPICS.find((item) => item.id === id);
+  if (!topic) return null;
+  const { questions, ...rest } = topic;
+  void questions;
+  return rest;
+}
+
+async function storedPeople(): Promise<Person[]> {
+  return listRecords<Person>("people");
+}
+
+async function allPeople(): Promise<Person[]> {
+  const stored = await storedPeople();
+  const byId = new Map<string, Person>();
+  for (const person of PEOPLE) byId.set(person.id, { ...person, roles: [...person.roles] });
+  for (const person of stored) {
+    const existing = byId.get(person.id);
+    byId.set(person.id, {
+      ...(existing ?? person),
+      ...person,
+      roles: person.roles?.length ? person.roles : existing?.roles ?? [],
+    });
   }
-  if (typeof value === "string" && value.startsWith("{")) {
-    return value
-      .slice(1, -1)
-      .split(",")
-      .map((part) => part.replaceAll('"', "").trim())
-      .filter((role): role is PersonRole => PERSON_ROLES.includes(role as PersonRole));
+  return [...byId.values()];
+}
+
+async function storedHosts(): Promise<HostRecord[]> {
+  return listRecords<HostRecord>("hosts");
+}
+
+async function allHosts(): Promise<Host[]> {
+  const people = await allPeople();
+  const byPerson = new Map(people.map((person) => [person.id, person]));
+  const merged = new Map<string, HostRecord>();
+  for (const host of HOSTS) merged.set(host.person_id, host);
+  for (const host of await storedHosts()) merged.set(host.person_id, host);
+  return [...merged.values()]
+    .map((host) => {
+      const person = byPerson.get(host.person_id);
+      return {
+        ...host,
+        name: person?.name ?? "",
+        email: person?.email ?? "",
+        city: person?.city ?? "",
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+async function allVenues(): Promise<Venue[]> {
+  const stored = await listRecords<Venue>("venues");
+  const byId = new Map<string, Venue>();
+  for (const venue of VENUES) byId.set(venue.id, venue);
+  for (const venue of stored) byId.set(venue.id, venue);
+  return [...byId.values()].sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
+}
+
+async function allNightRecords(): Promise<NightRecord[]> {
+  const stored = await listRecords<NightRecord>("nights");
+  const byId = new Map<string, NightRecord>();
+  for (const night of NIGHTS) byId.set(night.id, night);
+  for (const night of stored) byId.set(night.id, { ...byId.get(night.id), ...night });
+  return [...byId.values()];
+}
+
+async function rsvpCounts(): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  for (const rsvp of await listRecords<RsvpRecord>("rsvps")) {
+    counts.set(rsvp.night_id, (counts.get(rsvp.night_id) ?? 0) + 1);
   }
-  return [];
+  return counts;
+}
+
+async function hydrateNight(record: NightRecord, counts?: Map<string, number>): Promise<Night> {
+  const venues = await allVenues();
+  const people = await allPeople();
+  const topic = topicById(record.topic_id);
+  const venue = venues.find((item) => item.id === record.venue_id);
+  const host = people.find((item) => item.id === record.host_person_id);
+  const rsvpMap = counts ?? (await rsvpCounts());
+  return {
+    ...record,
+    venue_name: venue?.name ?? null,
+    host_name: host?.name ?? null,
+    topic_title: topic?.title ?? null,
+    video_url: topic?.video_url ?? null,
+    youtube_url: topic?.youtube_url ?? null,
+    video_title: topic?.video_title ?? null,
+    channel_name: topic?.channel_name ?? null,
+    duration: topic?.duration ?? null,
+    video_placeholder: topic ? topic.video_placeholder : null,
+    concept: topic?.concept ?? null,
+    topic_proposed: topic?.proposed ?? null,
+    topic_host_tips: topic?.host_tips ?? null,
+    rsvp_count: rsvpMap.get(record.id) ?? 0,
+  };
+}
+
+function upcomingCutoff(): number {
+  return Date.now() - 6 * 60 * 60 * 1000;
 }
 
 export async function listUpcomingNights(city?: string): Promise<Night[]> {
-  const params: unknown[] = [];
-  let where = "n.starts_at >= now() - interval '6 hours' and n.is_trial = false";
-  if (city) {
-    params.push(city);
-    where += ` and n.city = $${params.length}`;
-  }
-  return sql<Night>(
-    `select n.*,
-            v.name as venue_name,
-            p.name as host_name,
-            t.title as topic_title,
-            t.video_url,
-            t.youtube_url,
-            t.video_title,
-            t.channel_name,
-            t.duration,
-            t.video_placeholder,
-            t.concept,
-            t.proposed as topic_proposed,
-            t.host_tips as topic_host_tips,
-            (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
-     from nights n
-     left join venues v on v.id = n.venue_id
-     left join people p on p.id = n.host_person_id
-     left join topics t on t.id = n.topic_id
-     where ${where}
-     order by n.starts_at asc`,
-    params,
-  );
+  const counts = await rsvpCounts();
+  const records = (await allNightRecords())
+    .filter((night) => !night.is_trial && new Date(night.starts_at).getTime() >= upcomingCutoff())
+    .filter((night) => (city ? night.city === city : true))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  return Promise.all(records.map((night) => hydrateNight(night, counts)));
 }
 
 export async function listNights(filters: {
   city?: string;
   upcoming?: boolean;
 }): Promise<Night[]> {
-  const params: unknown[] = [];
-  const clauses: string[] = [];
-  if (filters.city) {
-    params.push(filters.city);
-    clauses.push(`n.city = $${params.length}`);
-  }
-  if (filters.upcoming) clauses.push("n.starts_at >= now() - interval '6 hours'");
-  const where = clauses.length ? `where ${clauses.join(" and ")}` : "";
-  return sql<Night>(
-    `select n.*,
-            v.name as venue_name,
-            p.name as host_name,
-            t.title as topic_title,
-            t.video_url,
-            t.youtube_url,
-            t.video_title,
-            t.channel_name,
-            t.duration,
-            t.video_placeholder,
-            t.concept,
-            t.proposed as topic_proposed,
-            t.host_tips as topic_host_tips,
-            (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
-     from nights n
-     left join venues v on v.id = n.venue_id
-     left join people p on p.id = n.host_person_id
-     left join topics t on t.id = n.topic_id
-     ${where}
-     order by n.starts_at desc`,
-    params,
-  );
+  const counts = await rsvpCounts();
+  const records = (await allNightRecords())
+    .filter((night) => (filters.city ? night.city === filters.city : true))
+    .filter((night) =>
+      filters.upcoming ? new Date(night.starts_at).getTime() >= upcomingCutoff() : true,
+    )
+    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+  return Promise.all(records.map((night) => hydrateNight(night, counts)));
 }
 
 export async function getNight(id: string): Promise<Night | null> {
-  return sqlOne<Night>(
-    `select n.*,
-            v.name as venue_name,
-            p.name as host_name,
-            t.title as topic_title,
-            t.video_url,
-            t.youtube_url,
-            t.video_title,
-            t.channel_name,
-            t.duration,
-            t.video_placeholder,
-            t.concept,
-            t.proposed as topic_proposed,
-            t.host_tips as topic_host_tips,
-            (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
-     from nights n
-     left join venues v on v.id = n.venue_id
-     left join people p on p.id = n.host_person_id
-     left join topics t on t.id = n.topic_id
-     where n.id = $1`,
-    [id],
-  );
+  const record = (await allNightRecords()).find((night) => night.id === id);
+  return record ? hydrateNight(record) : null;
 }
 
 const DEMO_GUEST_PATH = "putoff";
@@ -132,84 +196,41 @@ const DEMO_NIGHT_ID = "dddddddd-dddd-4ddd-8ddd-ddddddddddd1";
 
 export async function getNightByCode(code: string): Promise<Night | null> {
   if (code === DEMO_GUEST_PATH) return getNight(DEMO_NIGHT_ID);
-  return sqlOne<Night>(
-    `select n.*,
-            v.name as venue_name,
-            p.name as host_name,
-            t.title as topic_title,
-            t.video_url,
-            t.youtube_url,
-            t.video_title,
-            t.channel_name,
-            t.duration,
-            t.video_placeholder,
-            t.concept,
-            t.proposed as topic_proposed,
-            t.host_tips as topic_host_tips,
-            (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
-     from nights n
-     left join venues v on v.id = n.venue_id
-     left join people p on p.id = n.host_person_id
-     left join topics t on t.id = n.topic_id
-     where n.guest_code = $1`,
-    [code],
-  );
+  const record = (await allNightRecords()).find((night) => night.guest_code === code);
+  return record ? hydrateNight(record) : null;
 }
 
 export async function listCities(): Promise<string[]> {
-  const rows = await sql<{ city: string }>(
-    `select city from nights
-     where is_trial = false
-     group by city
-     order by case when city = 'San Diego' then 0 when city = 'Phoenix' then 1 else 2 end, city`,
+  const fromNights = new Set(
+    (await allNightRecords()).filter((night) => !night.is_trial).map((night) => night.city),
   );
-  return rows.map((row) => row.city);
+  const ordered = CITIES.filter((city) => fromNights.has(city));
+  for (const city of fromNights) {
+    if (!ordered.includes(city)) ordered.push(city);
+  }
+  return ordered;
 }
 
 export async function listPeople(filters: {
   q?: string;
   role?: string;
 }): Promise<Person[]> {
-  const params: unknown[] = [];
-  const clauses: string[] = [];
-  if (filters.q) {
-    params.push(`%${filters.q.toLowerCase()}%`);
-    clauses.push(
-      `(lower(p.name) like $${params.length} or lower(p.email) like $${params.length} or lower(p.city) like $${params.length})`,
-    );
-  }
-  if (filters.role) {
-    params.push(filters.role);
-    clauses.push(
-      `exists (select 1 from person_roles pr where pr.person_id = p.id and pr.role = $${params.length})`,
-    );
-  }
-  const where = clauses.length ? `where ${clauses.join(" and ")}` : "";
-  const rows = await sql<Person & { roles: unknown }>(
-    `select p.*,
-            coalesce(
-              (select array_agg(pr.role order by pr.role) from person_roles pr where pr.person_id = p.id),
-              '{}'
-            ) as roles
-     from people p
-     ${where}
-     order by p.updated_at desc`,
-    params,
-  );
-  return rows.map((row) => ({ ...row, roles: asRoles(row.roles) }));
+  const q = filters.q?.toLowerCase() ?? "";
+  return (await allPeople())
+    .filter((person) => {
+      if (filters.role && !person.roles.includes(filters.role as PersonRole)) return false;
+      if (!q) return true;
+      return (
+        person.name.toLowerCase().includes(q) ||
+        person.email.toLowerCase().includes(q) ||
+        person.city.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 }
 
 export async function getPerson(id: string): Promise<Person | null> {
-  const row = await sqlOne<Person & { roles: unknown }>(
-    `select p.*,
-            coalesce(
-              (select array_agg(pr.role order by pr.role) from person_roles pr where pr.person_id = p.id),
-              '{}'
-            ) as roles
-     from people p where p.id = $1`,
-    [id],
-  );
-  return row ? { ...row, roles: asRoles(row.roles) } : null;
+  return (await allPeople()).find((person) => person.id === id) ?? null;
 }
 
 export async function upsertPerson(input: {
@@ -220,42 +241,40 @@ export async function upsertPerson(input: {
 }): Promise<Person> {
   const email = normalizeEmail(input.email);
   if (!isEmail(email)) throw new Error("Enter a valid email.");
-  const existing = await sqlOne<{ id: string }>("select id from people where email = $1", [
-    email,
-  ]);
-  const id = existing?.id ?? newId();
-  if (existing) {
-    await sql(
-      `update people
-       set name = case when $2 <> '' then $2 else name end,
-           city = case when $3 <> '' then $3 else city end,
-           updated_at = now()
-       where id = $1`,
-      [id, input.name?.trim() ?? "", input.city?.trim() ?? ""],
-    );
-  } else {
-    await sql(
-      `insert into people (id, name, email, city) values ($1, $2, $3, $4)`,
-      [id, input.name?.trim() ?? "", email, input.city?.trim() ?? ""],
-    );
+  const existing = (await allPeople()).find((person) => person.email === email);
+  const stamp = nowIso();
+  const person: Person = existing
+    ? {
+        ...existing,
+        name: input.name?.trim() ? input.name.trim() : existing.name,
+        city: input.city?.trim() ? input.city.trim() : existing.city,
+        updated_at: stamp,
+        roles: [...existing.roles],
+      }
+    : {
+        id: newId(),
+        name: input.name?.trim() ?? "",
+        email,
+        city: input.city?.trim() ?? "",
+        notes: "",
+        member_tier: "",
+        created_at: stamp,
+        updated_at: stamp,
+        roles: [],
+      };
+  if (input.role && PERSON_ROLES.includes(input.role) && !person.roles.includes(input.role)) {
+    person.roles.push(input.role);
   }
-  if (input.role) {
-    await sql(
-      `insert into person_roles (person_id, role) values ($1, $2)
-       on conflict do nothing`,
-      [id, input.role],
-    );
-  }
-  const person = await getPerson(id);
-  if (!person) throw new Error("Could not save that person.");
+  await putRecord("people", person.id, person);
   return person;
 }
 
 export async function addRole(personId: string, role: PersonRole): Promise<void> {
-  await sql(
-    `insert into person_roles (person_id, role) values ($1, $2) on conflict do nothing`,
-    [personId, role],
-  );
+  const person = await getPerson(personId);
+  if (!person) return;
+  if (!person.roles.includes(role)) person.roles.push(role);
+  person.updated_at = nowIso();
+  await putRecord("people", person.id, person);
 }
 
 export async function saveForm(input: {
@@ -263,27 +282,19 @@ export async function saveForm(input: {
   personId: string;
   payload: Record<string, string>;
 }): Promise<void> {
-  await sql(
-    `insert into form_submissions (id, person_id, kind, payload) values ($1, $2, $3, $4)`,
-    [newId(), input.personId, input.kind, JSON.stringify(input.payload)],
-  );
+  const id = newId();
+  await putRecord("form_submissions", id, {
+    id,
+    person_id: input.personId,
+    kind: input.kind,
+    payload: input.payload,
+    created_at: nowIso(),
+  });
 }
 
 export async function listHosts(status?: string): Promise<Host[]> {
-  const params: unknown[] = [];
-  let where = "";
-  if (status) {
-    params.push(status);
-    where = `where h.status = $1`;
-  }
-  return sql<Host>(
-    `select h.*, p.name, p.email, p.city
-     from hosts h
-     join people p on p.id = h.person_id
-     ${where}
-     order by p.name`,
-    params,
-  );
+  const hosts = await allHosts();
+  return status ? hosts.filter((host) => host.status === status) : hosts;
 }
 
 export async function upsertHost(input: {
@@ -292,46 +303,84 @@ export async function upsertHost(input: {
   regularNight?: string;
   notes?: string;
 }): Promise<void> {
-  await sql(
-    `insert into hosts (person_id, status, regular_night, notes)
-     values ($1, $2, $3, $4)
-     on conflict (person_id) do update
-     set status = excluded.status,
-         regular_night = excluded.regular_night,
-         notes = excluded.notes,
-         updated_at = now()`,
-    [input.personId, input.status, input.regularNight ?? "", input.notes ?? ""],
-  );
+  await putRecord<HostRecord>("hosts", input.personId, {
+    person_id: input.personId,
+    status: input.status,
+    regular_night: input.regularNight ?? "",
+    notes: input.notes ?? "",
+  });
   await addRole(input.personId, input.status === "applied" ? "host_applicant" : "host");
 }
 
 export async function listVenues(city?: string): Promise<Venue[]> {
-  if (city) {
-    return sql<Venue>("select * from venues where city = $1 order by name", [city]);
-  }
-  return sql<Venue>("select * from venues order by city, name");
+  const venues = await allVenues();
+  return city ? venues.filter((venue) => venue.city === city) : venues;
 }
 
 export async function getVenue(id: string): Promise<Venue | null> {
-  return sqlOne<Venue>("select * from venues where id = $1", [id]);
+  return (await allVenues()).find((venue) => venue.id === id) ?? null;
+}
+
+export async function saveVenueRecord(venue: Venue): Promise<void> {
+  await putRecord("venues", venue.id, venue);
+}
+
+export async function saveNightRecord(night: NightRecord): Promise<void> {
+  await putRecord("nights", night.id, night);
+}
+
+export async function getNightRecord(id: string): Promise<NightRecord | null> {
+  return (await allNightRecords()).find((night) => night.id === id) ?? null;
+}
+
+export function blankNightRecord(id: string): NightRecord {
+  return {
+    id,
+    city: "San Diego",
+    venue_id: null,
+    host_person_id: null,
+    deck_id: null,
+    topic_id: null,
+    starts_at: nowIso(),
+    title: "",
+    attendance_count: null,
+    notes: "",
+    is_example: false,
+    is_trial: false,
+    venue_tbc: true,
+    guest_code: newGuestCode(),
+    host_key: newHostKey(),
+    ticket_url: "",
+  };
 }
 
 export async function listTopics(): Promise<Topic[]> {
-  return sql<Topic>(
-    `select t.* from topics t
-     order by (select min(n.starts_at) from nights n where n.topic_id = t.id) nulls last, t.title`,
-  );
+  const nights = await allNightRecords();
+  return TOPICS.map(({ questions, ...topic }) => {
+    void questions;
+    return topic;
+  }).sort((a, b) => {
+    const aStart = nights
+      .filter((night) => night.topic_id === a.id)
+      .map((night) => night.starts_at)
+      .sort()[0];
+    const bStart = nights
+      .filter((night) => night.topic_id === b.id)
+      .map((night) => night.starts_at)
+      .sort()[0];
+    if (aStart && bStart) return aStart.localeCompare(bStart);
+    if (aStart) return -1;
+    if (bStart) return 1;
+    return a.title.localeCompare(b.title);
+  });
 }
 
 export async function getTopic(id: string): Promise<Topic | null> {
-  return sqlOne<Topic>("select * from topics where id = $1", [id]);
+  return topicById(id);
 }
 
 export async function listTopicItems(topicId: string): Promise<TopicItem[]> {
-  return sql<TopicItem>(
-    "select * from topic_items where topic_id = $1 order by position, id",
-    [topicId],
-  );
+  return TOPICS.find((topic) => topic.id === topicId)?.questions ?? [];
 }
 
 export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
@@ -383,17 +432,8 @@ export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
 }
 
 export async function getLiveSession(nightId: string) {
-  const existing = await sqlOne<{
-    night_id: string;
-    slide_index: number;
-    timer_started_at: string | null;
-    timer_minutes: number | null;
-  }>("select * from live_sessions where night_id = $1", [nightId]);
+  const existing = await getRecord<LiveSession>("live_sessions", nightId);
   if (existing) return existing;
-  await sql(
-    "insert into live_sessions (night_id, slide_index) values ($1, 0) on conflict do nothing",
-    [nightId],
-  );
   return {
     night_id: nightId,
     slide_index: 0,
@@ -403,34 +443,32 @@ export async function getLiveSession(nightId: string) {
 }
 
 export async function setSlideIndex(nightId: string, index: number): Promise<void> {
-  await getLiveSession(nightId);
-  await sql(
-    `update live_sessions
-     set slide_index = $2, timer_started_at = null, timer_minutes = null, updated_at = now()
-     where night_id = $1`,
-    [nightId, index],
-  );
+  await putRecord<LiveSession>("live_sessions", nightId, {
+    night_id: nightId,
+    slide_index: index,
+    timer_started_at: null,
+    timer_minutes: null,
+  });
 }
 
 export async function startTimer(nightId: string, minutes: number): Promise<void> {
-  await getLiveSession(nightId);
-  await sql(
-    `update live_sessions
-     set timer_started_at = now(), timer_minutes = $2, updated_at = now()
-     where night_id = $1`,
-    [nightId, minutes],
-  );
+  const session = await getLiveSession(nightId);
+  await putRecord<LiveSession>("live_sessions", nightId, {
+    ...session,
+    timer_started_at: nowIso(),
+    timer_minutes: minutes,
+  });
 }
 
 export async function pollResults(nightId: string, slideId: string): Promise<PollResult[]> {
-  return sql<PollResult>(
-    `select value, count(*)::int as count
-     from poll_votes
-     where night_id = $1 and slide_id = $2
-     group by value
-     order by value`,
-    [nightId, slideId],
-  );
+  const counts = new Map<string, number>();
+  for (const vote of await listRecords<PollVote>("poll_votes")) {
+    if (vote.night_id !== nightId || vote.slide_id !== slideId) continue;
+    counts.set(vote.value, (counts.get(vote.value) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([value, count]) => ({ value, count }));
 }
 
 export async function castVote(input: {
@@ -439,64 +477,112 @@ export async function castVote(input: {
   voterKey: string;
   value: string;
 }): Promise<void> {
-  await sql(
-    `insert into poll_votes (night_id, slide_id, voter_key, value)
-     values ($1, $2, $3, $4)
-     on conflict (night_id, slide_id, voter_key)
-     do update set value = excluded.value, created_at = now()`,
-    [input.nightId, input.slideId, input.voterKey, input.value],
-  );
+  const id = `${input.nightId}__${input.slideId}__${input.voterKey}`;
+  await putRecord<PollVote>("poll_votes", id, {
+    night_id: input.nightId,
+    slide_id: input.slideId,
+    voter_key: input.voterKey,
+    value: input.value,
+  });
 }
 
 export async function addGuestQuestion(nightId: string, body: string): Promise<void> {
-  await sql(`insert into guest_questions (id, night_id, body) values ($1, $2, $3)`, [
-    newId(),
-    nightId,
+  const id = newId();
+  await putRecord<GuestQuestion>("guest_questions", id, {
+    id,
+    night_id: nightId,
     body,
-  ]);
+    status: "open",
+    created_at: nowIso(),
+  });
 }
 
 export async function listGuestQuestions(nightId: string) {
-  return sql<{ id: string; body: string; status: string; created_at: string }>(
-    `select id, body, status, created_at from guest_questions
-     where night_id = $1 order by created_at desc`,
-    [nightId],
-  );
+  return (await listRecords<GuestQuestion>("guest_questions"))
+    .filter((question) => question.night_id === nightId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 export async function setQuestionStatus(id: string, status: "open" | "done"): Promise<void> {
-  await sql(`update guest_questions set status = $2 where id = $1`, [id, status]);
+  const question = await getRecord<GuestQuestion>("guest_questions", id);
+  if (!question) return;
+  await putRecord("guest_questions", id, { ...question, status });
 }
 
 export async function listRsvps(nightId: string) {
-  return sql<{ id: string; name: string; email: string; created_at: string }>(
-    `select p.id, p.name, p.email, r.created_at
-     from rsvps r join people p on p.id = r.person_id
-     where r.night_id = $1
-     order by r.created_at`,
-    [nightId],
-  );
+  const people = await allPeople();
+  const byId = new Map(people.map((person) => [person.id, person]));
+  return (await listRecords<RsvpRecord>("rsvps"))
+    .filter((rsvp) => rsvp.night_id === nightId)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at))
+    .map((rsvp) => ({
+      id: rsvp.person_id,
+      name: byId.get(rsvp.person_id)?.name ?? "",
+      email: byId.get(rsvp.person_id)?.email ?? "",
+      created_at: rsvp.created_at,
+    }));
 }
 
 export async function addRsvp(nightId: string, personId: string): Promise<void> {
-  await sql(
-    `insert into rsvps (night_id, person_id) values ($1, $2) on conflict do nothing`,
-    [nightId, personId],
-  );
+  const id = `${nightId}__${personId}`;
+  const existing = await getRecord<RsvpRecord>("rsvps", id);
+  if (existing) return;
+  await putRecord<RsvpRecord>("rsvps", id, {
+    night_id: nightId,
+    person_id: personId,
+    created_at: nowIso(),
+  });
 }
 
 export async function setMemberTier(personId: string, tier: string): Promise<void> {
-  await sql(
-    `update people set member_tier = $2, updated_at = now() where id = $1`,
-    [personId, tier.trim()],
-  );
+  const person = await getPerson(personId);
+  if (!person) return;
+  person.member_tier = tier.trim();
+  person.updated_at = nowIso();
+  await putRecord("people", person.id, person);
 }
 
 export async function setPersonRoles(personId: string, roles: PersonRole[]): Promise<void> {
-  await sql(`delete from person_roles where person_id = $1`, [personId]);
-  for (const role of roles) {
-    await addRole(personId, role);
+  const person = await getPerson(personId);
+  if (!person) return;
+  person.roles = roles;
+  person.updated_at = nowIso();
+  await putRecord("people", person.id, person);
+}
+
+export async function updateNotes(
+  table: "people" | "hosts" | "venues" | "nights",
+  id: string,
+  notes: string,
+): Promise<void> {
+  if (table === "people") {
+    const person = await getPerson(id);
+    if (!person) return;
+    person.notes = notes;
+    person.updated_at = nowIso();
+    await putRecord("people", person.id, person);
+    return;
   }
+  if (table === "hosts") {
+    const host = (await allHosts()).find((item) => item.person_id === id);
+    if (!host) return;
+    await putRecord<HostRecord>("hosts", id, {
+      person_id: host.person_id,
+      status: host.status,
+      regular_night: host.regular_night,
+      notes,
+    });
+    return;
+  }
+  if (table === "venues") {
+    const venue = await getVenue(id);
+    if (!venue) return;
+    await putRecord("venues", id, { ...venue, notes });
+    return;
+  }
+  const night = await getNightRecord(id);
+  if (!night) return;
+  await putRecord("nights", id, { ...night, notes });
 }
 
 export type SurveyResponse = {
@@ -518,27 +604,23 @@ export async function addSurveyResponse(input: {
   note: string;
   email: string;
 }): Promise<void> {
-  await sql(
-    `insert into survey_responses
-      (id, night_id, conversation, topic_landed, come_again, note, email)
-     values ($1, $2, $3, $4, $5, $6, $7)`,
-    [
-      newId(),
-      input.nightId,
-      input.conversation,
-      input.topicLanded,
-      input.comeAgain,
-      input.note,
-      input.email,
-    ],
-  );
+  const id = newId();
+  await putRecord<SurveyResponse>("surveys", id, {
+    id,
+    night_id: input.nightId,
+    conversation: input.conversation,
+    topic_landed: input.topicLanded,
+    come_again: input.comeAgain,
+    note: input.note,
+    email: input.email,
+    created_at: nowIso(),
+  });
 }
 
 export async function listSurveyResponses(nightId: string): Promise<SurveyResponse[]> {
-  return sql<SurveyResponse>(
-    `select * from survey_responses where night_id = $1 order by created_at desc`,
-    [nightId],
-  );
+  return (await listRecords<SurveyResponse>("surveys"))
+    .filter((response) => response.night_id === nightId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 export async function addHostApplication(input: {
@@ -560,27 +642,27 @@ export async function addHostApplication(input: {
     city: input.city,
     role: "host_applicant",
   });
-  await sql(
-    `insert into host_applications (
-        id, person_id, name, email, phone, city, thursday_evenings, sunday_afternoons,
-        why_host, experience, link, topic_from, heard_about, status, notes
-      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'new','')`,
-    [
-      newId(),
-      person.id,
-      input.name,
-      input.email,
-      input.phone,
-      input.city,
-      input.thursdayEvenings,
-      input.sundayAfternoons,
-      input.whyHost,
-      input.experience,
-      input.link,
-      input.topicFrom,
-      input.heardAbout,
-    ],
-  );
+  const stamp = nowIso();
+  const id = newId();
+  await putRecord<HostApplication>("host_applications", id, {
+    id,
+    person_id: person.id,
+    name: input.name,
+    email: input.email,
+    phone: input.phone,
+    city: input.city,
+    thursday_evenings: input.thursdayEvenings,
+    sunday_afternoons: input.sundayAfternoons,
+    why_host: input.whyHost,
+    experience: input.experience,
+    link: input.link,
+    topic_from: input.topicFrom,
+    heard_about: input.heardAbout,
+    status: "new",
+    notes: "",
+    created_at: stamp,
+    updated_at: stamp,
+  });
   await saveForm({
     kind: "host_interest",
     personId: person.id,
@@ -594,16 +676,10 @@ export async function addHostApplication(input: {
 }
 
 export async function listHostApplications(status?: string): Promise<HostApplication[]> {
-  const params: unknown[] = [];
-  let where = "";
-  if (status) {
-    params.push(status);
-    where = "where status = $1";
-  }
-  return sql<HostApplication>(
-    `select * from host_applications ${where} order by created_at desc`,
-    params,
+  const applications = (await listRecords<HostApplication>("host_applications")).sort((a, b) =>
+    b.created_at.localeCompare(a.created_at),
   );
+  return status ? applications.filter((application) => application.status === status) : applications;
 }
 
 export async function updateHostApplication(input: {
@@ -611,12 +687,14 @@ export async function updateHostApplication(input: {
   status: ApplicationStatus;
   notes: string;
 }): Promise<void> {
-  await sql(
-    `update host_applications
-     set status = $2, notes = $3, updated_at = now()
-     where id = $1`,
-    [input.id, input.status, input.notes],
-  );
+  const application = await getRecord<HostApplication>("host_applications", input.id);
+  if (!application) return;
+  await putRecord("host_applications", input.id, {
+    ...application,
+    status: input.status,
+    notes: input.notes,
+    updated_at: nowIso(),
+  });
 }
 
 export async function addNightRecap(input: {
@@ -625,35 +703,23 @@ export async function addNightRecap(input: {
   howItWent: string;
   anythingToFix: string;
 }): Promise<void> {
-  await sql(
-    `insert into night_recaps (id, night_id, headcount, how_it_went, anything_to_fix)
-     values ($1, $2, $3, $4, $5)`,
-    [newId(), input.nightId, input.headcount, input.howItWent, input.anythingToFix],
-  );
-  await sql(
-    `update nights set attendance_count = $2, updated_at = now() where id = $1`,
-    [input.nightId, input.headcount],
-  );
+  const id = newId();
+  await putRecord<NightRecap>("recaps", id, {
+    id,
+    night_id: input.nightId,
+    headcount: input.headcount,
+    how_it_went: input.howItWent,
+    anything_to_fix: input.anythingToFix,
+    created_at: nowIso(),
+  });
+  const night = await getNightRecord(input.nightId);
+  if (night) {
+    await putRecord("nights", night.id, { ...night, attendance_count: input.headcount });
+  }
 }
 
 export async function listNightRecaps(nightId: string): Promise<NightRecap[]> {
-  return sql<NightRecap>(
-    `select * from night_recaps where night_id = $1 order by created_at desc`,
-    [nightId],
-  );
-}
-
-export async function updateNotes(
-  table: "people" | "hosts" | "venues" | "nights",
-  id: string,
-  notes: string,
-): Promise<void> {
-  if (table === "hosts") {
-    await sql(`update hosts set notes = $2, updated_at = now() where person_id = $1`, [
-      id,
-      notes,
-    ]);
-    return;
-  }
-  await sql(`update ${table} set notes = $2, updated_at = now() where id = $1`, [id, notes]);
+  return (await listRecords<NightRecap>("recaps"))
+    .filter((recap) => recap.night_id === nightId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }

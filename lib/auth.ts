@@ -1,6 +1,5 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { sql, sqlOne } from "./db";
 
 export const ADMIN_COOKIE = "twd_admin";
 
@@ -26,33 +25,18 @@ export async function passwordMatches(input: string): Promise<boolean> {
   return safeEqual(Buffer.from(input), Buffer.from(expected));
 }
 
-async function sessionSecret(): Promise<string> {
+function sessionSecret(): string {
   const fromEnv = process.env.ADMIN_SESSION_SECRET?.trim() ?? "";
   if (fromEnv !== "") return fromEnv;
-
-  const existing = await sqlOne<{ value: string }>(
-    "select value from app_settings where key = 'admin_session_secret'",
-  );
-  if (existing?.value) return existing.value;
-
-  const created = randomBytes(32).toString("hex");
-  await sql(
-    `insert into app_settings (key, value) values ('admin_session_secret', $1)
-     on conflict (key) do nothing`,
-    [created],
-  );
-  const stored = await sqlOne<{ value: string }>(
-    "select value from app_settings where key = 'admin_session_secret'",
-  );
-  if (!stored?.value) {
+  const password = adminPassword();
+  if (password === "") {
     throw new Error("Admin session secret is not available.");
   }
-  return stored.value;
+  return createHmac("sha256", password).update("twd-admin-session").digest("hex");
 }
 
 export async function adminToken(): Promise<string> {
-  const secret = await sessionSecret();
-  return createHmac("sha256", secret).update("twd-admin").digest("hex");
+  return createHmac("sha256", sessionSecret()).update("twd-admin").digest("hex");
 }
 
 export async function tokenMatches(token: string | undefined): Promise<boolean> {

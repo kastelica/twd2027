@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
-import { addTopicItem, deleteTopicItem, moveTopicItem, saveTopic } from "@/lib/admin-actions";
 import { getTopic, listTopicItems } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -18,46 +17,43 @@ export default async function TopicEditPage({
   return (
     <AdminShell>
       <h1>{topic.title}</h1>
-      <form className="form-grid" action={saveTopic}>
-        <input type="hidden" name="id" value={topic.id} />
+      <p className="muted">Topics are read-only here. Edit data/*.json to change them.</p>
+      <div className="form-grid">
         <div>
           <label htmlFor="title">Title</label>
-          <input id="title" name="title" defaultValue={topic.title} required />
+          <input id="title" name="title" defaultValue={topic.title} readOnly />
         </div>
         <div>
           <label htmlFor="youtube_url">YouTube URL</label>
-          <input id="youtube_url" name="youtube_url" defaultValue={topic.youtube_url} />
+          <input id="youtube_url" name="youtube_url" defaultValue={topic.youtube_url} readOnly />
         </div>
         <div>
           <label htmlFor="video_title">Video title</label>
-          <input id="video_title" name="video_title" defaultValue={topic.video_title} />
+          <input id="video_title" name="video_title" defaultValue={topic.video_title} readOnly />
         </div>
         <div>
           <label htmlFor="channel_name">Channel name</label>
-          <input id="channel_name" name="channel_name" defaultValue={topic.channel_name} />
+          <input id="channel_name" name="channel_name" defaultValue={topic.channel_name} readOnly />
         </div>
         <div>
           <label htmlFor="duration">Duration</label>
-          <input id="duration" name="duration" defaultValue={topic.duration} placeholder="8:12" />
+          <input id="duration" name="duration" defaultValue={topic.duration} placeholder="8:12" readOnly />
         </div>
         <label>
-          <input type="checkbox" name="proposed" defaultChecked={topic.proposed} /> Proposed
+          <input type="checkbox" name="proposed" defaultChecked={topic.proposed} disabled /> Proposed
         </label>
         <label>
-          <input type="checkbox" name="new_proposal" defaultChecked={topic.new_proposal} /> New proposal
+          <input type="checkbox" name="new_proposal" defaultChecked={topic.new_proposal} disabled /> New proposal
         </label>
         <div>
           <label htmlFor="concept">Core concept</label>
-          <textarea id="concept" name="concept" defaultValue={topic.concept} />
+          <textarea id="concept" name="concept" defaultValue={topic.concept} readOnly />
         </div>
         <div>
           <label htmlFor="host_tips">Host tips</label>
-          <textarea id="host_tips" name="host_tips" defaultValue={topic.host_tips} />
+          <textarea id="host_tips" name="host_tips" defaultValue={topic.host_tips} readOnly />
         </div>
-        <div>
-          <button type="submit">Save topic</button>
-        </div>
-      </form>
+      </div>
 
       <h2>Questions</h2>
       <p>The deck plays this video first, then the concept, then these questions.</p>
@@ -66,44 +62,8 @@ export default async function TopicEditPage({
         .map((item) => (
         <div className="topic-item" key={item.id}>
           <p>{item.body}</p>
-          <form action={moveTopicItem} style={{ display: "inline" }}>
-            <input type="hidden" name="id" value={item.id} />
-            <input type="hidden" name="topic_id" value={topic.id} />
-            <input type="hidden" name="dir" value="up" />
-            <button type="submit" className="secondary">
-              Up
-            </button>
-          </form>{" "}
-          <form action={moveTopicItem} style={{ display: "inline" }}>
-            <input type="hidden" name="id" value={item.id} />
-            <input type="hidden" name="topic_id" value={topic.id} />
-            <input type="hidden" name="dir" value="down" />
-            <button type="submit" className="secondary">
-              Down
-            </button>
-          </form>{" "}
-          <form action={deleteTopicItem} style={{ display: "inline" }}>
-            <input type="hidden" name="id" value={item.id} />
-            <input type="hidden" name="topic_id" value={topic.id} />
-            <button type="submit" className="secondary">
-              Remove
-            </button>
-          </form>
         </div>
       ))}
-
-      <h2>Add a question</h2>
-      <form className="form-grid" action={addTopicItem}>
-        <input type="hidden" name="topic_id" value={topic.id} />
-        <input type="hidden" name="kind" value="question" />
-        <div>
-          <label htmlFor="body">Text</label>
-          <textarea id="body" name="body" required />
-        </div>
-        <div>
-          <button type="submit">Add</button>
-        </div>
-      </form>
     </AdminShell>
   );
 }

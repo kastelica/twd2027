@@ -1,20 +1,14 @@
-import { sql, sqlOne } from "./db";
+import { getRecord, putRecord } from "./store";
+
+type SettingRecord = { key: string; value: string };
 
 export async function getSetting(key: string): Promise<string> {
-  const row = await sqlOne<{ value: string }>(
-    "select value from app_settings where key = $1",
-    [key],
-  );
+  const row = await getRecord<SettingRecord>("settings", key);
   return row?.value?.trim() ?? "";
 }
 
 export async function setSetting(key: string, value: string): Promise<void> {
-  await sql(
-    `insert into app_settings (key, value, updated_at)
-     values ($1, $2, now())
-     on conflict (key) do update set value = excluded.value, updated_at = now()`,
-    [key, value.trim()],
-  );
+  await putRecord<SettingRecord>("settings", key, { key, value: value.trim() });
 }
 
 export async function getMembershipUrl(): Promise<string> {

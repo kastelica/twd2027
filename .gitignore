@@ -43,3 +43,7 @@ next-env.d.ts
 
 # local database
 .pglite/
+
+# local submission store
+.data/
+

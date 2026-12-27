@@ -1,0 +1,1222 @@
+[
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000001",
+    "title": "Why do we put things off?",
+    "video_url": "https://www.youtube.com/watch?v=FWTNMzK9vG4",
+    "youtube_url": "https://www.youtube.com/watch?v=FWTNMzK9vG4",
+    "video_title": "Why you procrastinate even when it feels bad",
+    "channel_name": "TED-Ed",
+    "duration": "5:45",
+    "video_placeholder": false,
+    "concept": "Procrastination is less about laziness than the brain treating a dreaded task like a threat and dodging it. Being hard on yourself makes it worse; breaking the task down and being kinder to yourself helps.",
+    "host_tips": "Animated TED-Ed lesson that explains the brain side of putting things off and leaves room for everyone's own stories.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000100000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000001",
+        "position": 1,
+        "kind": "question",
+        "body": "What's something you're putting off right now, and what do you do instead?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000100000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000001",
+        "position": 2,
+        "kind": "question",
+        "body": "The video says we put off tasks that bring up dread, feeling incompetent, or insecurity. Which feeling shows up for you?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000100000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000001",
+        "position": 3,
+        "kind": "question",
+        "body": "It says many people procrastinate because they care too much and fear falling short. Does that match you?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000100000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000001",
+        "position": 4,
+        "kind": "question",
+        "body": "Is procrastination ever useful, like waiting until an idea settles?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000100000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000001",
+        "position": 5,
+        "kind": "question",
+        "body": "What actually gets you started: pressure, a smaller first step, or someone counting on you?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000002",
+    "title": "Are we lonelier than we admit?",
+    "video_url": "https://www.youtube.com/watch?v=zQEC9diyl-Y",
+    "youtube_url": "https://www.youtube.com/watch?v=zQEC9diyl-Y",
+    "video_title": "Loneliness and Our Craving for Community",
+    "channel_name": "The School of Life",
+    "duration": "7:31",
+    "video_placeholder": false,
+    "concept": "Many of us are sadder and more restless than we need to be because what's missing is community. The video argues modern life asks one partner to be everything, and imagines living among a close group of 20 or 30 people.",
+    "host_tips": "A School of Life film on loneliness as a lack of community, a different angle from the 2021 loneliness night.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000200000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000002",
+        "position": 1,
+        "kind": "question",
+        "body": "When did you last feel part of a group, not just around people?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000200000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000002",
+        "position": 2,
+        "kind": "question",
+        "body": "Do we expect too much from one partner or a few friends?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000200000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000002",
+        "position": 3,
+        "kind": "question",
+        "body": "The video links chasing success and fame to a hunger for connection. Do you buy that?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000200000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000002",
+        "position": 4,
+        "kind": "question",
+        "body": "Why is it so hard to drop in on people unannounced these days?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000200000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000002",
+        "position": 5,
+        "kind": "question",
+        "body": "Would you ever live somewhere with shared meals and shared spaces? What would you give up?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000003",
+    "title": "Why is it so hard to change our minds?",
+    "video_url": "https://www.youtube.com/watch?v=58jHhNzUHm4",
+    "youtube_url": "https://www.youtube.com/watch?v=58jHhNzUHm4",
+    "video_title": "How can you change someone's mind? (hint: facts aren't always enough) - Hugo Mercier",
+    "channel_name": "TED-Ed",
+    "duration": "4:39",
+    "video_placeholder": false,
+    "concept": "Arguments change minds in some cases and backfire in others. They work better when they take into account what the other person already believes, who they trust, and what they value.",
+    "host_tips": "Animated TED-Ed lesson built around why arguments land or backfire, easy to debate.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000300000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000003",
+        "position": 1,
+        "kind": "question",
+        "body": "When did someone actually change your mind, and how did they do it?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000300000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000003",
+        "position": 2,
+        "kind": "question",
+        "body": "Why do facts sometimes make people dig in harder?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000300000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000003",
+        "position": 3,
+        "kind": "question",
+        "body": "Who do you trust enough to let them change your view?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000300000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000003",
+        "position": 4,
+        "kind": "question",
+        "body": "Is it fair to shape an argument around what the other person values, or is that manipulation?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000300000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000003",
+        "position": 5,
+        "kind": "question",
+        "body": "What's a belief you held strongly and later dropped?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000004",
+    "title": "What makes a place feel like home?",
+    "video_url": "https://www.youtube.com/watch?v=HY-E7l_Gfe4",
+    "youtube_url": "https://www.youtube.com/watch?v=HY-E7l_Gfe4",
+    "video_title": "What Your Home Says About You...",
+    "channel_name": "The School of Life",
+    "duration": "5:09",
+    "video_placeholder": false,
+    "concept": "Making a home is one of the most meaningful things we do: we fill it with objects that reflect our values back to us. After a long time away we ache to get back, because home helps us remember who we are.",
+    "host_tips": "School of Life film on why home matters, tied to identity rather than decor tips.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000400000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000004",
+        "position": 1,
+        "kind": "question",
+        "body": "What makes a place feel like home to you?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000400000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000004",
+        "position": 2,
+        "kind": "question",
+        "body": "Is there an object in your home you'd never give up? Why that one?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000400000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000004",
+        "position": 3,
+        "kind": "question",
+        "body": "Can a place feel like home if you don't own anything in it?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000400000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000004",
+        "position": 4,
+        "kind": "question",
+        "body": "The video says we go home to remember who we are. Does that ring true?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000400000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000004",
+        "position": 5,
+        "kind": "question",
+        "body": "Do people who've moved a lot feel at home differently?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000005",
+    "title": "Which conversations are we avoiding?",
+    "video_url": "https://www.youtube.com/watch?v=5lKfPnIvf3Q",
+    "youtube_url": "https://www.youtube.com/watch?v=5lKfPnIvf3Q",
+    "video_title": "How To Communicate More Honestly",
+    "channel_name": "The School of Life",
+    "duration": "4:09",
+    "video_placeholder": false,
+    "concept": "We try almost anything to avoid saying how we truly feel or what we honestly want, because saying it seems too dangerous. The video argues we should take that risk more often.",
+    "host_tips": "Short School of Life film about why we dodge saying what we feel, which is the heart of this topic.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000500000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000005",
+        "position": 1,
+        "kind": "question",
+        "body": "What's a conversation you've been putting off?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000500000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000005",
+        "position": 2,
+        "kind": "question",
+        "body": "Why does saying what we want feel dangerous?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000500000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000005",
+        "position": 3,
+        "kind": "question",
+        "body": "Is hinting ever kinder than saying it straight?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000500000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000005",
+        "position": 4,
+        "kind": "question",
+        "body": "When did being honest with someone go better than you feared?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000500000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000005",
+        "position": 5,
+        "kind": "question",
+        "body": "Are there things better left unsaid?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000006",
+    "title": "Is being busy a way of hiding?",
+    "video_url": "https://www.youtube.com/watch?v=LFsVUWDNNT8",
+    "youtube_url": "https://www.youtube.com/watch?v=LFsVUWDNNT8",
+    "video_title": "The Real Reason We Work So Hard",
+    "channel_name": "The School of Life",
+    "duration": "2:01",
+    "video_placeholder": false,
+    "concept": "We say we work hard because we have to, but the video suggests busyness also keeps us from stillness, from our own thoughts, and from questions we don't want to face.",
+    "host_tips": "Two-minute School of Life film that says straight out that we work hard partly to avoid stillness.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000600000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000006",
+        "position": 1,
+        "kind": "question",
+        "body": "How busy was your last week, and how much of it felt necessary?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000600000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000006",
+        "position": 2,
+        "kind": "question",
+        "body": "Do you feel uneasy when you have nothing to do?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000600000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000006",
+        "position": 3,
+        "kind": "question",
+        "body": "The video says we use noise from outside to drown out what's inside. Have you done that?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000600000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000006",
+        "position": 4,
+        "kind": "question",
+        "body": "Is being busy a badge of honor where you live or work?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000600000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000006",
+        "position": 5,
+        "kind": "question",
+        "body": "What would you have to face if you slowed down for a month?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000007",
+    "title": "Can you disagree with someone and still belong?",
+    "video_url": "https://www.youtube.com/watch?v=bNBhOtu0D50",
+    "youtube_url": "https://www.youtube.com/watch?v=bNBhOtu0D50",
+    "video_title": "Dare to disagree - Margaret Heffernan",
+    "channel_name": "TED-Ed",
+    "duration": "8:45",
+    "video_placeholder": false,
+    "concept": "Most people avoid conflict, but good disagreement is how we think better together. Alice Stewart and her statistician George Kneale, whose job was to prove her wrong, show the value of thinking partners who aren't echo chambers.",
+    "host_tips": "Well-known TED talk on constructive disagreement, with stories that open up belonging and speaking up.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000700000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000007",
+        "position": 1,
+        "kind": "question",
+        "body": "Who's someone you disagree with but still respect?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000700000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000007",
+        "position": 2,
+        "kind": "question",
+        "body": "Have you ever kept quiet about a worry because you didn't want conflict?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000700000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000007",
+        "position": 3,
+        "kind": "question",
+        "body": "Is disagreeing well a kind of care, as the talk suggests?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000700000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000007",
+        "position": 4,
+        "kind": "question",
+        "body": "Why do groups end up agreeing with themselves?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000700000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000007",
+        "position": 5,
+        "kind": "question",
+        "body": "Can you stay close to someone whose views you really dislike?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000008",
+    "title": "What do we owe strangers?",
+    "video_url": "https://www.youtube.com/watch?v=7Z8TyGKOLys",
+    "youtube_url": "https://www.youtube.com/watch?v=7Z8TyGKOLys",
+    "video_title": "Would you pass the wallet test?",
+    "channel_name": "TED-Ed",
+    "duration": "5:34",
+    "video_placeholder": false,
+    "concept": "In a worldwide lost-wallet experiment, people returned wallets with cash more often than wallets without it, the opposite of what economists predicted. Seeing yourself as an honest person seems to push you to act honestly.",
+    "host_tips": "Animated TED-Ed lesson on a surprising honesty experiment, a natural way into what we owe strangers.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000800000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000008",
+        "position": 1,
+        "kind": "question",
+        "body": "If you found a wallet on the street, what would you do?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000800000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000008",
+        "position": 2,
+        "kind": "question",
+        "body": "Why might people return a wallet more often when it has money in it?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000800000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000008",
+        "position": 3,
+        "kind": "question",
+        "body": "What do we owe a stranger we'll never meet?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000800000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000008",
+        "position": 4,
+        "kind": "question",
+        "body": "Does thinking of yourself as honest change how you act?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000800000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000008",
+        "position": 5,
+        "kind": "question",
+        "body": "When has a stranger helped you, or let you down?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000009",
+    "title": "What should we forgive, and what shouldn't we?",
+    "video_url": "https://www.youtube.com/watch?v=d-K5btaxEFY",
+    "youtube_url": "https://www.youtube.com/watch?v=d-K5btaxEFY",
+    "video_title": "How To Forgive",
+    "channel_name": "The School of Life",
+    "duration": "3:35",
+    "video_placeholder": false,
+    "concept": "Forgiving is hard because we're often the ones in the right. The video offers two ideas: people became who they are through troubles we can't see, and we all have faults of our own and will one day need forgiving too.",
+    "host_tips": "Short School of Life film on why forgiving is hard and what makes it possible.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000900000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000009",
+        "position": 1,
+        "kind": "question",
+        "body": "Is there something you found hard to forgive?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000900000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000009",
+        "position": 2,
+        "kind": "question",
+        "body": "Does understanding why someone acted badly make forgiving easier?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000900000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000009",
+        "position": 3,
+        "kind": "question",
+        "body": "Are there things that shouldn't be forgiven?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000900000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000009",
+        "position": 4,
+        "kind": "question",
+        "body": "Is forgiving mostly for the other person or for yourself?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-000900000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000009",
+        "position": 5,
+        "kind": "question",
+        "body": "Does forgiving mean letting someone back in?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000010",
+    "title": "How much of who we are do we actually choose?",
+    "video_url": "https://www.youtube.com/watch?v=xxrmOHJQRSs",
+    "youtube_url": "https://www.youtube.com/watch?v=xxrmOHJQRSs",
+    "video_title": "SARTRE ON: Bad Faith",
+    "channel_name": "The School of Life",
+    "duration": "3:38",
+    "video_placeholder": false,
+    "concept": "Sartre's 'bad faith' is lying to ourselves about our own freedom, acting as if we have no choice. The video treats that self-deception as something that undermines our chances of fulfillment.",
+    "host_tips": "Short School of Life philosophy film on self-deception about freedom, a fresh angle after the 2025 free will night.",
+    "proposed": true,
+    "new_proposal": false,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001000000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000010",
+        "position": 1,
+        "kind": "question",
+        "body": "When have you said 'I have no choice' when you actually did?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001000000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000010",
+        "position": 2,
+        "kind": "question",
+        "body": "How much of who you are feels chosen, and how much given?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001000000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000010",
+        "position": 3,
+        "kind": "question",
+        "body": "Is it comforting or scary to think we're free?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001000000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000010",
+        "position": 4,
+        "kind": "question",
+        "body": "Do roles like job, parent, or partner make us act as if we can't change?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001000000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000010",
+        "position": 5,
+        "kind": "question",
+        "body": "Can blaming circumstances ever be honest?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000011",
+    "title": "What do we want from work besides money?",
+    "video_url": "https://www.youtube.com/watch?v=H91JDqeR_jg",
+    "youtube_url": "https://www.youtube.com/watch?v=H91JDqeR_jg",
+    "video_title": "How to Find Meaningful Work",
+    "channel_name": "The School of Life",
+    "duration": "5:32",
+    "video_placeholder": false,
+    "concept": "It isn't only money we want from work; we also need it to feel meaningful. The video asks what meaningful work actually is and where to find more of it.",
+    "host_tips": "School of Life film that opens on exactly this question: it isn't only money we want from work.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001100000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000011",
+        "position": 1,
+        "kind": "question",
+        "body": "What do you get from work besides a paycheck?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001100000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000011",
+        "position": 2,
+        "kind": "question",
+        "body": "What would make your work feel meaningful?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001100000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000011",
+        "position": 3,
+        "kind": "question",
+        "body": "Can a job be meaningful even if nobody notices it?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001100000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000011",
+        "position": 4,
+        "kind": "question",
+        "body": "Would you take less money for more meaning?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001100000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000011",
+        "position": 5,
+        "kind": "question",
+        "body": "Is expecting work to be meaningful a luxury?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000012",
+    "title": "Why do we compare ourselves to other people?",
+    "video_url": "https://www.youtube.com/watch?v=oVzEtg5Qil4",
+    "youtube_url": "https://www.youtube.com/watch?v=oVzEtg5Qil4",
+    "video_title": "The Uses of Envy",
+    "channel_name": "The School of Life",
+    "duration": "2:23",
+    "video_placeholder": false,
+    "concept": "We usually treat envy as purely negative, but the video argues it's an emotion to accept and, carefully, learn from, because it points to what we actually want.",
+    "host_tips": "Short School of Life film that turns envy into something to learn from. Short, so there's lots of room to talk.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001200000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000012",
+        "position": 1,
+        "kind": "question",
+        "body": "Who do you compare yourself to most?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001200000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000012",
+        "position": 2,
+        "kind": "question",
+        "body": "Is envy always a bad thing?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001200000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000012",
+        "position": 3,
+        "kind": "question",
+        "body": "Can envying someone tell you what you really want?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001200000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000012",
+        "position": 4,
+        "kind": "question",
+        "body": "Has social media changed who we compare ourselves with?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001200000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000012",
+        "position": 5,
+        "kind": "question",
+        "body": "When did someone else's success make you happy instead of envious?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000013",
+    "title": "What would we do with more free time?",
+    "video_url": "https://www.youtube.com/watch?v=BSSqhe7mT2Y",
+    "youtube_url": "https://www.youtube.com/watch?v=BSSqhe7mT2Y",
+    "video_title": "The Dangers of Having Too Little To Do",
+    "channel_name": "The School of Life",
+    "duration": "5:03",
+    "video_placeholder": false,
+    "concept": "We long to finish our work so we can have free time, but the video says empty time can bring on unease and self-doubt, because being busy protects us from those feelings.",
+    "host_tips": "School of Life film on why free time can be harder than we expect, a good twist on this topic.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001300000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000013",
+        "position": 1,
+        "kind": "question",
+        "body": "If you had a free month, what would you do with it?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001300000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000013",
+        "position": 2,
+        "kind": "question",
+        "body": "Have you ever felt flat or restless on vacation or after finishing something big?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001300000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000013",
+        "position": 3,
+        "kind": "question",
+        "body": "Why is doing nothing hard for some people?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001300000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000013",
+        "position": 4,
+        "kind": "question",
+        "body": "Is retirement something to look forward to or worry about?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001300000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000013",
+        "position": 5,
+        "kind": "question",
+        "body": "What does your ideal free day look like?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000014",
+    "title": "Is it ever right to lie to protect someone?",
+    "video_url": "https://www.youtube.com/watch?v=v1E0xsiYMr0",
+    "youtube_url": "https://www.youtube.com/watch?v=v1E0xsiYMr0",
+    "video_title": "Can Lying ever be Kind?",
+    "channel_name": "The School of Life",
+    "duration": "6:19",
+    "video_placeholder": false,
+    "concept": "Some lies protect a bigger truth about how we feel better than the literal truth does. The video uses the aunt's carrot cake to argue that kind people sometimes lie out of goodwill, not self-interest.",
+    "host_tips": "School of Life essay on kind lies, directly about lying to protect someone.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001400000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000014",
+        "position": 1,
+        "kind": "question",
+        "body": "Have you ever lied to spare someone's feelings?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001400000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000014",
+        "position": 2,
+        "kind": "question",
+        "body": "Is a kind lie still a lie?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001400000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000014",
+        "position": 3,
+        "kind": "question",
+        "body": "When does protecting someone become patronizing?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001400000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000014",
+        "position": 4,
+        "kind": "question",
+        "body": "Would you want people to be honest with you, even when it hurts?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001400000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000014",
+        "position": 5,
+        "kind": "question",
+        "body": "Are there lies that are really about protecting ourselves?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000015",
+    "title": "How much of us is still our parents?",
+    "video_url": "https://www.youtube.com/watch?v=GVuPCzGkUnc",
+    "youtube_url": "https://www.youtube.com/watch?v=GVuPCzGkUnc",
+    "video_title": "How to Get Your Parents Out of Your Head",
+    "channel_name": "The School of Life",
+    "duration": "3:34",
+    "video_placeholder": false,
+    "concept": "Our parents may have left more of a mark on us than we realize, commenting on our lives from inside our heads. The video suggests noticing those inner voices and separating them from what we actually want.",
+    "host_tips": "School of Life film on how parents stay in our heads.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001500000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000015",
+        "position": 1,
+        "kind": "question",
+        "body": "What's something you say that sounds just like a parent?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001500000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000015",
+        "position": 2,
+        "kind": "question",
+        "body": "Which of your parents' views stuck with you, for better or worse?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001500000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000015",
+        "position": 3,
+        "kind": "question",
+        "body": "Can you disagree with a parent and still be close?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001500000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000015",
+        "position": 4,
+        "kind": "question",
+        "body": "Do we owe our parents anything as adults?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001500000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000015",
+        "position": 5,
+        "kind": "question",
+        "body": "How do you tell your own voice from theirs?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000016",
+    "title": "What are our phones costing us?",
+    "video_url": "https://www.youtube.com/watch?v=LDcm6twPEJA",
+    "youtube_url": "https://www.youtube.com/watch?v=LDcm6twPEJA",
+    "video_title": "The Problem With Our Phones",
+    "channel_name": "The School of Life",
+    "duration": "5:33",
+    "video_placeholder": false,
+    "concept": "Phones are hugely useful, but we pay for them in ways we don't fully notice, in our relationships, work, free time, and ability to sit with our own thoughts.",
+    "host_tips": "School of Life film on the hidden cost of phones.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001600000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000016",
+        "position": 1,
+        "kind": "question",
+        "body": "How many times did you check your phone today?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001600000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000016",
+        "position": 2,
+        "kind": "question",
+        "body": "When does your phone get in the way of the people you're with?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001600000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000016",
+        "position": 3,
+        "kind": "question",
+        "body": "Do you ever use your phone to avoid your own thoughts?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001600000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000016",
+        "position": 4,
+        "kind": "question",
+        "body": "Have you ever taken a break from your phone? How did it feel?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001600000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000016",
+        "position": 5,
+        "kind": "question",
+        "body": "What have phones given us that's worth the cost?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000017",
+    "title": "Why do old friends still matter?",
+    "video_url": "https://www.youtube.com/watch?v=EJJs0OALuW8",
+    "youtube_url": "https://www.youtube.com/watch?v=EJJs0OALuW8",
+    "video_title": "Why Old Friends Matter",
+    "channel_name": "The School of Life",
+    "duration": "4:48",
+    "video_placeholder": false,
+    "concept": "Some friends stay in our lives mainly because we were friends long ago, even if our lives have gone different ways. Old friends connect us to earlier versions of ourselves and hold memories we might otherwise lose.",
+    "host_tips": "School of Life film on old friends.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001700000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000017",
+        "position": 1,
+        "kind": "question",
+        "body": "Who's an old friend you've kept in touch with, and why?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001700000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000017",
+        "position": 2,
+        "kind": "question",
+        "body": "Do you act differently around people who knew you years ago?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001700000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000017",
+        "position": 3,
+        "kind": "question",
+        "body": "Can a friendship last if you have little in common now?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001700000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000017",
+        "position": 4,
+        "kind": "question",
+        "body": "Is it okay to let some friendships fade?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001700000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000017",
+        "position": 5,
+        "kind": "question",
+        "body": "What makes a friendship last?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000018",
+    "title": "Do we really want honest feedback?",
+    "video_url": "https://www.youtube.com/watch?v=Dv6zYbapE6E",
+    "youtube_url": "https://www.youtube.com/watch?v=Dv6zYbapE6E",
+    "video_title": "Why Criticism Can Hurt so Much",
+    "channel_name": "The School of Life",
+    "duration": "4:17",
+    "video_placeholder": false,
+    "concept": "Criticism hurts not because we think it's undeserved, but often because it confirms a secret belief that we're not good enough. How much it hurts depends a lot on how much we like ourselves.",
+    "host_tips": "School of Life film on why criticism hurts, a direct fit for honest feedback.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001800000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000018",
+        "position": 1,
+        "kind": "question",
+        "body": "When did feedback stick with you longer than it should have?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001800000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000018",
+        "position": 2,
+        "kind": "question",
+        "body": "Do you ask for honest feedback, or hope not to get it?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001800000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000018",
+        "position": 3,
+        "kind": "question",
+        "body": "Why does criticism hurt more from some people than others?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001800000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000018",
+        "position": 4,
+        "kind": "question",
+        "body": "How can you give feedback so it can actually be heard?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001800000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000018",
+        "position": 5,
+        "kind": "question",
+        "body": "Is harsh feedback ever useful?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000019",
+    "title": "Is ambition worth what it costs?",
+    "video_url": "https://www.youtube.com/watch?v=8egCkIdwdf4",
+    "youtube_url": "https://www.youtube.com/watch?v=8egCkIdwdf4",
+    "video_title": "The Problem With Over-achievement",
+    "channel_name": "The School of Life",
+    "duration": "4:52",
+    "video_placeholder": false,
+    "concept": "Achieving a lot sounds great, but over-achievers are often driven not only by interest but by a need to prove themselves to people, usually from childhood, whose love felt conditional.",
+    "host_tips": "School of Life film on the hidden cost of over-achievement.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001900000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000019",
+        "position": 1,
+        "kind": "question",
+        "body": "Are you ambitious? What are you chasing?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001900000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000019",
+        "position": 2,
+        "kind": "question",
+        "body": "What has ambition cost you or someone you know?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001900000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000019",
+        "position": 3,
+        "kind": "question",
+        "body": "Can ambition come from joy rather than a need to prove something?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001900000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000019",
+        "position": 4,
+        "kind": "question",
+        "body": "Is it possible to be content without achieving much?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-001900000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000019",
+        "position": 5,
+        "kind": "question",
+        "body": "Who were you trying to impress when you worked hardest?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  },
+  {
+    "id": "cccccccc-cccc-4ccc-8ccc-000000000020",
+    "title": "Can money buy happiness after all?",
+    "video_url": "https://www.youtube.com/watch?v=juO4zxsjSjw",
+    "youtube_url": "https://www.youtube.com/watch?v=juO4zxsjSjw",
+    "video_title": "Would winning the lottery make you happier? - Raj Raghunathan",
+    "channel_name": "TED-Ed",
+    "duration": "4:36",
+    "video_placeholder": false,
+    "concept": "Winning the lottery would feel amazing, but the joy may not last. The video explains hedonic adaptation, our tendency to get used to new circumstances and drift back toward our usual level of happiness.",
+    "host_tips": "Animated TED-Ed lesson on lottery winners and hedonic adaptation, a clear setup for the money and happiness debate.",
+    "proposed": true,
+    "new_proposal": true,
+    "questions": [
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-002000000001",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000020",
+        "position": 1,
+        "kind": "question",
+        "body": "What would you do first if you won the lottery?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-002000000002",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000020",
+        "position": 2,
+        "kind": "question",
+        "body": "Have you ever gotten something you wanted and then gotten used to it fast?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-002000000003",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000020",
+        "position": 3,
+        "kind": "question",
+        "body": "Does money buy happiness up to a point?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-002000000004",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000020",
+        "position": 4,
+        "kind": "question",
+        "body": "What has made you happy that money didn't buy?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      },
+      {
+        "id": "eeeeeeee-eeee-4eee-8eee-002000000005",
+        "topic_id": "cccccccc-cccc-4ccc-8ccc-000000000020",
+        "position": 5,
+        "kind": "question",
+        "body": "Would more money change who you spend time with?",
+        "poll_kind": null,
+        "poll_options": "[]"
+      }
+    ]
+  }
+]

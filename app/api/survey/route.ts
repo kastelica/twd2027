@@ -36,18 +36,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a valid email, or leave it blank." }, { status: 400 });
   }
 
-  await addSurveyResponse({
-    nightId: night.id,
-    conversation,
-    topicLanded,
-    comeAgain,
-    note,
-    email,
-  });
+  try {
+    await addSurveyResponse({
+      nightId: night.id,
+      conversation,
+      topicLanded,
+      comeAgain,
+      note,
+      email,
+    });
 
-  if (email) {
-    await upsertPerson({ email, role: "member" });
+    if (email) {
+      await upsertPerson({ email, role: "member" });
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not save that.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
-
-  return NextResponse.json({ ok: true });
 }

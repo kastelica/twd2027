@@ -329,15 +329,81 @@ svg {
   color: var(--cream);
 }
 
-.venue-card {
-  padding: 1rem 0 0;
+.venue-line {
+  color: var(--ink);
 }
 
-.venue-card strong {
-  display: block;
-  font-family: var(--font-display), Fraunces, Georgia, serif;
-  font-size: 1.25rem;
+.venue-line .muted {
+  font-size: 0.92rem;
+}
+
+.night-more-bar {
+  padding: 0 0.85rem 0.85rem 7.4rem;
+}
+
+.night-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  background: transparent;
+  color: var(--wine);
+  font-size: 0.98rem;
+}
+
+.night-more-toggle:hover,
+.night-more-toggle:focus-visible {
+  background: transparent;
   color: var(--wine-deep);
+}
+
+.night-more-toggle:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+
+.night-more-chevron {
+  display: inline-block;
+  transition: transform 220ms ease;
+}
+
+.night-more-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.night-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms ease;
+}
+
+.night-more.is-open {
+  grid-template-rows: 1fr;
+}
+
+.night-more-inner {
+  overflow: hidden;
+}
+
+.night-more-copy {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 0.85rem 1.2rem 7.4rem;
+  max-width: 42rem;
+}
+
+.night-more-copy ul {
+  padding-left: 1.15rem;
+}
+
+.night-more-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.night-more-links a:last-child {
+  font-size: 0.95rem;
 }
 
 .still {
@@ -1063,6 +1129,11 @@ td {
 
   .night-row .still {
     width: min(100%, 18rem);
+  }
+
+  .night-more-bar,
+  .night-more-copy {
+    padding-left: 0.85rem;
   }
 
   .band {

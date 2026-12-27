@@ -1,0 +1,28 @@
+[
+  {
+    "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+    "name": "AleSmith Brewing Company (Miramar)",
+    "city": "San Diego",
+    "contact_person_id": null,
+    "contact_name": "",
+    "contact_email": "",
+    "contact_phone": "",
+    "notes": "Venue to ask. Not confirmed.",
+    "quiet_enough": null,
+    "has_wifi": null,
+    "is_example": false
+  },
+  {
+    "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+    "name": "Wren House Brewing (Green Gables)",
+    "city": "Phoenix",
+    "contact_person_id": null,
+    "contact_name": "",
+    "contact_email": "",
+    "contact_phone": "",
+    "notes": "Venue to ask. Not confirmed.",
+    "quiet_enough": null,
+    "has_wifi": null,
+    "is_example": false
+  }
+]

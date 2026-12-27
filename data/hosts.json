@@ -1,0 +1,20 @@
+[
+  {
+    "person_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+    "status": "active",
+    "regular_night": "Thursday evening and Sunday afternoon",
+    "notes": "Runs nights. Aaron K picks the topics."
+  },
+  {
+    "person_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+    "status": "active",
+    "regular_night": "HQ / co-host",
+    "notes": "Co-host and HQ."
+  },
+  {
+    "person_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+    "status": "applied",
+    "regular_night": "",
+    "notes": "Applied through the host form. Example applicant."
+  }
+]

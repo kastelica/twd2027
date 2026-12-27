@@ -67,6 +67,15 @@ function formatLocal(date: Date, timeZone: string): string {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
+export function formatVenuePlace(venueName: string | null, city: string): string {
+  if (!venueName) {
+    return city ? `Venue to be announced, ${city}` : "Venue to be announced";
+  }
+  const match = venueName.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  if (match) return `${match[1]} · ${match[2]}, ${city}`;
+  return city ? `${venueName}, ${city}` : venueName;
+}
+
 export function parseOptions(raw: string): string[] {
   try {
     const value = JSON.parse(raw) as unknown;

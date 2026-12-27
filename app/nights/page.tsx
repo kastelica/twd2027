@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NightRow } from "@/components/NightRow";
 import { PublicShell } from "@/components/PublicShell";
+import { withNightQuestions } from "@/lib/night-list";
 import { listCities, listUpcomingNights } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function NightsPage({
   const cities = await listCities();
   const city = cityParam || cities[0] || "San Diego";
   const nights = await listUpcomingNights(city);
+  const listed = await withNightQuestions(nights);
 
   return (
     <PublicShell>
@@ -46,8 +48,13 @@ export default async function NightsPage({
             <p>No upcoming nights in {city} yet.</p>
           ) : (
             <ul className="night-list">
-              {nights.map((night) => (
-                <NightRow key={night.id} night={night} showStill showVenueCard />
+              {listed.map(({ night, questions }) => (
+                <NightRow
+                  key={night.id}
+                  night={night}
+                  questions={questions}
+                  showStill
+                />
               ))}
             </ul>
           )}

@@ -3,6 +3,7 @@ import { NightRow } from "@/components/NightRow";
 import { PublicShell } from "@/components/PublicShell";
 import { SignupForm } from "@/components/SignupForm";
 import { TopicStill } from "@/components/TopicStill";
+import { withNightQuestions } from "@/lib/night-list";
 import { listUpcomingNights } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const nights = await listUpcomingNights();
   const featured = nights[0];
+  const listed = await withNightQuestions(nights.slice(0, 6));
 
   return (
     <PublicShell>
@@ -68,8 +70,8 @@ export default async function HomePage() {
             <p>No nights are on the calendar yet.</p>
           ) : (
             <ul className="night-list">
-              {nights.slice(0, 6).map((night) => (
-                <NightRow key={night.id} night={night} />
+              {listed.map(({ night, questions }) => (
+                <NightRow key={night.id} night={night} questions={questions} />
               ))}
             </ul>
           )}
