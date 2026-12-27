@@ -214,15 +214,21 @@ svg {
 }
 
 .featured-when,
-.featured-question {
+.featured-venue,
+.home-about {
   color: #f0e2d2;
 }
 
-.featured-question {
-  font-family: var(--font-display), Fraunces, Georgia, serif;
-  font-size: 1.35rem;
-  line-height: 1.3;
-  max-width: 28rem;
+.featured-night h1 {
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+}
+
+.featured-night a {
+  color: var(--cream);
+}
+
+.home-about {
+  margin-top: 0.4rem;
 }
 
 .band-ink .venue-line,

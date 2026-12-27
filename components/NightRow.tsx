@@ -94,8 +94,8 @@ export function NightRow({
               )}
             </p>
             <p>
-              {formatNightWhen(night.starts_at, night.city)}. $10 at the door, or
-              free once a month for TWD Members. Anyone curious can come. No prep
+              {formatNightWhen(night.starts_at, night.city)}. $10 at the door.
+              Members get 2 free nights a month. Anyone curious can come. No prep
               needed beyond the video.
             </p>
             <p className="night-more-links">

@@ -27,6 +27,12 @@ export function nightDateParts(iso: string | Date, city?: string) {
   };
 }
 
+export function formatNextNightLabel(iso: string | Date, city?: string): string {
+  const parts = nightDateParts(iso, city);
+  const time = parts.time.replace(":00", "").replace(" ", " ");
+  return `Next night · ${parts.weekday}, ${parts.month} ${parts.day} · ${time}`;
+}
+
 export function formatNightShort(iso: string | Date, city?: string): string {
   const date = typeof iso === "string" ? new Date(iso) : iso;
   return new Intl.DateTimeFormat("en-US", {

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Membership",
   description:
-    "TWD membership is $10 a month for one free night a month and early access to topics.",
+    "TWD membership is $10 a month or $100 a year, with 2 free nights a month.",
   alternates: { canonical: "/membership" },
 };
 
@@ -20,8 +20,8 @@ export default async function MembershipPage() {
         <div className="wrap stack">
           <h1>Membership</h1>
           <p className="lede measure">
-            $10 a month. One free night a month. Public nights stay open to
-            everyone.
+            $10 a month or $100 a year. Two free nights a month. Public nights
+            stay open to everyone.
           </p>
         </div>
       </section>
@@ -30,8 +30,8 @@ export default async function MembershipPage() {
         <div className="wrap split">
           <h2>What you get</h2>
           <div className="stack measure">
-            <p>$10 a month.</p>
-            <p>One free night a month. Other nights stay $10 at the door.</p>
+            <p>$10 a month or $100 a year.</p>
+            <p>Two free nights a month. Extra nights are the regular $10.</p>
             <p>Early access to topics, so you can see what is coming before the public night page.</p>
             <p>
               An optional remote seat over video is part of the plan, for people
@@ -78,8 +78,9 @@ export default async function MembershipPage() {
             </div>
             <div className="detail-block">
               <h3>Membership</h3>
-              <p>$10 a month.</p>
-              <p>One free night each month.</p>
+              <p>$10 a month or $100 a year.</p>
+              <p>Two free nights each month.</p>
+              <p>Extra nights are $10.</p>
               <p>Early access to topics.</p>
             </div>
           </div>
@@ -106,7 +107,7 @@ export default async function MembershipPage() {
             </div>
             <div>
               <dt>Does membership cover every night?</dt>
-              <dd>No. It covers one free night a month. Other nights stay $10.</dd>
+              <dd>No. It covers 2 free nights a month. Extra nights are $10.</dd>
             </div>
             <div>
               <dt>Where do I pay?</dt>

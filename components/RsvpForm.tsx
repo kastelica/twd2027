@@ -4,7 +4,8 @@ import { FormEvent, useState } from "react";
 
 export function RsvpForm({ nightId }: { nightId: string }) {
   const [status, setStatus] = useState("");
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState("");
+  const [ticketUrl, setTicketUrl] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -16,13 +17,18 @@ export function RsvpForm({ nightId }: { nightId: string }) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ kind: "rsvp", nightId, ...data }),
     });
-    const body = (await response.json()) as { error?: string };
+    const body = (await response.json()) as {
+      error?: string;
+      message?: string;
+      ticketUrl?: string;
+    };
     if (!response.ok) {
       setStatus(body.error ?? "Could not save that.");
       return;
     }
     form.reset();
-    setDone(true);
+    setDone(body.message ?? "You are on the list.");
+    setTicketUrl(body.ticketUrl ?? "");
     setStatus("");
   }
 
@@ -30,7 +36,12 @@ export function RsvpForm({ nightId }: { nightId: string }) {
     return (
       <div className="thank-you">
         <h2>You are on the list</h2>
-        <p>The host will have your name for a rough count. Come as you are.</p>
+        <p>{done}</p>
+        {ticketUrl ? (
+          <p>
+            <a href={ticketUrl}>Tickets and RSVP</a>
+          </p>
+        ) : null}
       </div>
     );
   }

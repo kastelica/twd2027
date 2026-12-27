@@ -121,7 +121,7 @@ export default async function NightPage({
                 </div>
                 <div>
                   <dt>Price</dt>
-                  <dd>$10 at the door, or free once a month for TWD Members</dd>
+                  <dd>$10 at the door. Members get 2 free nights a month.</dd>
                 </div>
                 <div>
                   <dt>Host</dt>

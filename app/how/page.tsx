@@ -104,7 +104,7 @@ export default function HowPage() {
         <div className="wrap split">
           <h2>What it costs</h2>
           <div className="stack measure">
-            <p>$10 at the door, or free once a month for TWD Members.</p>
+            <p>$10 at the door. Members get 2 free nights a month. Extra nights are $10.</p>
             <p>Drinks are optional and paid to the venue, not to TWD.</p>
             <p>
               <Link href="/membership">Membership</Link>

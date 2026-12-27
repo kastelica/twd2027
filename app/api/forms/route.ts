@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { isEmail, normalizeEmail } from "@/lib/ids";
 import {
   addRole,
-  addRsvp,
   getNight,
+  rsvpForMember,
   saveForm,
   upsertHost,
   upsertPerson,
@@ -84,13 +84,27 @@ export async function POST(request: Request) {
       }
       const person = await upsertPerson({ name, email, city: night.city, role: "guest" });
       await addRole(person.id, "guest");
-      await addRsvp(night.id, person.id);
+      const membership = await rsvpForMember({
+        nightId: night.id,
+        personId: person.id,
+        email,
+      });
       await saveForm({
         kind: "rsvp",
         personId: person.id,
         payload: { name, email, nightId },
       });
-      return NextResponse.json({ ok: true });
+      return NextResponse.json({
+        ok: true,
+        memberFree: membership.memberFree,
+        paidNight: membership.paidNight,
+        ticketUrl: membership.ticketUrl || night.ticket_url,
+        message: membership.memberFree
+          ? "This night is one of your 2 free member nights this month."
+          : membership.paidNight
+            ? "You have used both free member nights this month. This one is a regular $10 night."
+            : "You are on the list.",
+      });
     }
 
     return NextResponse.json({ error: "Unknown form." }, { status: 400 });

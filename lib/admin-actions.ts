@@ -7,10 +7,20 @@ import { fromDatetimeLocal } from "./format";
 import { newId } from "./ids";
 import {
   blankNightRecord,
+  deleteNightRecord,
+  deletePersonRecord,
+  deleteTopicItemRecord,
+  deleteTopicRecord,
+  deleteVenueRecord,
   getNightRecord,
   getTopic,
   getVenue,
+  importMembers,
+  listTopicItems,
+  saveMember,
   saveNightRecord,
+  saveTopicItem,
+  saveTopicRecord,
   saveVenueRecord,
   setMemberTier,
   setPersonRoles,
@@ -18,6 +28,7 @@ import {
   updateNotes,
   upsertHost,
 } from "./queries";
+import type { Topic, TopicItem } from "./types";
 import { isSafeHttpUrl, setSetting } from "./settings";
 import type { ApplicationStatus, HostStatus, PersonRole, Venue } from "./types";
 import { APPLICATION_STATUSES, HOST_STATUSES, PERSON_ROLES } from "./types";
@@ -124,26 +135,124 @@ export async function saveNight(formData: FormData) {
 
 export async function saveTopic(formData: FormData) {
   await requireAdmin();
+  const id = String(formData.get("id") ?? "") || newId();
+  const youtubeUrl = String(formData.get("youtube_url") ?? "").trim();
+  if (youtubeUrl && !isSafeHttpUrl(youtubeUrl)) {
+    redirect(`/admin/topics/${id}?error=url`);
+  }
+  const topic: Topic = {
+    id,
+    title: String(formData.get("title") ?? "").trim(),
+    video_url: youtubeUrl,
+    youtube_url: youtubeUrl,
+    video_title: String(formData.get("video_title") ?? "").trim(),
+    channel_name: String(formData.get("channel_name") ?? "").trim(),
+    duration: String(formData.get("duration") ?? "").trim(),
+    video_placeholder: youtubeUrl === "",
+    concept: String(formData.get("concept") ?? "").trim(),
+    host_tips: String(formData.get("host_tips") ?? ""),
+    proposed: formData.get("proposed") === "on",
+    new_proposal: formData.get("new_proposal") === "on",
+  };
+  await saveTopicRecord(topic);
+  revalidatePath("/admin/topics");
+  revalidatePath("/nights");
+  redirect(`/admin/topics/${id}`);
+}
+
+export async function deleteTopic(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  redirect(id ? `/admin/topics/${id}` : "/admin/topics");
+  if (id) await deleteTopicRecord(id);
+  revalidatePath("/admin/topics");
+  redirect("/admin/topics");
 }
 
 export async function addTopicItem(formData: FormData) {
   await requireAdmin();
   const topicId = String(formData.get("topic_id") ?? "");
-  redirect(topicId ? `/admin/topics/${topicId}` : "/admin/topics");
+  const items = await listTopicItems(topicId);
+  const item: TopicItem = {
+    id: newId(),
+    topic_id: topicId,
+    position: items.length + 1,
+    kind: "question",
+    body: String(formData.get("body") ?? "").trim(),
+    poll_kind: null,
+    poll_options: "[]",
+  };
+  if (item.body) await saveTopicItem(item);
+  revalidatePath(`/admin/topics/${topicId}`);
 }
 
 export async function deleteTopicItem(formData: FormData) {
   await requireAdmin();
+  const id = String(formData.get("id") ?? "");
   const topicId = String(formData.get("topic_id") ?? "");
-  redirect(topicId ? `/admin/topics/${topicId}` : "/admin/topics");
+  if (id) await deleteTopicItemRecord(id);
+  revalidatePath(`/admin/topics/${topicId}`);
 }
 
 export async function moveTopicItem(formData: FormData) {
   await requireAdmin();
+  const id = String(formData.get("id") ?? "");
   const topicId = String(formData.get("topic_id") ?? "");
-  redirect(topicId ? `/admin/topics/${topicId}` : "/admin/topics");
+  const dir = String(formData.get("dir") ?? "");
+  const items = await listTopicItems(topicId);
+  const index = items.findIndex((item) => item.id === id);
+  const swapWith = dir === "up" ? index - 1 : index + 1;
+  if (index < 0 || swapWith < 0 || swapWith >= items.length) return;
+  const a = items[index];
+  const b = items[swapWith];
+  await saveTopicItem({ ...a, position: b.position });
+  await saveTopicItem({ ...b, position: a.position });
+  revalidatePath(`/admin/topics/${topicId}`);
+}
+
+export async function deleteNight(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (id) await deleteNightRecord(id);
+  revalidatePath("/admin/nights");
+  redirect("/admin/nights");
+}
+
+export async function deleteVenue(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (id) await deleteVenueRecord(id);
+  revalidatePath("/admin/venues");
+  redirect("/admin/venues");
+}
+
+export async function deletePerson(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (id) await deletePersonRecord(id);
+  revalidatePath("/admin/people");
+  redirect("/admin/people");
+}
+
+export async function addMember(formData: FormData) {
+  await requireAdmin();
+  await saveMember({
+    email: String(formData.get("email") ?? ""),
+    name: String(formData.get("name") ?? ""),
+    plan: String(formData.get("plan") ?? "monthly") === "yearly" ? "yearly" : "monthly",
+    status: "active",
+  });
+  revalidatePath("/admin/people");
+}
+
+export async function importMemberCsv(formData: FormData) {
+  await requireAdmin();
+  const raw = String(formData.get("csv") ?? "");
+  const emails = raw
+    .split(/[\s,;]+/)
+    .map((part) => part.trim())
+    .filter((part) => part.includes("@"));
+  await importMembers(emails, String(formData.get("plan") ?? "monthly") === "yearly" ? "yearly" : "monthly");
+  revalidatePath("/admin/people");
 }
 
 export async function saveSettings(formData: FormData) {

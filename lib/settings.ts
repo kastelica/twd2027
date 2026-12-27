@@ -1,14 +1,22 @@
-import { getRecord, putRecord } from "./store";
-
-type SettingRecord = { key: string; value: string };
+import { db, usingDatabase } from "./db";
 
 export async function getSetting(key: string): Promise<string> {
-  const row = await getRecord<SettingRecord>("settings", key);
-  return row?.value?.trim() ?? "";
+  if (usingDatabase()) {
+    const rows = await db()`select value from twd.settings where key = ${key}`;
+    return String(rows[0]?.value ?? "").trim();
+  }
+  return "";
 }
 
 export async function setSetting(key: string, value: string): Promise<void> {
-  await putRecord<SettingRecord>("settings", key, { key, value: value.trim() });
+  if (!usingDatabase()) {
+    throw new Error("Settings can be saved when DATABASE_URL is set.");
+  }
+  await db()`
+    insert into twd.settings (key, value, updated_at)
+    values (${key}, ${value.trim()}, now())
+    on conflict (key) do update set value = excluded.value, updated_at = now()
+  `;
 }
 
 export async function getMembershipUrl(): Promise<string> {

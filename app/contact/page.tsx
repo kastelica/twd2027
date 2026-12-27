@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactForm } from "@/components/ContactForm";
 import { PublicShell } from "@/components/PublicShell";
 import { CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from "@/lib/site";
 
@@ -48,6 +49,12 @@ export default function ContactPage() {
         </div>
       </section>
       <section className="band">
+        <div className="wrap split">
+          <h2>Write a note</h2>
+          <ContactForm />
+        </div>
+      </section>
+      <section className="band band-alt">
         <div className="wrap split">
           <h2>Social</h2>
           <div className="stack">

@@ -1,3 +1,4 @@
+import { BusinessForm } from "@/components/BusinessForm";
 import { PublicShell } from "@/components/PublicShell";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -35,6 +36,12 @@ export default function BusinessPage() {
         </div>
       </section>
       <section className="band band-alt">
+        <div className="wrap split">
+          <h2>Ask about a team night</h2>
+          <BusinessForm />
+        </div>
+      </section>
+      <section className="band">
         <div className="wrap split">
           <h2>Ask HQ</h2>
           <div className="stack measure">

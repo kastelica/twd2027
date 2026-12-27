@@ -3,9 +3,8 @@ import { NightRow } from "@/components/NightRow";
 import { PublicShell } from "@/components/PublicShell";
 import { SignupForm } from "@/components/SignupForm";
 import { TopicStill } from "@/components/TopicStill";
-import { VenueLine } from "@/components/VenueLine";
-import { formatNightWhen } from "@/lib/format";
-import { questionsForNight, withNightQuestions } from "@/lib/night-list";
+import { formatNextNightLabel, formatVenuePlace } from "@/lib/format";
+import { withNightQuestions } from "@/lib/night-list";
 import { listUpcomingNights } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -13,37 +12,37 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const nights = await listUpcomingNights();
   const featured = nights[0];
-  const featuredQuestion = featured ? (await questionsForNight(featured))[0] : "";
   const listed = await withNightQuestions(nights.slice(1, 7));
+  const venue = featured
+    ? `${formatVenuePlace(featured.venue_name, featured.city)}${
+        featured.venue_tbc ? " · to be confirmed" : ""
+      }`
+    : "";
 
   return (
     <PublicShell>
       <section className="band band-ink">
         <div className="wrap home-hero">
           <div className="stack">
-            <h1>Thinking While Drinking</h1>
-            <p className="lede">
-              Guided conversation nights in San Diego and Phoenix. Thursday
-              evenings and Sunday afternoons.
-            </p>
             {featured ? (
               <div className="featured-night">
                 <p className="featured-when">
-                  {formatNightWhen(featured.starts_at, featured.city)}
+                  {formatNextNightLabel(featured.starts_at, featured.city)}
                 </p>
-                <h2>
+                <h1>
                   <Link href={`/nights/${featured.id}`}>{featured.title}</Link>
-                </h2>
-                {featuredQuestion ? <p className="featured-question">{featuredQuestion}</p> : null}
-                <VenueLine
-                  venueName={featured.venue_name}
-                  city={featured.city}
-                  venueTbc={featured.venue_tbc}
-                />
+                </h1>
+                <p className="featured-venue">{venue}</p>
+                <p>
+                  <Link href={`/nights/${featured.id}#rsvp`}>RSVP</Link>
+                </p>
               </div>
             ) : (
-              <p>No nights are on the calendar yet.</p>
+              <h1>Thinking While Drinking</h1>
             )}
+            <p className="home-about">
+              Guided conversation nights in San Diego and Phoenix.
+            </p>
           </div>
           <div className="home-art">
             {featured ? (
@@ -113,7 +112,7 @@ export default async function HomePage() {
         <div className="wrap split">
           <h2>Membership</h2>
           <div className="stack measure">
-            <p>$10 a month for one free night a month. Public nights stay open.</p>
+            <p>$10 a month or $100 a year. Two free nights a month. Extra nights are $10.</p>
             <p>
               <Link href="/membership">Membership</Link>
             </p>
