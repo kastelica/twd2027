@@ -79,6 +79,8 @@ export type Night = {
   attendance_count: number | null;
   notes: string;
   is_example: boolean;
+  is_trial: boolean;
+  venue_tbc: boolean;
   guest_code: string;
   host_key: string;
   ticket_url: string;

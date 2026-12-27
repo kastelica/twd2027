@@ -59,7 +59,7 @@ img {
 .site-header-inner,
 .wrap,
 .site-footer-inner {
-  width: min(46rem, 100%);
+  width: min(50rem, 100%);
   margin: 0 auto;
 }
 
@@ -85,6 +85,7 @@ img {
 
 .band {
   width: 100%;
+  max-width: none;
   padding: 2.25rem 1.25rem;
 }
 

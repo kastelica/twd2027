@@ -141,7 +141,7 @@ export function DeckApp({
               <ul>
                 {live.nextNights.map((night) => (
                   <li key={night.id}>
-                    {night.title} · {formatNightShort(night.starts_at)}
+                    {night.title} · {formatNightShort(night.starts_at, night.city)}
                     {night.venue_name ? ` · ${night.venue_name}` : ""}
                   </li>
                 ))}

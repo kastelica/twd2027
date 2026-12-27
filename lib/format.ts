@@ -1,4 +1,8 @@
-export function formatNightWhen(iso: string | Date): string {
+export function timeZoneForCity(city?: string): string {
+  return city === "Phoenix" ? "America/Phoenix" : "America/Los_Angeles";
+}
+
+export function formatNightWhen(iso: string | Date, city?: string): string {
   const date = typeof iso === "string" ? new Date(iso) : iso;
   return new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -6,11 +10,11 @@ export function formatNightWhen(iso: string | Date): string {
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    timeZone: "America/Los_Angeles",
+    timeZone: timeZoneForCity(city),
   }).format(date);
 }
 
-export function formatNightShort(iso: string | Date): string {
+export function formatNightShort(iso: string | Date, city?: string): string {
   const date = typeof iso === "string" ? new Date(iso) : iso;
   return new Intl.DateTimeFormat("en-US", {
     weekday: "short",
@@ -18,7 +22,7 @@ export function formatNightShort(iso: string | Date): string {
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    timeZone: "America/Los_Angeles",
+    timeZone: timeZoneForCity(city),
   }).format(date);
 }
 

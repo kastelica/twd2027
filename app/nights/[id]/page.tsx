@@ -13,17 +13,17 @@ export default async function NightPage({
 }) {
   const { id } = await params;
   const night = await getNight(id);
-  if (!night) notFound();
+  if (!night || night.is_trial) notFound();
 
   return (
     <PublicShell>
       <section className="band">
         <div className="wrap stack">
           <h1>{night.title}</h1>
-          <p>{formatNightWhen(night.starts_at)}</p>
+          <p>{formatNightWhen(night.starts_at, night.city)}</p>
           <p>
             {night.venue_name ?? "Venue to be announced"}
-            {night.is_example ? " · example listing, not a booked room" : ""}
+            {night.venue_tbc ? " · venue TBC" : ""}
           </p>
           <p>
             {night.city}

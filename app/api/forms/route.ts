@@ -79,7 +79,9 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Name and night are required." }, { status: 400 });
       }
       const night = await getNight(nightId);
-      if (!night) return NextResponse.json({ error: "That night was not found." }, { status: 404 });
+      if (!night || night.is_trial) {
+        return NextResponse.json({ error: "That night was not found." }, { status: 404 });
+      }
       const person = await upsertPerson({ name, email, city: night.city, role: "guest" });
       await addRole(person.id, "guest");
       await addRsvp(night.id, person.id);

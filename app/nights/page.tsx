@@ -20,10 +20,7 @@ export default async function NightsPage({
       <section className="band">
         <div className="wrap stack">
           <h1>Nights</h1>
-          <p>
-            San Diego is first. Other cities come later, once the local nights
-            are regular.
-          </p>
+          <p>San Diego and Phoenix.</p>
           {cities.length > 1 ? (
             <p>
               {cities.map((name) => (
@@ -47,11 +44,10 @@ export default async function NightsPage({
                 <li key={night.id}>
                   <Link href={`/nights/${night.id}`}>
                     <div className="night-title">{night.title}</div>
-                    <div>{formatNightWhen(night.starts_at)}</div>
+                    <div>{formatNightWhen(night.starts_at, night.city)}</div>
                     <div className="muted">
                       {night.venue_name ?? "Venue to be announced"}
-                      {night.host_name ? ` · ${night.host_name}` : ""}
-                      {night.is_example ? " · example listing" : ""}
+                      {night.venue_tbc ? " · venue TBC" : ""}
                     </div>
                   </Link>
                 </li>

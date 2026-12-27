@@ -33,7 +33,7 @@ function asRoles(value: unknown): PersonRole[] {
 
 export async function listUpcomingNights(city?: string): Promise<Night[]> {
   const params: unknown[] = [];
-  let where = "n.starts_at >= now() - interval '6 hours'";
+  let where = "n.starts_at >= now() - interval '6 hours' and n.is_trial = false";
   if (city) {
     params.push(city);
     where += ` and n.city = $${params.length}`;
@@ -116,7 +116,10 @@ export async function getNightByCode(code: string): Promise<Night | null> {
 
 export async function listCities(): Promise<string[]> {
   const rows = await sql<{ city: string }>(
-    "select distinct city from nights order by city",
+    `select city from nights
+     where is_trial = false
+     group by city
+     order by case when city = 'San Diego' then 0 when city = 'Phoenix' then 1 else 2 end, city`,
   );
   return rows.map((row) => row.city);
 }

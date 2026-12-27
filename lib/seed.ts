@@ -8,13 +8,10 @@ const BOB = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2";
 const APPLICANT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3";
 const MEMBER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4";
 const VENUE_CONTACT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5";
-const VENUE_NP = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1";
-const VENUE_MV = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2";
-const VENUE_OB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3";
+const VENUE_SD = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1";
+const VENUE_PHX = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2";
 const DECK = "cccccccc-cccc-4ccc-8ccc-ccccccccccc1";
 const NIGHT_1 = "dddddddd-dddd-4ddd-8ddd-ddddddddddd1";
-const NIGHT_2 = "dddddddd-dddd-4ddd-8ddd-ddddddddddd2";
-const NIGHT_3 = "dddddddd-dddd-4ddd-8ddd-ddddddddddd3";
 
 export async function seedIfEmpty(): Promise<void> {
   const { sqlOne } = await db();
@@ -58,13 +55,11 @@ async function seed(): Promise<void> {
         id, name, city, contact_person_id, contact_name, contact_email, notes,
         quiet_enough, has_wifi, is_example
       ) values
-      ($1, 'Example taproom, North Park', 'San Diego', $4, 'Riley Chen', 'riley.chen@example.twd',
-        'Placeholder venue for the demo schedule. Not a booked room.', true, true, true),
-      ($2, 'Example brewery, Mission Valley', 'San Diego', null, '', '',
-        'Placeholder venue for the demo schedule. Not a booked room.', true, true, true),
-      ($3, 'Example bar, Ocean Beach', 'San Diego', null, '', '',
-        'Placeholder venue. Check noise before using a real room like this.', false, true, true)`,
-    [VENUE_NP, VENUE_MV, VENUE_OB, VENUE_CONTACT],
+      ($1, 'AleSmith Brewing Company (Miramar)', 'San Diego', null, '', '',
+        'Venue to ask. Not confirmed.', null, null, false),
+      ($2, 'Wren House Brewing (Green Gables, Phoenix)', 'Phoenix', null, '', '',
+        'Venue to ask. Not confirmed.', null, null, false)`,
+    [VENUE_SD, VENUE_PHX],
   );
 
   await sql(
@@ -180,29 +175,236 @@ async function seed(): Promise<void> {
     );
   }
 
-  await sql(
-    `insert into nights (
-        id, city, venue_id, host_person_id, deck_id, starts_at, title,
-        is_example, guest_code, host_key, notes
-      ) values
-      ($1, 'San Diego', $4, $7, $9, '2027-01-07T03:00:00Z', 'Why do we put things off?',
-        true, 'putoff', 'host-putoff-demo', 'Example night for the demo deck.'),
-      ($2, 'San Diego', $5, $8, null, '2027-01-10T03:00:00Z', 'What is envy trying to tell you?',
-        true, 'envy7', 'host-envy-demo', 'Example night. Deck not built yet.'),
-      ($3, 'San Diego', $6, $7, null, '2027-01-14T03:00:00Z', 'Why is it so hard to live in the present?',
-        true, 'now14', 'host-now-demo', 'Example night. Deck not built yet.')`,
-    [NIGHT_1, NIGHT_2, NIGHT_3, VENUE_NP, VENUE_MV, VENUE_OB, AARON, BOB, DECK],
-  );
+  const nights: Array<{
+    id: string;
+    city: string;
+    venueId: string;
+    hostId: string;
+    deckId: string | null;
+    startsAt: string;
+    title: string;
+    trial: boolean;
+    guestCode: string;
+    hostKey: string;
+  }> = [
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd10",
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: AARON,
+      deckId: null,
+      startsAt: "2027-01-20T03:00:00Z",
+      title: "Why do we put things off?",
+      trial: true,
+      guestCode: "sdtrial",
+      hostKey: "host-sd-trial",
+    },
+    {
+      id: NIGHT_1,
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: AARON,
+      deckId: DECK,
+      startsAt: "2027-01-27T03:00:00Z",
+      title: "Why do we put things off?",
+      trial: false,
+      guestCode: "putoff",
+      hostKey: "host-putoff-demo",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd12",
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: BOB,
+      deckId: null,
+      startsAt: "2027-02-03T03:00:00Z",
+      title: "Are we lonelier than we admit?",
+      trial: false,
+      guestCode: "lonely",
+      hostKey: "host-lonely",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd13",
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: AARON,
+      deckId: null,
+      startsAt: "2027-02-10T03:00:00Z",
+      title: "Why is it so hard to change our minds?",
+      trial: false,
+      guestCode: "minds",
+      hostKey: "host-minds",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd14",
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: BOB,
+      deckId: null,
+      startsAt: "2027-02-17T03:00:00Z",
+      title: "What makes a place feel like home?",
+      trial: false,
+      guestCode: "homesd",
+      hostKey: "host-home-sd",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd15",
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: AARON,
+      deckId: null,
+      startsAt: "2027-02-24T03:00:00Z",
+      title: "Which conversations are we avoiding?",
+      trial: false,
+      guestCode: "avoid",
+      hostKey: "host-avoid",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd16",
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: BOB,
+      deckId: null,
+      startsAt: "2027-03-03T03:00:00Z",
+      title: "Is being busy a way of hiding?",
+      trial: false,
+      guestCode: "busy",
+      hostKey: "host-busy",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd17",
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: AARON,
+      deckId: null,
+      startsAt: "2027-03-10T03:00:00Z",
+      title: "Can you disagree with someone and still belong?",
+      trial: false,
+      guestCode: "belong",
+      hostKey: "host-belong",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd18",
+      city: "San Diego",
+      venueId: VENUE_SD,
+      hostId: BOB,
+      deckId: null,
+      startsAt: "2027-03-17T02:00:00Z",
+      title: "What do we owe strangers?",
+      trial: false,
+      guestCode: "owe",
+      hostKey: "host-owe",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd20",
+      city: "Phoenix",
+      venueId: VENUE_PHX,
+      hostId: AARON,
+      deckId: null,
+      startsAt: "2027-02-18T02:00:00Z",
+      title: "What makes a place feel like home?",
+      trial: true,
+      guestCode: "phxtrial",
+      hostKey: "host-phx-trial",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd21",
+      city: "Phoenix",
+      venueId: VENUE_PHX,
+      hostId: BOB,
+      deckId: null,
+      startsAt: "2027-02-25T02:00:00Z",
+      title: "Why do we put things off?",
+      trial: false,
+      guestCode: "phxput",
+      hostKey: "host-phx-put",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd22",
+      city: "Phoenix",
+      venueId: VENUE_PHX,
+      hostId: AARON,
+      deckId: null,
+      startsAt: "2027-03-04T02:00:00Z",
+      title: "Are we lonelier than we admit?",
+      trial: false,
+      guestCode: "phxlon",
+      hostKey: "host-phx-lon",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd23",
+      city: "Phoenix",
+      venueId: VENUE_PHX,
+      hostId: BOB,
+      deckId: null,
+      startsAt: "2027-03-11T02:00:00Z",
+      title: "Why is it so hard to change our minds?",
+      trial: false,
+      guestCode: "phxmin",
+      hostKey: "host-phx-min",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd24",
+      city: "Phoenix",
+      venueId: VENUE_PHX,
+      hostId: AARON,
+      deckId: null,
+      startsAt: "2027-03-18T02:00:00Z",
+      title: "What makes a place feel like home?",
+      trial: false,
+      guestCode: "phxhome",
+      hostKey: "host-phx-home",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd25",
+      city: "Phoenix",
+      venueId: VENUE_PHX,
+      hostId: BOB,
+      deckId: null,
+      startsAt: "2027-03-25T02:00:00Z",
+      title: "Which conversations are we avoiding?",
+      trial: false,
+      guestCode: "phxavo",
+      hostKey: "host-phx-avo",
+    },
+    {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddd26",
+      city: "Phoenix",
+      venueId: VENUE_PHX,
+      hostId: AARON,
+      deckId: null,
+      startsAt: "2027-04-01T02:00:00Z",
+      title: "Is being busy a way of hiding?",
+      trial: false,
+      guestCode: "phxbus",
+      hostKey: "host-phx-bus",
+    },
+  ];
 
-  await sql(
-    `insert into live_sessions (night_id, slide_index) values ($1, 0), ($2, 0), ($3, 0)`,
-    [NIGHT_1, NIGHT_2, NIGHT_3],
-  );
-
-  await sql(
-    `insert into rsvps (night_id, person_id) values ($1, $2)`,
-    [NIGHT_1, MEMBER],
-  );
+  for (const night of nights) {
+    await sql(
+      `insert into nights (
+          id, city, venue_id, host_person_id, deck_id, starts_at, title,
+          is_example, is_trial, venue_tbc, guest_code, host_key, notes
+        ) values ($1,$2,$3,$4,$5,$6,$7,false,$8,true,$9,$10,$11)`,
+      [
+        night.id,
+        night.city,
+        night.venueId,
+        night.hostId,
+        night.deckId,
+        night.startsAt,
+        night.title,
+        night.trial,
+        night.guestCode,
+        night.hostKey,
+        night.trial ? "Private trial night." : "Proposed night. Venue to ask.",
+      ],
+    );
+    await sql(`insert into live_sessions (night_id, slide_index) values ($1, 0)`, [
+      night.id,
+    ]);
+  }
 
   await sql(`update people set member_tier = 'member' where id = $1`, [MEMBER]);
   await sql(

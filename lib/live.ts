@@ -19,7 +19,13 @@ export type LivePayload = {
   slide: LiveSlide;
   poll: { total: number; results: PollResult[] } | null;
   timer: { startedAt: string | null; minutes: number | null };
-  nextNights: { id: string; title: string; starts_at: string; venue_name: string | null }[];
+  nextNights: {
+    id: string;
+    title: string;
+    starts_at: string;
+    venue_name: string | null;
+    city: string;
+  }[];
   youtubeId: string | null;
   hostTips?: string;
   questions?: { id: string; body: string; status: string; created_at: string }[];
@@ -67,6 +73,7 @@ export async function loadLive(
         title: item.title,
         starts_at: item.starts_at,
         venue_name: item.venue_name,
+        city: item.city,
       })),
     youtubeId: slide.kind === "intro" ? youtubeId(slide.youtube) : null,
   };

@@ -26,7 +26,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Demo night, labeled as an example:
+Demo deck night, on the proposed San Diego schedule:
 
 - Public night: `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1`
 - Tablet deck: `/deck/dddddddd-dddd-4ddd-8ddd-ddddddddddd1?k=host-putoff-demo`

@@ -7,7 +7,7 @@ import { listUpcomingNights } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const nights = await listUpcomingNights("San Diego");
+  const nights = await listUpcomingNights();
 
   return (
     <PublicShell>
@@ -15,13 +15,13 @@ export default async function HomePage() {
         <div className="wrap stack">
           <h1>Thinking While Drinking</h1>
           <p className="lede">
-            Guided conversation nights in San Diego. One topic, a short video or
-            prompt, and about 90 minutes of open talk at a quiet brewery or bar.
+            Guided conversation nights in San Diego and Phoenix. One topic, a
+            short video or prompt, and about 90 minutes of open talk at a quiet
+            brewery or bar.
           </p>
           <p>
-            The current site counts more than 1,100 public nights and nearly
-            13,000 members over about ten years. The talk is the point. The drink
-            is optional.
+            About ten years, more than 1,100 public nights. The talk is the
+            point. The drink is optional.
           </p>
         </div>
       </section>
@@ -52,10 +52,11 @@ export default async function HomePage() {
                 <li key={night.id}>
                   <Link href={`/nights/${night.id}`}>
                     <div className="night-title">{night.title}</div>
-                    <div>{formatNightWhen(night.starts_at)}</div>
+                    <div>{formatNightWhen(night.starts_at, night.city)}</div>
                     <div className="muted">
-                      {night.venue_name ?? "Venue to be announced"}
-                      {night.is_example ? " · example listing" : ""}
+                      {night.city}
+                      {night.venue_name ? ` · ${night.venue_name}` : ""}
+                      {night.venue_tbc ? " · venue TBC" : ""}
                     </div>
                   </Link>
                 </li>
@@ -63,7 +64,7 @@ export default async function HomePage() {
             </ul>
           )}
           <p>
-            <Link href="/nights">See the San Diego schedule</Link>
+            <Link href="/nights">See nights by city</Link>
           </p>
         </div>
       </section>
