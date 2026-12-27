@@ -1,0 +1,427 @@
+:root {
+  --burgundy: #7a2e3a;
+  --burgundy-dark: #5c222c;
+  --cream: #f6f0e6;
+  --cream-2: #efe6d6;
+  --ink: #2a211c;
+  --muted: #6b5e55;
+  --line: #d9cfc0;
+  --white: #fffdf8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  color: var(--ink);
+  background: var(--cream);
+  font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+.serif {
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--burgundy);
+}
+
+a {
+  color: var(--burgundy);
+}
+
+img {
+  max-width: 100%;
+}
+
+.site-header {
+  background: var(--burgundy);
+  color: var(--cream);
+  padding: 1rem 1.25rem;
+}
+
+.site-header a {
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.site-header-inner,
+.wrap,
+.site-footer-inner {
+  width: min(46rem, 100%);
+  margin: 0 auto;
+}
+
+.site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.brand {
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 1.25rem;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  font-size: 0.95rem;
+}
+
+.band {
+  width: 100%;
+  padding: 2.25rem 1.25rem;
+}
+
+.band-alt {
+  background: var(--cream-2);
+}
+
+.band-dark {
+  background: var(--burgundy);
+  color: var(--cream);
+}
+
+.band-dark h1,
+.band-dark h2,
+.band-dark h3,
+.band-dark a {
+  color: var(--cream);
+}
+
+.wrap p + p,
+.wrap ul,
+.wrap ol,
+.wrap form,
+.stack > * + * {
+  margin-top: 0.9rem;
+}
+
+.lede {
+  font-size: 1.15rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.night-list {
+  list-style: none;
+}
+
+.night-list li + li {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.night-list a {
+  text-decoration: none;
+}
+
+.night-title {
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--burgundy);
+}
+
+label {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+}
+
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+button,
+.button {
+  display: inline-block;
+  border: 0;
+  background: var(--burgundy);
+  color: var(--cream);
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button.secondary,
+.button.secondary {
+  background: transparent;
+  color: var(--burgundy);
+  border: 1px solid var(--burgundy);
+}
+
+.form-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.site-footer {
+  padding: 1.5rem 1.25rem 2rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.site-footer a {
+  color: var(--burgundy);
+}
+
+.notice {
+  background: var(--cream-2);
+  padding: 0.8rem 0.9rem;
+}
+
+.admin-shell {
+  min-height: 100vh;
+}
+
+.admin-header {
+  background: var(--burgundy);
+  color: var(--cream);
+  padding: 0.9rem 1.25rem;
+}
+
+.admin-header a {
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.admin-main {
+  padding: 1.25rem;
+}
+
+.admin-main h1,
+.admin-main h2 {
+  margin-bottom: 0.8rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.filters input,
+.filters select {
+  width: auto;
+  min-width: 10rem;
+}
+
+.deck {
+  min-height: 100vh;
+  background: #1c1412;
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+}
+
+.deck-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 3vw 6.5rem;
+}
+
+.deck h1,
+.deck h2,
+.deck p {
+  color: var(--cream);
+}
+
+.deck h1,
+.deck h2 {
+  font-size: clamp(2.2rem, 5vw, 4.4rem);
+  max-width: 18ch;
+}
+
+.deck .prompt,
+.deck .question {
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(2rem, 4.4vw, 3.8rem);
+  line-height: 1.2;
+  max-width: 18ch;
+}
+
+.deck-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: rgba(28, 20, 18, 0.92);
+}
+
+.deck-controls button {
+  min-width: 8rem;
+  min-height: 3.2rem;
+  font-size: 1.2rem;
+  background: var(--cream);
+  color: var(--burgundy);
+}
+
+.qr-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: center;
+}
+
+.qr-wrap img {
+  width: min(42vw, 22rem);
+  height: auto;
+  background: white;
+  padding: 0.6rem;
+}
+
+.bars {
+  width: min(46rem, 100%);
+  margin-top: 1.5rem;
+}
+
+.bar-row + .bar-row {
+  margin-top: 0.8rem;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.25rem;
+  font-size: 1.15rem;
+}
+
+.bar-track {
+  height: 1.15rem;
+  background: rgba(246, 240, 230, 0.18);
+}
+
+.bar-fill {
+  height: 100%;
+  background: #e7c9b0;
+}
+
+.guest {
+  min-height: 100vh;
+  padding: 1.25rem;
+  background: var(--cream);
+}
+
+.guest h1 {
+  font-size: 1.8rem;
+  margin-bottom: 0.8rem;
+}
+
+.choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 0.6rem;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0.9rem 1rem;
+}
+
+.choice.selected {
+  border-color: var(--burgundy);
+  background: #f3e4e6;
+}
+
+.scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.scale button {
+  min-height: 3.2rem;
+  font-size: 1.3rem;
+}
+
+.video-frame {
+  width: min(70vw, 56rem);
+  aspect-ratio: 16 / 9;
+  margin-top: 1.2rem;
+  background: black;
+}
+
+.video-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .deck-stage {
+    padding: 1.25rem 1.1rem 6.5rem;
+  }
+
+  .qr-wrap img {
+    width: min(78vw, 18rem);
+  }
+}

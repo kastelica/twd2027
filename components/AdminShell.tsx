@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { isAdmin } from "@/lib/auth";
+
+export async function AdminShell({ children }: { children: React.ReactNode }) {
+  if (!(await isAdmin())) redirect("/admin/login");
+  return (
+    <div className="admin-shell">
+      <header className="admin-header">
+        <Link href="/admin">TWD admin</Link>
+        <nav className="admin-nav">
+          <Link href="/admin/people">People</Link>
+          <Link href="/admin/hosts">Hosts</Link>
+          <Link href="/admin/venues">Venues</Link>
+          <Link href="/admin/nights">Nights</Link>
+          <Link href="/admin/decks">Decks</Link>
+          <Link href="/admin/settings">Settings</Link>
+          <Link href="/">Site</Link>
+        </nav>
+      </header>
+      <div className="admin-main">{children}</div>
+    </div>
+  );
+}

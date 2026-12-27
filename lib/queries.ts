@@ -1,0 +1,462 @@
+import { sql, sqlOne } from "./db";
+import { parseOptions } from "./format";
+import { isEmail, newId, normalizeEmail } from "./ids";
+import type {
+  Deck,
+  DeckSlide,
+  Host,
+  HostStatus,
+  LiveSlide,
+  Night,
+  Person,
+  PersonRole,
+  PollResult,
+  Venue,
+} from "./types";
+import { PERSON_ROLES } from "./types";
+
+function asRoles(value: unknown): PersonRole[] {
+  if (Array.isArray(value)) {
+    return value.filter((role): role is PersonRole =>
+      PERSON_ROLES.includes(role as PersonRole),
+    );
+  }
+  if (typeof value === "string" && value.startsWith("{")) {
+    return value
+      .slice(1, -1)
+      .split(",")
+      .map((part) => part.replaceAll('"', "").trim())
+      .filter((role): role is PersonRole => PERSON_ROLES.includes(role as PersonRole));
+  }
+  return [];
+}
+
+export async function listUpcomingNights(city?: string): Promise<Night[]> {
+  const params: unknown[] = [];
+  let where = "n.starts_at >= now() - interval '6 hours'";
+  if (city) {
+    params.push(city);
+    where += ` and n.city = $${params.length}`;
+  }
+  return sql<Night>(
+    `select n.*,
+            v.name as venue_name,
+            p.name as host_name,
+            d.topic as deck_topic,
+            (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
+     from nights n
+     left join venues v on v.id = n.venue_id
+     left join people p on p.id = n.host_person_id
+     left join decks d on d.id = n.deck_id
+     where ${where}
+     order by n.starts_at asc`,
+    params,
+  );
+}
+
+export async function listNights(filters: {
+  city?: string;
+  upcoming?: boolean;
+}): Promise<Night[]> {
+  const params: unknown[] = [];
+  const clauses: string[] = [];
+  if (filters.city) {
+    params.push(filters.city);
+    clauses.push(`n.city = $${params.length}`);
+  }
+  if (filters.upcoming) clauses.push("n.starts_at >= now() - interval '6 hours'");
+  const where = clauses.length ? `where ${clauses.join(" and ")}` : "";
+  return sql<Night>(
+    `select n.*,
+            v.name as venue_name,
+            p.name as host_name,
+            d.topic as deck_topic,
+            (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
+     from nights n
+     left join venues v on v.id = n.venue_id
+     left join people p on p.id = n.host_person_id
+     left join decks d on d.id = n.deck_id
+     ${where}
+     order by n.starts_at desc`,
+    params,
+  );
+}
+
+export async function getNight(id: string): Promise<Night | null> {
+  return sqlOne<Night>(
+    `select n.*,
+            v.name as venue_name,
+            p.name as host_name,
+            d.topic as deck_topic,
+            (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
+     from nights n
+     left join venues v on v.id = n.venue_id
+     left join people p on p.id = n.host_person_id
+     left join decks d on d.id = n.deck_id
+     where n.id = $1`,
+    [id],
+  );
+}
+
+export async function getNightByCode(code: string): Promise<Night | null> {
+  return sqlOne<Night>(
+    `select n.*,
+            v.name as venue_name,
+            p.name as host_name,
+            d.topic as deck_topic,
+            (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
+     from nights n
+     left join venues v on v.id = n.venue_id
+     left join people p on p.id = n.host_person_id
+     left join decks d on d.id = n.deck_id
+     where n.guest_code = $1`,
+    [code],
+  );
+}
+
+export async function listCities(): Promise<string[]> {
+  const rows = await sql<{ city: string }>(
+    "select distinct city from nights order by city",
+  );
+  return rows.map((row) => row.city);
+}
+
+export async function listPeople(filters: {
+  q?: string;
+  role?: string;
+}): Promise<Person[]> {
+  const params: unknown[] = [];
+  const clauses: string[] = [];
+  if (filters.q) {
+    params.push(`%${filters.q.toLowerCase()}%`);
+    clauses.push(
+      `(lower(p.name) like $${params.length} or lower(p.email) like $${params.length} or lower(p.city) like $${params.length})`,
+    );
+  }
+  if (filters.role) {
+    params.push(filters.role);
+    clauses.push(
+      `exists (select 1 from person_roles pr where pr.person_id = p.id and pr.role = $${params.length})`,
+    );
+  }
+  const where = clauses.length ? `where ${clauses.join(" and ")}` : "";
+  const rows = await sql<Person & { roles: unknown }>(
+    `select p.*,
+            coalesce(
+              (select array_agg(pr.role order by pr.role) from person_roles pr where pr.person_id = p.id),
+              '{}'
+            ) as roles
+     from people p
+     ${where}
+     order by p.updated_at desc`,
+    params,
+  );
+  return rows.map((row) => ({ ...row, roles: asRoles(row.roles) }));
+}
+
+export async function getPerson(id: string): Promise<Person | null> {
+  const row = await sqlOne<Person & { roles: unknown }>(
+    `select p.*,
+            coalesce(
+              (select array_agg(pr.role order by pr.role) from person_roles pr where pr.person_id = p.id),
+              '{}'
+            ) as roles
+     from people p where p.id = $1`,
+    [id],
+  );
+  return row ? { ...row, roles: asRoles(row.roles) } : null;
+}
+
+export async function upsertPerson(input: {
+  name?: string;
+  email: string;
+  city?: string;
+  role?: PersonRole;
+}): Promise<Person> {
+  const email = normalizeEmail(input.email);
+  if (!isEmail(email)) throw new Error("Enter a valid email.");
+  const existing = await sqlOne<{ id: string }>("select id from people where email = $1", [
+    email,
+  ]);
+  const id = existing?.id ?? newId();
+  if (existing) {
+    await sql(
+      `update people
+       set name = case when $2 <> '' then $2 else name end,
+           city = case when $3 <> '' then $3 else city end,
+           updated_at = now()
+       where id = $1`,
+      [id, input.name?.trim() ?? "", input.city?.trim() ?? ""],
+    );
+  } else {
+    await sql(
+      `insert into people (id, name, email, city) values ($1, $2, $3, $4)`,
+      [id, input.name?.trim() ?? "", email, input.city?.trim() ?? ""],
+    );
+  }
+  if (input.role) {
+    await sql(
+      `insert into person_roles (person_id, role) values ($1, $2)
+       on conflict do nothing`,
+      [id, input.role],
+    );
+  }
+  const person = await getPerson(id);
+  if (!person) throw new Error("Could not save that person.");
+  return person;
+}
+
+export async function addRole(personId: string, role: PersonRole): Promise<void> {
+  await sql(
+    `insert into person_roles (person_id, role) values ($1, $2) on conflict do nothing`,
+    [personId, role],
+  );
+}
+
+export async function saveForm(input: {
+  kind: "email_signup" | "membership_interest" | "host_interest" | "rsvp";
+  personId: string;
+  payload: Record<string, string>;
+}): Promise<void> {
+  await sql(
+    `insert into form_submissions (id, person_id, kind, payload) values ($1, $2, $3, $4)`,
+    [newId(), input.personId, input.kind, JSON.stringify(input.payload)],
+  );
+}
+
+export async function listHosts(status?: string): Promise<Host[]> {
+  const params: unknown[] = [];
+  let where = "";
+  if (status) {
+    params.push(status);
+    where = `where h.status = $1`;
+  }
+  return sql<Host>(
+    `select h.*, p.name, p.email, p.city
+     from hosts h
+     join people p on p.id = h.person_id
+     ${where}
+     order by p.name`,
+    params,
+  );
+}
+
+export async function upsertHost(input: {
+  personId: string;
+  status: HostStatus;
+  regularNight?: string;
+  notes?: string;
+}): Promise<void> {
+  await sql(
+    `insert into hosts (person_id, status, regular_night, notes)
+     values ($1, $2, $3, $4)
+     on conflict (person_id) do update
+     set status = excluded.status,
+         regular_night = excluded.regular_night,
+         notes = excluded.notes,
+         updated_at = now()`,
+    [input.personId, input.status, input.regularNight ?? "", input.notes ?? ""],
+  );
+  await addRole(input.personId, input.status === "applied" ? "host_applicant" : "host");
+}
+
+export async function listVenues(city?: string): Promise<Venue[]> {
+  if (city) {
+    return sql<Venue>("select * from venues where city = $1 order by name", [city]);
+  }
+  return sql<Venue>("select * from venues order by city, name");
+}
+
+export async function getVenue(id: string): Promise<Venue | null> {
+  return sqlOne<Venue>("select * from venues where id = $1", [id]);
+}
+
+export async function listDecks(): Promise<Deck[]> {
+  return sql<Deck>("select * from decks order by updated_at desc");
+}
+
+export async function getDeck(id: string): Promise<Deck | null> {
+  return sqlOne<Deck>("select * from decks where id = $1", [id]);
+}
+
+export async function listDeckSlides(deckId: string): Promise<DeckSlide[]> {
+  return sql<DeckSlide>(
+    "select * from deck_slides where deck_id = $1 order by position, id",
+    [deckId],
+  );
+}
+
+export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
+  const topic = night.deck_topic || night.title || "Tonight";
+  const slides: LiveSlide[] = [{ kind: "welcome", topic }];
+  if (night.deck_id) {
+    const deck = await getDeck(night.deck_id);
+    if (deck) {
+      slides.push({
+        kind: "intro",
+        topic: deck.topic,
+        introKind: deck.intro_kind,
+        youtube: deck.intro_youtube,
+        prompt: deck.intro_prompt,
+      });
+      const deckSlides = await listDeckSlides(deck.id);
+      for (const slide of deckSlides) {
+        if (slide.kind === "question") {
+          slides.push({ kind: "question", id: slide.id, body: slide.body });
+        } else if (slide.kind === "poll") {
+          slides.push({
+            kind: "poll",
+            id: slide.id,
+            body: slide.body,
+            pollKind: slide.poll_kind === "scale" ? "scale" : "choice",
+            options:
+              slide.poll_kind === "scale"
+                ? ["1", "2", "3", "4", "5"]
+                : parseOptions(slide.poll_options),
+          });
+        } else {
+          slides.push({
+            kind: "cue",
+            id: slide.id,
+            body: slide.body,
+            minutes: slide.cue_minutes,
+          });
+        }
+      }
+    }
+  }
+  slides.push({ kind: "close", topic });
+  return slides;
+}
+
+export async function getLiveSession(nightId: string) {
+  const existing = await sqlOne<{
+    night_id: string;
+    slide_index: number;
+    timer_started_at: string | null;
+    timer_minutes: number | null;
+  }>("select * from live_sessions where night_id = $1", [nightId]);
+  if (existing) return existing;
+  await sql(
+    "insert into live_sessions (night_id, slide_index) values ($1, 0) on conflict do nothing",
+    [nightId],
+  );
+  return {
+    night_id: nightId,
+    slide_index: 0,
+    timer_started_at: null,
+    timer_minutes: null,
+  };
+}
+
+export async function setSlideIndex(nightId: string, index: number): Promise<void> {
+  await getLiveSession(nightId);
+  await sql(
+    `update live_sessions
+     set slide_index = $2, timer_started_at = null, timer_minutes = null, updated_at = now()
+     where night_id = $1`,
+    [nightId, index],
+  );
+}
+
+export async function startTimer(nightId: string, minutes: number): Promise<void> {
+  await getLiveSession(nightId);
+  await sql(
+    `update live_sessions
+     set timer_started_at = now(), timer_minutes = $2, updated_at = now()
+     where night_id = $1`,
+    [nightId, minutes],
+  );
+}
+
+export async function pollResults(nightId: string, slideId: string): Promise<PollResult[]> {
+  return sql<PollResult>(
+    `select value, count(*)::int as count
+     from poll_votes
+     where night_id = $1 and slide_id = $2
+     group by value
+     order by value`,
+    [nightId, slideId],
+  );
+}
+
+export async function castVote(input: {
+  nightId: string;
+  slideId: string;
+  voterKey: string;
+  value: string;
+}): Promise<void> {
+  await sql(
+    `insert into poll_votes (night_id, slide_id, voter_key, value)
+     values ($1, $2, $3, $4)
+     on conflict (night_id, slide_id, voter_key)
+     do update set value = excluded.value, created_at = now()`,
+    [input.nightId, input.slideId, input.voterKey, input.value],
+  );
+}
+
+export async function addGuestQuestion(nightId: string, body: string): Promise<void> {
+  await sql(`insert into guest_questions (id, night_id, body) values ($1, $2, $3)`, [
+    newId(),
+    nightId,
+    body,
+  ]);
+}
+
+export async function listGuestQuestions(nightId: string) {
+  return sql<{ id: string; body: string; status: string; created_at: string }>(
+    `select id, body, status, created_at from guest_questions
+     where night_id = $1 order by created_at desc`,
+    [nightId],
+  );
+}
+
+export async function setQuestionStatus(id: string, status: "open" | "done"): Promise<void> {
+  await sql(`update guest_questions set status = $2 where id = $1`, [id, status]);
+}
+
+export async function listRsvps(nightId: string) {
+  return sql<{ id: string; name: string; email: string; created_at: string }>(
+    `select p.id, p.name, p.email, r.created_at
+     from rsvps r join people p on p.id = r.person_id
+     where r.night_id = $1
+     order by r.created_at`,
+    [nightId],
+  );
+}
+
+export async function addRsvp(nightId: string, personId: string): Promise<void> {
+  await sql(
+    `insert into rsvps (night_id, person_id) values ($1, $2) on conflict do nothing`,
+    [nightId, personId],
+  );
+}
+
+export async function setMemberTier(personId: string, tier: string): Promise<void> {
+  await sql(
+    `update people set member_tier = $2, updated_at = now() where id = $1`,
+    [personId, tier.trim()],
+  );
+}
+
+export async function setPersonRoles(personId: string, roles: PersonRole[]): Promise<void> {
+  await sql(`delete from person_roles where person_id = $1`, [personId]);
+  for (const role of roles) {
+    await addRole(personId, role);
+  }
+}
+
+export async function updateNotes(
+  table: "people" | "hosts" | "venues" | "nights",
+  id: string,
+  notes: string,
+): Promise<void> {
+  if (table === "hosts") {
+    await sql(`update hosts set notes = $2, updated_at = now() where person_id = $1`, [
+      id,
+      notes,
+    ]);
+    return;
+  }
+  await sql(`update ${table} set notes = $2, updated_at = now() where id = $1`, [id, notes]);
+}

@@ -1,0 +1,233 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { isAdmin } from "./auth";
+import { fromDatetimeLocal } from "./format";
+import { newGuestCode, newHostKey, newId } from "./ids";
+import {
+  getDeck,
+  listDeckSlides,
+  setMemberTier,
+  setPersonRoles,
+  updateNotes,
+  upsertHost,
+} from "./queries";
+import { isSafeHttpUrl, setSetting } from "./settings";
+import { sql } from "./db";
+import type { HostStatus, PersonRole } from "./types";
+import { HOST_STATUSES, PERSON_ROLES } from "./types";
+
+async function requireAdmin() {
+  if (!(await isAdmin())) redirect("/admin/login");
+}
+
+export async function savePersonNotes(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await updateNotes("people", id, String(formData.get("notes") ?? ""));
+  const roles = PERSON_ROLES.filter((role) => formData.get(`role_${role}`) === "on");
+  await setPersonRoles(id, roles as PersonRole[]);
+  await setMemberTier(id, String(formData.get("member_tier") ?? ""));
+  revalidatePath("/admin/people");
+  redirect(`/admin/people/${id}`);
+}
+
+export async function saveHost(formData: FormData) {
+  await requireAdmin();
+  const personId = String(formData.get("person_id") ?? "");
+  const status = String(formData.get("status") ?? "applied") as HostStatus;
+  if (!HOST_STATUSES.includes(status)) return;
+  await upsertHost({
+    personId,
+    status,
+    regularNight: String(formData.get("regular_night") ?? ""),
+    notes: String(formData.get("notes") ?? ""),
+  });
+  revalidatePath("/admin/hosts");
+}
+
+export async function saveVenue(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "") || newId();
+  const quiet = String(formData.get("quiet_enough") ?? "");
+  const wifi = String(formData.get("has_wifi") ?? "");
+  await sql(
+    `insert into venues (
+        id, name, city, contact_name, contact_email, contact_phone, notes,
+        quiet_enough, has_wifi, is_example, updated_at
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, now())
+     on conflict (id) do update set
+        name = excluded.name,
+        city = excluded.city,
+        contact_name = excluded.contact_name,
+        contact_email = excluded.contact_email,
+        contact_phone = excluded.contact_phone,
+        notes = excluded.notes,
+        quiet_enough = excluded.quiet_enough,
+        has_wifi = excluded.has_wifi,
+        is_example = excluded.is_example,
+        updated_at = now()`,
+    [
+      id,
+      String(formData.get("name") ?? "").trim(),
+      String(formData.get("city") ?? "").trim() || "San Diego",
+      String(formData.get("contact_name") ?? "").trim(),
+      String(formData.get("contact_email") ?? "").trim(),
+      String(formData.get("contact_phone") ?? "").trim(),
+      String(formData.get("notes") ?? ""),
+      quiet === "" ? null : quiet === "yes",
+      wifi === "" ? null : wifi === "yes",
+      formData.get("is_example") === "on",
+    ],
+  );
+  revalidatePath("/admin/venues");
+  redirect("/admin/venues");
+}
+
+export async function saveNight(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "") || newId();
+  const existing = await sql<{ guest_code: string; host_key: string }>(
+    "select guest_code, host_key from nights where id = $1",
+    [id],
+  );
+  const guest = existing[0]?.guest_code ?? newGuestCode();
+  const hostKey = existing[0]?.host_key ?? newHostKey();
+  const attendanceRaw = String(formData.get("attendance_count") ?? "").trim();
+  const ticketUrl = String(formData.get("ticket_url") ?? "").trim();
+  if (ticketUrl && !isSafeHttpUrl(ticketUrl)) {
+    redirect(`/admin/nights/${id}?error=url`);
+  }
+  await sql(
+    `insert into nights (
+        id, city, venue_id, host_person_id, deck_id, starts_at, title,
+        attendance_count, notes, is_example, guest_code, host_key, ticket_url, updated_at
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13, now())
+     on conflict (id) do update set
+        city = excluded.city,
+        venue_id = excluded.venue_id,
+        host_person_id = excluded.host_person_id,
+        deck_id = excluded.deck_id,
+        starts_at = excluded.starts_at,
+        title = excluded.title,
+        attendance_count = excluded.attendance_count,
+        notes = excluded.notes,
+        is_example = excluded.is_example,
+        ticket_url = excluded.ticket_url,
+        updated_at = now()`,
+    [
+      id,
+      String(formData.get("city") ?? "").trim() || "San Diego",
+      String(formData.get("venue_id") ?? "") || null,
+      String(formData.get("host_person_id") ?? "") || null,
+      String(formData.get("deck_id") ?? "") || null,
+      fromDatetimeLocal(String(formData.get("starts_at") ?? "")),
+      String(formData.get("title") ?? "").trim(),
+      attendanceRaw === "" ? null : Number(attendanceRaw),
+      String(formData.get("notes") ?? ""),
+      formData.get("is_example") === "on",
+      guest,
+      hostKey,
+      ticketUrl,
+    ],
+  );
+  await sql(
+    "insert into live_sessions (night_id, slide_index) values ($1, 0) on conflict do nothing",
+    [id],
+  );
+  revalidatePath("/admin/nights");
+  revalidatePath("/nights");
+  redirect(`/admin/nights/${id}`);
+}
+
+export async function saveDeck(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "") || newId();
+  const introKind = String(formData.get("intro_kind") ?? "prompt") === "youtube" ? "youtube" : "prompt";
+  await sql(
+    `insert into decks (id, topic, intro_kind, intro_youtube, intro_prompt, host_tips, updated_at)
+     values ($1,$2,$3,$4,$5,$6, now())
+     on conflict (id) do update set
+       topic = excluded.topic,
+       intro_kind = excluded.intro_kind,
+       intro_youtube = excluded.intro_youtube,
+       intro_prompt = excluded.intro_prompt,
+       host_tips = excluded.host_tips,
+       updated_at = now()`,
+    [
+      id,
+      String(formData.get("topic") ?? "").trim(),
+      introKind,
+      String(formData.get("intro_youtube") ?? "").trim(),
+      String(formData.get("intro_prompt") ?? "").trim(),
+      String(formData.get("host_tips") ?? ""),
+    ],
+  );
+  revalidatePath("/admin/decks");
+  redirect(`/admin/decks/${id}`);
+}
+
+export async function addDeckSlide(formData: FormData) {
+  await requireAdmin();
+  const deckId = String(formData.get("deck_id") ?? "");
+  const deck = await getDeck(deckId);
+  if (!deck) return;
+  const slides = await listDeckSlides(deckId);
+  const kind = String(formData.get("kind") ?? "question");
+  const pollKind = String(formData.get("poll_kind") ?? "choice") === "scale" ? "scale" : "choice";
+  const options = String(formData.get("poll_options") ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  await sql(
+    `insert into deck_slides (id, deck_id, position, kind, body, poll_kind, poll_options, cue_minutes)
+     values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [
+      newId(),
+      deckId,
+      slides.length + 1,
+      kind === "poll" || kind === "cue" ? kind : "question",
+      String(formData.get("body") ?? "").trim(),
+      kind === "poll" ? pollKind : null,
+      JSON.stringify(kind === "poll" && pollKind === "scale" ? ["1", "2", "3", "4", "5"] : options),
+      kind === "cue" ? Number(formData.get("cue_minutes") ?? 0) || null : null,
+    ],
+  );
+  revalidatePath(`/admin/decks/${deckId}`);
+}
+
+export async function deleteDeckSlide(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const deckId = String(formData.get("deck_id") ?? "");
+  await sql("delete from deck_slides where id = $1", [id]);
+  revalidatePath(`/admin/decks/${deckId}`);
+}
+
+export async function moveDeckSlide(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const deckId = String(formData.get("deck_id") ?? "");
+  const dir = String(formData.get("dir") ?? "");
+  const slides = await listDeckSlides(deckId);
+  const index = slides.findIndex((slide) => slide.id === id);
+  const swapWith = dir === "up" ? index - 1 : index + 1;
+  if (index < 0 || swapWith < 0 || swapWith >= slides.length) return;
+  const a = slides[index];
+  const b = slides[swapWith];
+  await sql("update deck_slides set position = $2 where id = $1", [a.id, b.position]);
+  await sql("update deck_slides set position = $2 where id = $1", [b.id, a.position]);
+  revalidatePath(`/admin/decks/${deckId}`);
+}
+
+export async function saveSettings(formData: FormData) {
+  await requireAdmin();
+  const url = String(formData.get("membership_url") ?? "").trim();
+  if (url && !isSafeHttpUrl(url)) {
+    redirect("/admin/settings?error=url");
+  }
+  await setSetting("membership_url", url);
+  revalidatePath("/membership");
+  revalidatePath("/admin/settings");
+}

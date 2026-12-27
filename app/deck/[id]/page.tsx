@@ -1,0 +1,41 @@
+import QRCode from "qrcode";
+import { DeckApp } from "@/components/DeckApp";
+import { isAdmin } from "@/lib/auth";
+import { siteOrigin } from "@/lib/origin";
+import { getNight } from "@/lib/queries";
+
+export const dynamic = "force-dynamic";
+
+export default async function DeckPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ k?: string }>;
+}) {
+  const { id } = await params;
+  const { k } = await searchParams;
+  const night = await getNight(id);
+  const admin = await isAdmin();
+  if (!night || (!admin && k !== night.host_key)) {
+    return (
+      <div className="guest">
+        <h1>Host deck</h1>
+        <p>Open the host link from admin. This screen is for the tablet or TV.</p>
+      </div>
+    );
+  }
+
+  const origin = await siteOrigin();
+  const guestUrl = `${origin}/g/${night.guest_code}`;
+  const qrDataUrl = await QRCode.toDataURL(guestUrl, { width: 640, margin: 1 });
+
+  return (
+    <DeckApp
+      nightId={night.id}
+      hostKey={night.host_key}
+      guestUrl={guestUrl}
+      qrDataUrl={qrDataUrl}
+    />
+  );
+}
