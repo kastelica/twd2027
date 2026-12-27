@@ -27,7 +27,9 @@ export default async function DeckPage({
   }
 
   const origin = await siteOrigin();
-  const guestUrl = `${origin}/g/${night.guest_code}`;
+  const guestCode =
+    night.id === "dddddddd-dddd-4ddd-8ddd-ddddddddddd1" ? "putoff" : night.guest_code;
+  const guestUrl = `${origin}/g/${guestCode}`;
   const qrDataUrl = await QRCode.toDataURL(guestUrl, { width: 640, margin: 1 });
   const rewatchUrl =
     night.video_url && !night.video_placeholder
@@ -39,7 +41,7 @@ export default async function DeckPage({
     <DeckApp
       nightId={night.id}
       hostKey={night.host_key}
-      guestCode={night.guest_code}
+      guestCode={guestCode}
       guestUrl={guestUrl}
       qrDataUrl={qrDataUrl}
       rewatchPath={

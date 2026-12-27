@@ -113,7 +113,11 @@ export async function getNight(id: string): Promise<Night | null> {
   );
 }
 
+const DEMO_GUEST_PATH = "putoff";
+const DEMO_NIGHT_ID = "dddddddd-dddd-4ddd-8ddd-ddddddddddd1";
+
 export async function getNightByCode(code: string): Promise<Night | null> {
+  if (code === DEMO_GUEST_PATH) return getNight(DEMO_NIGHT_ID);
   return sqlOne<Night>(
     `select n.*,
             v.name as venue_name,

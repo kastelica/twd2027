@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { getIdentity } from "../cursor/identity";
 import { sql, sqlOne } from "./db";
 
 export const ADMIN_COOKIE = "twd_admin";
@@ -10,6 +11,27 @@ function adminPassword(): string {
 
 export async function adminConfigured(): Promise<boolean> {
   return adminPassword() !== "";
+}
+
+function previewApp(): boolean {
+  return (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+}
+
+function previewViewerMayOpenAdmin(identity: Awaited<ReturnType<typeof getIdentity>>): boolean {
+  return (
+    identity.verified &&
+    (identity.appVisibility === "private" || identity.appVisibility === "team")
+  );
+}
+
+export async function previewAdminOpen(): Promise<boolean> {
+  if (!previewApp()) return false;
+  return previewViewerMayOpenAdmin(await getIdentity(await headers()));
+}
+
+async function requestPreviewAdmin(request: Request): Promise<boolean> {
+  if (!previewApp()) return false;
+  return previewViewerMayOpenAdmin(await getIdentity(request));
 }
 
 function safeEqual(a: Buffer, b: Buffer): boolean {
@@ -59,11 +81,13 @@ export async function tokenMatches(token: string | undefined): Promise<boolean> 
 }
 
 export async function isAdmin(): Promise<boolean> {
+  if (await previewAdminOpen()) return true;
   const jar = await cookies();
   return tokenMatches(jar.get(ADMIN_COOKIE)?.value);
 }
 
 export async function requestIsAdmin(request: Request): Promise<boolean> {
+  if (await requestPreviewAdmin(request)) return true;
   const cookie = request.headers.get("cookie") ?? "";
   const match = cookie.match(/(?:^|;\s*)twd_admin=([^;]+)/);
   return tokenMatches(match?.[1]);

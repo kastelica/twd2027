@@ -1,9 +1,11 @@
+import { redirect } from "next/navigation";
 import { AdminLoginForm } from "@/components/AdminLoginForm";
-import { adminConfigured } from "@/lib/auth";
+import { adminConfigured, previewAdminOpen } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLoginPage() {
+  if (await previewAdminOpen()) redirect("/admin");
   return (
     <div className="guest">
       <h1>Admin</h1>
