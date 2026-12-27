@@ -12,6 +12,15 @@ export type PersonRole = (typeof PERSON_ROLES)[number];
 export const HOST_STATUSES = ["applied", "trial", "active", "paused"] as const;
 export type HostStatus = (typeof HOST_STATUSES)[number];
 
+export const APPLICATION_STATUSES = [
+  "new",
+  "contacted",
+  "trial",
+  "host",
+  "passed",
+] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
 export type Person = {
   id: string;
   name: string;
@@ -32,6 +41,35 @@ export type Host = {
   name: string;
   email: string;
   city: string;
+};
+
+export type HostApplication = {
+  id: string;
+  person_id: string | null;
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  thursday_evenings: boolean;
+  sunday_afternoons: boolean;
+  why_host: string;
+  experience: string;
+  link: string;
+  topic_from: string;
+  heard_about: string;
+  status: ApplicationStatus;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type NightRecap = {
+  id: string;
+  night_id: string;
+  headcount: number;
+  how_it_went: string;
+  anything_to_fix: string;
+  created_at: string;
 };
 
 export type Venue = {
@@ -121,7 +159,7 @@ export type LiveSlide =
       videoUrl: string;
       videoPlaceholder: boolean;
     }
-  | { kind: "question"; id: string; body: string }
+  | { kind: "question"; id: string; body: string; position: number }
   | {
       kind: "poll";
       id: string;

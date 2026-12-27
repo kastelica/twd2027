@@ -1,26 +1,94 @@
+import Link from "next/link";
+import { HostApplicationForm } from "@/components/HostApplicationForm";
 import { PublicShell } from "@/components/PublicShell";
-import { SignupForm } from "@/components/SignupForm";
+import { getNight } from "@/lib/queries";
 
-export default function HostPage() {
+export const dynamic = "force-dynamic";
+
+export default async function HostPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ night?: string; topic?: string }>;
+}) {
+  const { night: nightId, topic } = await searchParams;
+  const night = nightId ? await getNight(nightId) : null;
+  const topicFrom = night?.title || topic?.trim() || "";
+
   return (
     <PublicShell>
       <section className="band">
         <div className="wrap stack">
-          <h1>Become a host</h1>
-          <p>
-            Each city has one host running two nights a week: Thursday evening
-            and Sunday afternoon. TWD grows by adding hosts at other venues.
+          <h1>Host this topic</h1>
+          <p className="lede measure">
+            One host per city runs both nights each week at the same venue:
+            Thursday 7 to 9 PM and Sunday 2 to 4 PM.
           </p>
-          <p>
-            A host sets up the room, opens the deck, and keeps the conversation
-            moving. Aaron K picks the topic. The questions come from that
-            night&apos;s video. Aaron K and Bob K hold HQ.
-          </p>
-          <p>
-            If that sounds like work you want, leave your name, email, city, and
-            a few words.
-          </p>
-          <SignupForm kind="host_interest" extra />
+          {topicFrom ? (
+            <p className="measure">
+              You came from <strong>{topicFrom}</strong>. TWD still picks every
+              topic. Hosting is the room, not the subject.
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="band band-alt">
+        <div className="wrap split">
+          <h2>How hosting works</h2>
+          <div className="stack measure">
+            <p>
+              TWD picks every topic and supplies the video, the questions, and
+              the tablet slideshow. TWD also handles tickets, scheduling, and
+              promotion.
+            </p>
+            <p>
+              The host greets people, plays the video, guides the conversation,
+              keeps it fair, and sends a short recap after.
+            </p>
+            <p>
+              Bob K and Aaron K at TWD HQ are a call away if a host gets stuck.
+            </p>
+            <p>
+              <Link href="/host/playbook">Read the host playbook</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="wrap split">
+          <h2>Pay, proposed</h2>
+          <div className="stack measure">
+            <p>$50 per night, plus 20% of that night&apos;s ticket revenue after fees.</p>
+            <p>A drink tab from the venue, if the venue offers one.</p>
+            <p>A paid trial of 3 nights, with feedback after each.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="band band-alt">
+        <div className="wrap split">
+          <h2>Onboarding</h2>
+          <div className="stack measure">
+            <p>Apply.</p>
+            <p>A short call with Aaron K.</p>
+            <p>Shadow a night.</p>
+            <p>Paid trial nights.</p>
+            <p>Then your regular nights.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="wrap topic-layout">
+          <div className="stack measure">
+            <h2>Apply to host</h2>
+            <p>
+              Tell us who you are and when you can host. We do not send email
+              from this form.
+            </p>
+          </div>
+          <HostApplicationForm topicFrom={topicFrom} />
         </div>
       </section>
     </PublicShell>

@@ -41,8 +41,12 @@ export default async function AdminNightsPage({
           </thead>
           <tbody>
             {nights.map((night) => (
-              <tr key={night.id}>
-                <td>{formatNightShort(night.starts_at, night.city)}</td>
+              <tr className="admin-night-row" key={night.id}>
+                <td>
+                  <Link href={`/admin/nights/${night.id}`}>
+                    {formatNightShort(night.starts_at, night.city)}
+                  </Link>
+                </td>
                 <td>{night.is_trial ? "trial" : ""}</td>
                 <td>
                   <Link href={`/admin/nights/${night.id}`}>{night.title}</Link>

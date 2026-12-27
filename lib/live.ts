@@ -7,6 +7,7 @@ import {
   listUpcomingNights,
   pollResults,
 } from "./queries";
+import { nightTiming, slideTimingCue } from "./host-timing";
 import type { LiveSlide, Night, PollResult } from "./types";
 
 export type LivePayload = {
@@ -28,6 +29,10 @@ export type LivePayload = {
   videoUrl: string | null;
   videoPlaceholder: boolean;
   hostTips?: string;
+  timingCue?: string;
+  timing?: ReturnType<typeof nightTiming>;
+  startsAt?: string;
+  city?: string;
   questions?: { id: string; body: string; status: string; created_at: string }[];
 };
 
@@ -81,6 +86,11 @@ export async function loadLive(
   if (opts.host) {
     payload.hostTips = night.topic_host_tips ?? "";
     payload.questions = await listGuestQuestions(night.id);
+    payload.startsAt = night.starts_at;
+    payload.city = night.city;
+    payload.timing = nightTiming(night.starts_at, night.city);
+    const questionCount = slides.filter((item) => item.kind === "question").length;
+    payload.timingCue = slideTimingCue(slide, questionCount);
   }
   return payload;
 }

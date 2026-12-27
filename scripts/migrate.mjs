@@ -1,18 +1,33 @@
 import { readdir, readFile } from "node:fs/promises";
 import pg from "pg";
 
-const url = process.env.DATABASE_URL?.trim() ?? "";
+const url = process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || "";
+const unpooled =
+  process.env.DATABASE_URL_UNPOOLED?.trim() ||
+  process.env.POSTGRES_URL_NON_POOLING?.trim() ||
+  url;
+const onVercel = (process.env.VERCEL?.trim() ?? "") !== "";
 const files = (await readdir("migrations").catch(() => []))
   .filter((f) => f.endsWith(".sql"))
   .sort();
 
-if (url === "" || files.length === 0) {
+if (url === "") {
+  if (onVercel) {
+    console.error("migrate: DATABASE_URL or POSTGRES_URL is required on Vercel");
+    process.exit(1);
+  }
+  console.log("migrate: nothing to do");
+  process.exit(0);
+}
+if (files.length === 0) {
   console.log("migrate: nothing to do");
   process.exit(0);
 }
 
+const local = /localhost|127\.0\.0\.1/.test(unpooled);
 const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || url,
+  connectionString: unpooled,
+  ssl: local ? undefined : { rejectUnauthorized: false },
 });
 await client.connect();
 try {

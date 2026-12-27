@@ -3,9 +3,19 @@ import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 import { seedIfEmpty } from "./seed";
 
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
+const databaseUrl =
+  process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || "";
 const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 const onVercel = (process.env.VERCEL?.trim() ?? "") !== "";
+
+function poolConfig(): pg.PoolConfig {
+  const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
+  return {
+    connectionString: databaseUrl,
+    max: 5,
+    ssl: local ? undefined : { rejectUnauthorized: false },
+  };
+}
 
 const cache = globalThis as unknown as {
   dbPool?: pg.Pool;
@@ -49,7 +59,7 @@ async function query<T = Record<string, unknown>>(
   params: unknown[] = [],
 ): Promise<T[]> {
   if (databaseUrl !== "") {
-    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+    cache.dbPool ??= new pg.Pool(poolConfig());
     return (await cache.dbPool.query(text, params)).rows as T[];
   }
   return (await (await localDb()).query<T>(text, params)).rows;
@@ -122,7 +132,7 @@ async function startLocal(): Promise<PGlite> {
 }
 
 async function applyPgMigrations(): Promise<void> {
-  cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+  cache.dbPool ??= new pg.Pool(poolConfig());
   const client = await cache.dbPool.connect();
   try {
     await client.query(

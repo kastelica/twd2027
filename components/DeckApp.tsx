@@ -24,9 +24,11 @@ export function DeckApp({
   const [error, setError] = useState("");
   const [surveyQr, setSurveyQr] = useState(surveyQrDataUrl);
   const [overlay, setOverlay] = useState(true);
+  const [hostPrep, setHostPrep] = useState(true);
   const hideTimer = useRef<number | null>(null);
   const touchX = useRef<number | null>(null);
   const touchOnVideo = useRef(false);
+  const prepKey = `twd-host-prep-${nightId}`;
 
   const hostQuery = hostKey ? `?k=${encodeURIComponent(hostKey)}` : "";
 
@@ -35,6 +37,24 @@ export function DeckApp({
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => setOverlay(false), 2800);
   }, []);
+
+  const skipHostPrep = useCallback(() => {
+    setHostPrep(false);
+    try {
+      sessionStorage.setItem(prepKey, "skipped");
+    } catch {
+      // Private mode can block sessionStorage. The slide still skips.
+    }
+    showOverlay();
+  }, [prepKey, showOverlay]);
+
+  useEffect(() => {
+    try {
+      setHostPrep(sessionStorage.getItem(prepKey) !== "skipped");
+    } catch {
+      setHostPrep(true);
+    }
+  }, [prepKey]);
 
   useEffect(() => {
     const surveyUrl = `${window.location.origin}${surveyPath}`;
@@ -78,6 +98,13 @@ export function DeckApp({
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (target?.closest("button, a, iframe, input, textarea, .video-embed")) return;
+      if (hostPrep) {
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown" || event.key === "Escape") {
+          event.preventDefault();
+          skipHostPrep();
+        }
+        return;
+      }
       if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
         event.preventDefault();
         void act("next");
@@ -96,7 +123,7 @@ export function DeckApp({
       window.removeEventListener("mousemove", showOverlay);
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
     };
-  }, [act, showOverlay]);
+  }, [act, hostPrep, showOverlay, skipHostPrep]);
 
   if (!live) {
     return (
@@ -111,13 +138,18 @@ export function DeckApp({
   const slide = live.slide;
   const remaining = timerLabel(live.timer.startedAt, live.timer.minutes);
   const progress = live.slideCount === 0 ? 0 : ((live.slideIndex + 1) / live.slideCount) * 100;
+  const timing = live.timing;
 
   return (
     <div
-      className={`deck${slide.kind === "video" ? " deck-video-slide" : ""}`}
+      className={`deck${slide.kind === "video" && !hostPrep ? " deck-video-slide" : ""}${hostPrep ? " deck-prep-slide" : ""}`}
       onClick={(event) => {
         const target = event.target as HTMLElement;
         if (target.closest("button, a, iframe, .video-embed")) return;
+        if (hostPrep) {
+          skipHostPrep();
+          return;
+        }
         const bounds = event.currentTarget.getBoundingClientRect();
         if (event.clientX - bounds.left < bounds.width * 0.28) void act("back");
         else void act("next");
@@ -138,6 +170,10 @@ export function DeckApp({
         if (onVideo || start == null || end == null) return;
         const delta = end - start;
         if (Math.abs(delta) < 40) return;
+        if (hostPrep) {
+          if (delta < 0) skipHostPrep();
+          return;
+        }
         void act(delta < 0 ? "next" : "back");
       }}
     >
@@ -157,54 +193,92 @@ export function DeckApp({
       <div className="deck-progress" style={{ width: `${progress}%` }} />
 
       <div className="deck-stage">
-        <div className="deck-slide" key={`${slide.kind}-${live.slideIndex}`}>
-          {slide.kind === "video" ? (
-            <div className="deck-video">
-              <TopicVideo
-                youtubeUrl={slide.youtubeUrl}
-                title={slide.topic}
-                videoTitle={slide.videoTitle}
-                channelName={slide.channelName}
-                duration={slide.duration}
-                variant="deck"
-              />
-            </div>
-          ) : null}
-
-          {slide.kind === "concept" ? (
-            <p className="pull-quote">{slide.concept}</p>
-          ) : null}
-
-          {slide.kind === "question" ? <p className="question">{slide.body}</p> : null}
-
-          {slide.kind === "cue" ? (
-            <div>
-              <p className="question">{slide.body}</p>
-              {remaining ? <p className="deck-note">{remaining}</p> : null}
-            </div>
-          ) : null}
-
-          {slide.kind === "close" ? (
-            <div className="qr-panel">
+        {hostPrep ? (
+          <div className="deck-slide deck-prep">
+            <h1>Host prep</h1>
+            <p className="deck-note">
+              {topic}
+              {timing ? ` · ${timing.windowLabel}` : ""}
+              {timing ? ` · arrive by ${timing.arriveBy}` : ""}
+            </p>
+            <div className="deck-prep-grid">
               <div>
-                <h1>Thanks for coming</h1>
-                <p className="deck-note">
-                  A short survey is ready if you want to say how the night went.
-                </p>
+                <h2>Before guests see the room</h2>
+                <ul>
+                  <li>Confirm the room, tablet charged, wifi working.</li>
+                  <li>Watch the video and read the concept and questions.</li>
+                  <li>Table set, tablet stand up, deck open, sign out if needed.</li>
+                </ul>
               </div>
-              <div className="qr-frame">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={surveyQr} alt="QR code for the survey" />
+              <div>
+                <h2>Timing</h2>
+                <ul>
+                  {(timing?.cues ?? []).map((cue) => (
+                    <li key={`${cue.clock}-${cue.label}`}>
+                      {cue.clock} · {cue.label}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
-          ) : null}
-        </div>
+            <p className="deck-note">Skip this when guests are in the room. The video is the first slide they see.</p>
+            <p>
+              <button type="button" onClick={skipHostPrep}>
+                Start the night
+              </button>
+            </p>
+          </div>
+        ) : (
+          <div className="deck-slide" key={`${slide.kind}-${live.slideIndex}`}>
+            {slide.kind === "video" ? (
+              <div className="deck-video">
+                <TopicVideo
+                  youtubeUrl={slide.youtubeUrl}
+                  title={slide.topic}
+                  videoTitle={slide.videoTitle}
+                  channelName={slide.channelName}
+                  duration={slide.duration}
+                  variant="deck"
+                />
+              </div>
+            ) : null}
+
+            {slide.kind === "concept" ? (
+              <p className="pull-quote">{slide.concept}</p>
+            ) : null}
+
+            {slide.kind === "question" ? <p className="question">{slide.body}</p> : null}
+
+            {slide.kind === "cue" ? (
+              <div>
+                <p className="question">{slide.body}</p>
+                {remaining ? <p className="deck-note">{remaining}</p> : null}
+              </div>
+            ) : null}
+
+            {slide.kind === "close" ? (
+              <div className="qr-panel">
+                <div>
+                  <h1>Thanks for coming</h1>
+                  <p className="deck-note">
+                    A short survey is ready if you want to say how the night went.
+                  </p>
+                </div>
+                <div className="qr-frame">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={surveyQr} alt="QR code for the survey" />
+                </div>
+              </div>
+            ) : null}
+          </div>
+        )}
       </div>
 
       <div className={`deck-overlay${overlay ? " is-visible" : ""}`}>
         <button
           type="button"
           onClick={() => {
+            if (hostPrep) return;
             void act("back");
             showOverlay();
           }}
@@ -212,19 +286,33 @@ export function DeckApp({
           Previous
         </button>
         <span>
-          {live.slideIndex + 1} / {live.slideCount}
+          {hostPrep ? "Prep" : `${live.slideIndex + 1} / ${live.slideCount}`}
         </span>
         <button
           type="button"
           onClick={() => {
+            if (hostPrep) {
+              skipHostPrep();
+              return;
+            }
             void act("next");
             showOverlay();
           }}
         >
-          Next
+          {hostPrep ? "Skip" : "Next"}
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            setHostPrep(true);
+            showOverlay();
+          }}
+        >
+          Host prep
+        </button>
+        {live.timingCue && !hostPrep ? <span className="deck-cue">{live.timingCue}</span> : null}
         {remaining ? <span>{remaining}</span> : null}
-        {slide.kind === "cue" && slide.minutes ? (
+        {slide.kind === "cue" && slide.minutes && !hostPrep ? (
           <button
             type="button"
             onClick={() => {

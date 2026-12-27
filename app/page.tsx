@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DateBlock } from "@/components/DateBlock";
+import { NightRow } from "@/components/NightRow";
 import { PublicShell } from "@/components/PublicShell";
 import { SignupForm } from "@/components/SignupForm";
 import { TopicStill } from "@/components/TopicStill";
@@ -29,12 +29,14 @@ export default async function HomePage() {
           </div>
           <div className="home-art">
             {featured ? (
-              <TopicStill
-                url={featured.youtube_url}
-                placeholder={!featured.youtube_url}
-                title={featured.title}
-                hero
-              />
+              <Link className="home-art-link" href={`/nights/${featured.id}`}>
+                <TopicStill
+                  url={featured.youtube_url}
+                  placeholder={!featured.youtube_url}
+                  title={featured.title}
+                  hero
+                />
+              </Link>
             ) : (
               <TopicStill url={null} placeholder title="A table, a question" hero />
             )}
@@ -67,19 +69,7 @@ export default async function HomePage() {
           ) : (
             <ul className="night-list">
               {nights.slice(0, 6).map((night) => (
-                <li className="night-row" key={night.id}>
-                  <DateBlock iso={night.starts_at} city={night.city} />
-                  <div>
-                    <Link href={`/nights/${night.id}`}>
-                      <div className="night-title">{night.title}</div>
-                    </Link>
-                    <p className="muted">
-                      {night.city}
-                      {night.venue_name ? ` · ${night.venue_name}` : ""}
-                      {night.venue_tbc ? " · venue TBC" : ""}
-                    </p>
-                  </div>
-                </li>
+                <NightRow key={night.id} night={night} />
               ))}
             </ul>
           )}

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { saveNight } from "@/lib/admin-actions";
 import { toDatetimeLocal } from "@/lib/format";
-import { getNight, listHosts, listRsvps, listSurveyResponses, listTopics, listVenues } from "@/lib/queries";
+import { getNight, listHosts, listNightRecaps, listRsvps, listSurveyResponses, listTopics, listVenues } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -15,12 +15,13 @@ export default async function AdminNightPage({
   const { id } = await params;
   const night = await getNight(id);
   if (!night) notFound();
-  const [venues, hosts, topics, rsvps, surveys] = await Promise.all([
+  const [venues, hosts, topics, rsvps, surveys, recaps] = await Promise.all([
     listVenues(),
     listHosts(),
     listTopics(),
     listRsvps(id),
     listSurveyResponses(id),
+    listNightRecaps(id),
   ]);
 
   return (
@@ -30,11 +31,19 @@ export default async function AdminNightPage({
         <Link href={`/nights/${night.id}/survey`}>Survey</Link>
         <Link href={`/deck/${night.id}`}>Start slideshow</Link>
         <Link href={`/nights/${night.id}`}>Night page</Link>
+        <Link href="/host/playbook">Host playbook</Link>
+        <Link href={`/nights/${night.id}/recap`}>Recap form</Link>
       </div>
       <p>
         Host notes:{" "}
         <Link href={`/notes/${night.id}?k=${night.host_key}`}>
           /notes/{night.id}?k={night.host_key}
+        </Link>
+      </p>
+      <p>
+        Host recap:{" "}
+        <Link href={`/nights/${night.id}/recap?k=${night.host_key}`}>
+          /nights/{night.id}/recap?k={night.host_key}
         </Link>
       </p>
       <form className="form-grid" action={saveNight}>
@@ -123,6 +132,17 @@ export default async function AdminNightPage({
           <button type="submit">Save night</button>
         </div>
       </form>
+
+      <h2>Recaps</h2>
+      {recaps.length === 0 ? <p>No recap yet.</p> : null}
+      <ul>
+        {recaps.map((recap) => (
+          <li key={recap.id}>
+            {recap.headcount} people · {recap.how_it_went}
+            {recap.anything_to_fix ? ` · ${recap.anything_to_fix}` : ""}
+          </li>
+        ))}
+      </ul>
 
       <h2>Survey</h2>
       {surveys.length === 0 ? <p>No survey responses yet.</p> : null}

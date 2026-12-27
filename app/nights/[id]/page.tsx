@@ -5,9 +5,18 @@ import { PublicShell } from "@/components/PublicShell";
 import { RsvpForm } from "@/components/RsvpForm";
 import { TopicVideo } from "@/components/TopicVideo";
 import { isAdmin } from "@/lib/auth";
-import { getNight } from "@/lib/queries";
+import { formatNightWhen } from "@/lib/format";
+import { getNight, listTopicItems } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
+
+function nightHours(iso: string, city: string): string {
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: city === "Phoenix" ? "America/Phoenix" : "America/Los_Angeles",
+  }).format(new Date(iso));
+  return weekday === "Sunday" ? "2 to 4 PM" : "7 to 9 PM";
+}
 
 export default async function NightPage({
   params,
@@ -18,11 +27,24 @@ export default async function NightPage({
   const night = await getNight(id);
   if (!night || night.is_trial) notFound();
   const admin = await isAdmin();
+  const questions = night.topic_id
+    ? (await listTopicItems(night.topic_id))
+        .filter((item) => item.kind === "question")
+        .slice(0, 3)
+    : [];
+  const hostHref = `/host?night=${encodeURIComponent(night.id)}`;
 
   return (
     <PublicShell>
-      <section className="night-video-band">
-        <div className="wrap">
+      <section className="topic-hero">
+        <div className="wrap topic-hero-inner">
+          <div className="topic-hero-copy">
+            <DateBlock iso={night.starts_at} city={night.city} />
+            <div>
+              <p className="topic-when">{formatNightWhen(night.starts_at, night.city)}</p>
+              <h1>{night.title}</h1>
+            </div>
+          </div>
           <TopicVideo
             youtubeUrl={night.youtube_url}
             title={night.title}
@@ -32,49 +54,80 @@ export default async function NightPage({
           />
         </div>
       </section>
+
       <section className="band">
-        <div className="wrap stack">
-          <div className="night-meta">
-            <DateBlock iso={night.starts_at} city={night.city} />
-            <div className="stack">
-              <h1>{night.title}</h1>
-              {night.topic_proposed ? <p className="muted">Proposed topic</p> : null}
-              {night.concept ? <p className="lede">{night.concept}</p> : null}
-              <div className="venue-card">
-                <strong>{night.venue_name ?? "Venue to be announced"}</strong>
-                <p className="muted">
-                  {night.city}
-                  {night.venue_tbc ? " · venue TBC" : ""}
-                  {" · "}
-                  {night.host_name ? `hosted by ${night.host_name}` : "Host to be announced"}
+        <div className="wrap topic-layout">
+          <div className="topic-main">
+            {night.concept ? <p className="lede measure">{night.concept}</p> : null}
+            {questions.length > 0 ? (
+              <div className="topic-questions">
+                <h2>Questions we&apos;ll talk about</h2>
+                <ul>
+                  {questions.map((question) => (
+                    <li key={question.id}>{question.body}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <p className="host-topic-link">
+              <Link href={hostHref}>Host this topic</Link>
+            </p>
+            {admin ? (
+              <p className="host-launch">
+                <Link className="button" href={`/deck/${night.id}`}>
+                  Start slideshow
+                </Link>
+              </p>
+            ) : null}
+          </div>
+
+          <aside className="topic-aside">
+            <div className="detail-block">
+              <h2>This night</h2>
+              <dl>
+                <div>
+                  <dt>Venue</dt>
+                  <dd>
+                    {night.venue_name ?? "Venue to be announced"}
+                    {night.venue_tbc ? " · venue TBC" : ""}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Area</dt>
+                  <dd>{night.city}</dd>
+                </div>
+                <div>
+                  <dt>Time</dt>
+                  <dd>{nightHours(night.starts_at, night.city)}</dd>
+                </div>
+                <div>
+                  <dt>Price</dt>
+                  <dd>$10 at the door, or free once a month for TWD Members</dd>
+                </div>
+                <div>
+                  <dt>Host</dt>
+                  <dd>{night.host_name ?? "Host to be announced"}</dd>
+                </div>
+              </dl>
+            </div>
+
+            {night.ticket_url ? (
+              <div className="rsvp-card">
+                <h2>RSVP</h2>
+                <p>
+                  <a className="button" href={night.ticket_url}>
+                    Tickets and RSVP
+                  </a>
                 </p>
               </div>
-              <p className="measure">
-                One topic and its video, then open conversation. Thursday nights
-                run 7 to 9 PM. Sunday afternoons run 2 to 4 PM.
-              </p>
-              {admin ? (
-                <p className="host-launch">
-                  <Link className="button" href={`/deck/${night.id}`}>
-                    Start slideshow
-                  </Link>
-                </p>
-              ) : null}
-            </div>
-          </div>
-          {night.ticket_url ? (
-            <p>
-              <a className="button" href={night.ticket_url}>
-                Tickets and RSVP
-              </a>
-            </p>
-          ) : (
-            <div className="stack">
-              <h2>RSVP</h2>
-              <p>Leave a name and email so the host has a rough count.</p>
-              <RsvpForm nightId={night.id} />
-            </div>
-          )}
+            ) : (
+              <div className="rsvp-card">
+                <h2>RSVP</h2>
+                <p>Leave a name and email so the host has a rough count.</p>
+                <RsvpForm nightId={night.id} />
+              </div>
+            )}
+          </aside>
         </div>
       </section>
     </PublicShell>

@@ -14,11 +14,15 @@ export default async function TopicsPage() {
       <p>Aaron K picks the topic for each night. Questions come from the video.</p>
       <ul className="night-list">
         {topics.map((topic) => (
-          <li key={topic.id}>
-            <Link href={`/admin/topics/${topic.id}`}>{topic.title}</Link>
-            {topic.proposed ? " · proposed" : ""}
-            {topic.new_proposal ? " · new proposal" : ""}
-            {topic.youtube_url ? "" : " · video not set"}
+          <li className="night-row" key={topic.id}>
+            <Link className="night-row-link topic-admin-link" href={`/admin/topics/${topic.id}`}>
+              <span className="night-title">{topic.title}</span>
+              <span className="muted">
+                {topic.proposed ? "proposed" : "not proposed"}
+                {topic.new_proposal ? " · new proposal" : ""}
+                {topic.youtube_url ? "" : " · video not set"}
+              </span>
+            </Link>
           </li>
         ))}
       </ul>

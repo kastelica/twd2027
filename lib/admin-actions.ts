@@ -10,13 +10,14 @@ import {
   listTopicItems,
   setMemberTier,
   setPersonRoles,
+  updateHostApplication,
   updateNotes,
   upsertHost,
 } from "./queries";
 import { isSafeHttpUrl, setSetting } from "./settings";
 import { sql } from "./db";
-import type { HostStatus, PersonRole } from "./types";
-import { HOST_STATUSES, PERSON_ROLES } from "./types";
+import type { ApplicationStatus, HostStatus, PersonRole } from "./types";
+import { APPLICATION_STATUSES, HOST_STATUSES, PERSON_ROLES } from "./types";
 
 async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
@@ -42,6 +43,19 @@ export async function saveHost(formData: FormData) {
     personId,
     status,
     regularNight: String(formData.get("regular_night") ?? ""),
+    notes: String(formData.get("notes") ?? ""),
+  });
+  revalidatePath("/admin/hosts");
+}
+
+export async function saveHostApplication(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "new") as ApplicationStatus;
+  if (!id || !APPLICATION_STATUSES.includes(status)) return;
+  await updateHostApplication({
+    id,
+    status,
     notes: String(formData.get("notes") ?? ""),
   });
   revalidatePath("/admin/hosts");

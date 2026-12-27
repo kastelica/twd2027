@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { DateBlock } from "@/components/DateBlock";
+import { NightRow } from "@/components/NightRow";
 import { PublicShell } from "@/components/PublicShell";
-import { TopicStill } from "@/components/TopicStill";
 import { listCities, listUpcomingNights } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -48,29 +47,7 @@ export default async function NightsPage({
           ) : (
             <ul className="night-list">
               {nights.map((night) => (
-                <li className="night-row" key={night.id}>
-                  <DateBlock iso={night.starts_at} city={night.city} />
-                  <div className="night-row-body">
-                    <div className="stack">
-                      <Link href={`/nights/${night.id}`}>
-                        <div className="night-title">{night.title}</div>
-                      </Link>
-                      {night.topic_proposed ? <p className="muted">Proposed topic</p> : null}
-                      <div className="venue-card">
-                        <strong>{night.venue_name ?? "Venue to be announced"}</strong>
-                        <p className="muted">
-                          {night.city}
-                          {night.venue_tbc ? " · venue TBC" : ""}
-                        </p>
-                      </div>
-                    </div>
-                    <TopicStill
-                      url={night.youtube_url}
-                      placeholder={!night.youtube_url}
-                      title={night.title}
-                    />
-                  </div>
-                </li>
+                <NightRow key={night.id} night={night} showStill showVenueCard />
               ))}
             </ul>
           )}

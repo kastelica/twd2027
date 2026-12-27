@@ -1,10 +1,13 @@
 import { sql, sqlOne } from "./db";
 import { isEmail, newId, normalizeEmail } from "./ids";
 import type {
+  ApplicationStatus,
   Host,
+  HostApplication,
   HostStatus,
   LiveSlide,
   Night,
+  NightRecap,
   Person,
   PersonRole,
   PollResult,
@@ -365,7 +368,12 @@ export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
       const items = await listTopicItems(topic.id);
       for (const item of items) {
         if (item.kind === "question") {
-          slides.push({ kind: "question", id: item.id, body: item.body });
+          slides.push({
+            kind: "question",
+            id: item.id,
+            body: item.body,
+            position: item.position,
+          });
         }
       }
     }
@@ -529,6 +537,108 @@ export async function addSurveyResponse(input: {
 export async function listSurveyResponses(nightId: string): Promise<SurveyResponse[]> {
   return sql<SurveyResponse>(
     `select * from survey_responses where night_id = $1 order by created_at desc`,
+    [nightId],
+  );
+}
+
+export async function addHostApplication(input: {
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  thursdayEvenings: boolean;
+  sundayAfternoons: boolean;
+  whyHost: string;
+  experience: string;
+  link: string;
+  topicFrom: string;
+  heardAbout: string;
+}): Promise<void> {
+  const person = await upsertPerson({
+    name: input.name,
+    email: input.email,
+    city: input.city,
+    role: "host_applicant",
+  });
+  await sql(
+    `insert into host_applications (
+        id, person_id, name, email, phone, city, thursday_evenings, sunday_afternoons,
+        why_host, experience, link, topic_from, heard_about, status, notes
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'new','')`,
+    [
+      newId(),
+      person.id,
+      input.name,
+      input.email,
+      input.phone,
+      input.city,
+      input.thursdayEvenings,
+      input.sundayAfternoons,
+      input.whyHost,
+      input.experience,
+      input.link,
+      input.topicFrom,
+      input.heardAbout,
+    ],
+  );
+  await saveForm({
+    kind: "host_interest",
+    personId: person.id,
+    payload: {
+      name: input.name,
+      email: input.email,
+      city: input.city,
+      topicFrom: input.topicFrom,
+    },
+  });
+}
+
+export async function listHostApplications(status?: string): Promise<HostApplication[]> {
+  const params: unknown[] = [];
+  let where = "";
+  if (status) {
+    params.push(status);
+    where = "where status = $1";
+  }
+  return sql<HostApplication>(
+    `select * from host_applications ${where} order by created_at desc`,
+    params,
+  );
+}
+
+export async function updateHostApplication(input: {
+  id: string;
+  status: ApplicationStatus;
+  notes: string;
+}): Promise<void> {
+  await sql(
+    `update host_applications
+     set status = $2, notes = $3, updated_at = now()
+     where id = $1`,
+    [input.id, input.status, input.notes],
+  );
+}
+
+export async function addNightRecap(input: {
+  nightId: string;
+  headcount: number;
+  howItWent: string;
+  anythingToFix: string;
+}): Promise<void> {
+  await sql(
+    `insert into night_recaps (id, night_id, headcount, how_it_went, anything_to_fix)
+     values ($1, $2, $3, $4, $5)`,
+    [newId(), input.nightId, input.headcount, input.howItWent, input.anythingToFix],
+  );
+  await sql(
+    `update nights set attendance_count = $2, updated_at = now() where id = $1`,
+    [input.nightId, input.headcount],
+  );
+}
+
+export async function listNightRecaps(nightId: string): Promise<NightRecap[]> {
+  return sql<NightRecap>(
+    `select * from night_recaps where night_id = $1 order by created_at desc`,
     [nightId],
   );
 }
