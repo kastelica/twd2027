@@ -21,13 +21,17 @@ export default async function NightPage({
 
   return (
     <PublicShell>
-      <TopicVideo
-        youtubeUrl={night.youtube_url}
-        title={night.title}
-        videoTitle={night.video_title}
-        channelName={night.channel_name}
-        duration={night.duration}
-      />
+      <section className="night-video-band">
+        <div className="wrap">
+          <TopicVideo
+            youtubeUrl={night.youtube_url}
+            title={night.title}
+            videoTitle={night.video_title}
+            channelName={night.channel_name}
+            duration={night.duration}
+          />
+        </div>
+      </section>
       <section className="band">
         <div className="wrap stack">
           <div className="night-meta">

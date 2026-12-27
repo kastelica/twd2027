@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: "Thinking While Drinking",
   description:
     "Guided conversation nights in San Diego and Phoenix. Thursday evenings and Sunday afternoons. One topic and a short video.",
+  referrer: "strict-origin-when-cross-origin",
 };
 
 export default function RootLayout({

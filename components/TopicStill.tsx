@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { youtubeId } from "@/lib/youtube";
 
 export function TopicStill({
@@ -13,12 +16,27 @@ export function TopicStill({
 }) {
   const id = placeholder ? null : youtubeId(url ?? "");
   const className = hero ? "still still-hero" : "still";
+  const [poster, setPoster] = useState<"maxresdefault" | "hqdefault">("hqdefault");
+
+  useEffect(() => {
+    setPoster("hqdefault");
+    if (!id) return;
+    let cancelled = false;
+    const probe = new Image();
+    probe.onload = () => {
+      if (!cancelled && probe.naturalWidth >= 200) setPoster("maxresdefault");
+    };
+    probe.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   if (id) {
     return (
       <div className={className}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" />
+        <img src={`https://i.ytimg.com/vi/${id}/${poster}.jpg`} alt="" />
       </div>
     );
   }

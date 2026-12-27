@@ -1,4 +1,5 @@
 import { isGeneratedGuestCode, isGeneratedHostKey, newGuestCode, newHostKey } from "./ids";
+import { TOPIC_SEED } from "./topic-seed";
 
 async function db() {
   const mod = await import("./db");
@@ -13,30 +14,7 @@ const VENUE_CONTACT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5";
 const VENUE_SD = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1";
 const VENUE_PHX = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2";
 const DEMO_NIGHT = "dddddddd-dddd-4ddd-8ddd-ddddddddddd1";
-const SCHEDULE_SEED = "night-topics-2027";
-
-const NIGHTS = [
-  { date: "2027-01-21", hour: 19, title: "Why do we put things off?", trial: true, newProposal: false },
-  { date: "2027-01-24", hour: 14, title: "Are we lonelier than we admit?", trial: false, newProposal: false },
-  { date: "2027-01-28", hour: 19, title: "Why is it so hard to change our minds?", trial: false, newProposal: false },
-  { date: "2027-01-31", hour: 14, title: "What makes a place feel like home?", trial: false, newProposal: false },
-  { date: "2027-02-04", hour: 19, title: "Which conversations are we avoiding?", trial: false, newProposal: false },
-  { date: "2027-02-07", hour: 14, title: "Is being busy a way of hiding?", trial: false, newProposal: false },
-  { date: "2027-02-11", hour: 19, title: "Can you disagree with someone and still belong?", trial: false, newProposal: false },
-  { date: "2027-02-14", hour: 14, title: "What do we owe strangers?", trial: false, newProposal: false },
-  { date: "2027-02-18", hour: 19, title: "What should we forgive, and what shouldn't we?", trial: false, newProposal: false },
-  { date: "2027-02-21", hour: 14, title: "How much of who we are do we actually choose?", trial: false, newProposal: false },
-  { date: "2027-02-25", hour: 19, title: "What do we want from work besides money?", trial: false, newProposal: true },
-  { date: "2027-02-28", hour: 14, title: "Why do we compare ourselves to other people?", trial: false, newProposal: true },
-  { date: "2027-03-04", hour: 19, title: "What would we do with more free time?", trial: false, newProposal: true },
-  { date: "2027-03-07", hour: 14, title: "Is it ever right to lie to protect someone?", trial: false, newProposal: true },
-  { date: "2027-03-11", hour: 19, title: "What do we owe our parents?", trial: false, newProposal: true },
-  { date: "2027-03-14", hour: 14, title: "Is the internet making us meaner?", trial: false, newProposal: true },
-  { date: "2027-03-18", hour: 19, title: "What makes a friendship last?", trial: false, newProposal: true },
-  { date: "2027-03-21", hour: 14, title: "Do we really want honest feedback?", trial: false, newProposal: true },
-  { date: "2027-03-25", hour: 19, title: "Is ambition worth what it costs?", trial: false, newProposal: true },
-  { date: "2027-03-28", hour: 14, title: "Can money buy happiness after all?", trial: false, newProposal: true },
-] as const;
+const SCHEDULE_SEED = "night-topics-2027-videos-2";
 
 export async function seedIfEmpty(): Promise<void> {
   const { sqlOne } = await db();
@@ -116,37 +94,36 @@ async function replaceSchedule(): Promise<void> {
   );
 
   const topicIds: string[] = [];
-  for (const [index, night] of NIGHTS.entries()) {
+  for (const [index, topic] of TOPIC_SEED.entries()) {
     const topicId = `cccccccc-cccc-4ccc-8ccc-${String(index + 1).padStart(12, "0")}`;
     topicIds.push(topicId);
     await sql(
       `insert into topics (
           id, title, video_url, youtube_url, video_title, channel_name, duration,
           video_placeholder, concept, host_tips, proposed, new_proposal
-        ) values ($1, $2, '', '', '', '', '', true, $3, $4, true, $5)`,
+        ) values ($1, $2, $3, $4, $5, $6, $7, false, $8, $9, true, $10)`,
       [
         topicId,
-        night.title,
-        "Placeholder. Replace this with the video's core concept in one or two lines.",
-        index < 3
-          ? "Example questions only. Replace them with questions from the video."
-          : "",
-        night.newProposal,
+        topic.title,
+        topic.youtubeUrl,
+        topic.youtubeUrl,
+        topic.videoTitle,
+        topic.channelName,
+        topic.duration,
+        topic.concept,
+        topic.hostTips,
+        topic.newProposal,
       ],
     );
-    const items = topicItems(index);
-    for (const [position, item] of items.entries()) {
+    for (const [position, body] of topic.questions.entries()) {
       await sql(
         `insert into topic_items (id, topic_id, position, kind, body, poll_kind, poll_options)
-         values ($1, $2, $3, $4, $5, $6, $7)`,
+         values ($1, $2, $3, 'question', $4, null, '[]')`,
         [
           `eeeeeeee-eeee-4eee-8eee-${String(index + 1).padStart(4, "0")}${String(position + 1).padStart(8, "0")}`,
           topicId,
           position + 1,
-          item.kind,
-          item.body,
-          item.pollKind,
-          item.options,
+          body,
         ],
       );
     }
@@ -185,7 +162,7 @@ async function replaceSchedule(): Promise<void> {
     await sql(`insert into live_sessions (night_id, slide_index) values ($1, 0)`, [id]);
   };
 
-  for (const [index, night] of NIGHTS.entries()) {
+  for (const [index, night] of TOPIC_SEED.entries()) {
     const topicId = topicIds[index];
     const demo = night.date === "2027-01-24";
     await addNight({
@@ -233,68 +210,6 @@ async function rotateAccessCodes(): Promise<void> {
       host,
     ]);
   }
-}
-
-function topicItems(index: number) {
-  if (index === 0) {
-    return [
-      question("What do you usually put off, and what do you tell yourself about it?"),
-      poll("When you put something off, what is usually going on?", [
-        "I don't know where to start",
-        "I'm worried I'll do it badly",
-        "Something else feels more urgent",
-        "I just don't want to",
-      ]),
-      question("Is putting something off ever the right call?"),
-      question("Who or what makes it easier to start?"),
-      scale("How often does putting something off cost you more than doing it late?"),
-      question("When you finally do the thing, what actually changed?"),
-      question("What would you try this week if nobody was keeping score?"),
-    ];
-  }
-  if (index === 1) {
-    return [
-      question("When do you feel most alone, even if other people are around?"),
-      poll("How easy is it to say that you feel lonely?", [
-        "Easy",
-        "Hard",
-        "I usually keep it to myself",
-      ]),
-      question("What makes it easier to tell someone the truth about that?"),
-      question("Who do you actually talk to at the end of a day?"),
-    ];
-  }
-  if (index === 2) {
-    return [
-      question("When did you last change your mind about something that mattered?"),
-      poll("What usually makes it hard to change your mind?", [
-        "I don't want to be wrong",
-        "I need more time",
-        "The other person is not listening",
-        "I am not sure what I think",
-      ]),
-      question("What helps you hear a view you disagree with?"),
-      question("Is changing your mind a strength or a risk?"),
-    ];
-  }
-  return [];
-}
-
-function question(body: string) {
-  return { kind: "question", body, pollKind: null, options: "[]" };
-}
-
-function poll(body: string, options: string[]) {
-  return { kind: "poll", body, pollKind: "choice", options: JSON.stringify(options) };
-}
-
-function scale(body: string) {
-  return {
-    kind: "poll",
-    body,
-    pollKind: "scale",
-    options: JSON.stringify(["1", "2", "3", "4", "5"]),
-  };
 }
 
 function localInstant(date: string, hour: number, city: string): string {

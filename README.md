@@ -34,7 +34,7 @@ Demo night, on the proposed San Diego schedule:
 - Old guest path `/g/putoff` opens that survey.
 - After signing in locally, the night page shows Start slideshow. Public visitors do not see that button.
 
-Topics live in admin. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube URL, the video title, channel name, duration, the video's core concept, and questions. Seeded slate titles are marked proposed. Seeded videos are placeholders until the real YouTube links are added. If a topic has no YouTube URL, the night page and the first deck slide say the video is not set yet. Only the first three topics have example questions. If the local database was created before this schedule, the app replaces the seeded nights and topics on the next start.
+Topics live in admin. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube URL, the video title, channel name, duration, the video's core concept, and five questions. Seeded slate titles are marked proposed. If a topic has no YouTube URL, the night page and the first deck slide say the video is not set yet. If the local database was created before this schedule, the app replaces the seeded nights and topics on the next start.
 
 ## Environment variables
 
