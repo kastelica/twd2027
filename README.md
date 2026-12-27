@@ -29,9 +29,7 @@ Open [http://localhost:3000](http://localhost:3000).
 Demo night, on the proposed San Diego schedule:
 
 - Public night: `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1`
-- Tablet deck: `/deck/dddddddd-dddd-4ddd-8ddd-ddddddddddd1?k=host-putoff-demo`
-- Guest phone: `/g/putoff`
-- Host notes: `/notes/dddddddd-dddd-4ddd-8ddd-ddddddddddd1?k=host-putoff-demo`
+- After signing in, open that night in admin. The night page shows the guest link, the tablet deck link, and the host notes link.
 
 Topics live in admin. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube link, the video's core concept, questions, and optional polls. Seeded slate titles are marked proposed. Seeded videos are placeholders, not real links. Only the first three topics have example questions. If the local database was created before this schedule, the app replaces the seeded nights and topics on the next start.
 

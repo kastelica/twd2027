@@ -5,11 +5,19 @@ export function newId(): string {
 }
 
 export function newGuestCode(): string {
-  return randomBytes(4).toString("hex");
+  return randomBytes(8).toString("hex");
 }
 
 export function newHostKey(): string {
-  return randomBytes(12).toString("hex");
+  return randomBytes(16).toString("hex");
+}
+
+export function isGeneratedGuestCode(value: string): boolean {
+  return /^[a-f0-9]{16}$/.test(value);
+}
+
+export function isGeneratedHostKey(value: string): boolean {
+  return /^[a-f0-9]{32}$/.test(value);
 }
 
 export function normalizeEmail(email: string): string {

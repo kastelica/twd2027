@@ -1,3 +1,5 @@
+import { isGeneratedGuestCode, isGeneratedHostKey, newGuestCode, newHostKey } from "./ids";
+
 async function db() {
   const mod = await import("./db");
   return { sql: mod.sqlDuringInit, sqlOne: mod.sqlOneDuringInit };
@@ -41,6 +43,7 @@ export async function seedIfEmpty(): Promise<void> {
   const row = await sqlOne<{ n: string }>("select count(*)::text as n from people");
   if (!row || Number(row.n) === 0) await seedPeople();
   await ensureScheduleSeed();
+  await rotateAccessCodes();
 }
 
 async function seedPeople(): Promise<void> {
@@ -162,8 +165,6 @@ async function replaceSchedule(): Promise<void> {
     title: string;
     startsAt: string;
     trial: boolean;
-    guestCode: string;
-    hostKey: string;
   }) => {
     const id =
       input.id ?? `dddddddd-dddd-4ddd-8ddd-${String(nightNumber++).padStart(12, "0")}`;
@@ -180,8 +181,8 @@ async function replaceSchedule(): Promise<void> {
         input.startsAt,
         input.title,
         input.trial,
-        input.guestCode,
-        input.hostKey,
+        newGuestCode(),
+        newHostKey(),
         input.trial ? "Private trial night." : "Proposed night. Venue to ask. Host to be announced.",
       ],
     );
@@ -199,8 +200,6 @@ async function replaceSchedule(): Promise<void> {
       title: night.title,
       startsAt: localInstant(night.date, night.hour, "San Diego"),
       trial: night.trial,
-      guestCode: night.trial ? "sdtrial" : demo ? "putoff" : `sd${night.date.replaceAll("-", "")}`,
-      hostKey: night.trial ? "host-sd-trial" : demo ? "host-putoff-demo" : `host-sd-${night.date}`,
     });
 
     if (night.date >= "2027-03-04" && night.date <= "2027-03-28") {
@@ -212,8 +211,6 @@ async function replaceSchedule(): Promise<void> {
         title: night.title,
         startsAt: localInstant(night.date, night.hour, "Phoenix"),
         trial: phoenixTrial,
-        guestCode: phoenixTrial ? "phxtrial" : `phx${night.date.replaceAll("-", "")}`,
-        hostKey: phoenixTrial ? "host-phx-trial" : `host-phx-${night.date}`,
       });
     }
   }
@@ -223,6 +220,23 @@ async function replaceSchedule(): Promise<void> {
      on conflict (key) do update set value = excluded.value, updated_at = now()`,
     [SCHEDULE_SEED],
   );
+}
+
+async function rotateAccessCodes(): Promise<void> {
+  const { sql } = await db();
+  const rows = await sql<{ id: string; guest_code: string; host_key: string }>(
+    "select id, guest_code, host_key from nights",
+  );
+  for (const row of rows) {
+    const guest = isGeneratedGuestCode(row.guest_code) ? row.guest_code : newGuestCode();
+    const host = isGeneratedHostKey(row.host_key) ? row.host_key : newHostKey();
+    if (guest === row.guest_code && host === row.host_key) continue;
+    await sql("update nights set guest_code = $2, host_key = $3, updated_at = now() where id = $1", [
+      row.id,
+      guest,
+      host,
+    ]);
+  }
 }
 
 function topicItems(index: number) {
