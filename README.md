@@ -33,7 +33,7 @@ Demo night, on the proposed San Diego schedule:
 - Guest phone: `/g/putoff`
 - Host notes: `/notes/dddddddd-dddd-4ddd-8ddd-ddddddddddd1?k=host-putoff-demo`
 
-Topics live in admin. Each topic has a title, a YouTube link, the video's core concept, questions, and optional polls. Seeded videos are placeholders, not real links. If the local database was created before this schedule, delete `.pglite/` and start again, or let the app replace the seeded nights on the next start.
+Topics live in admin. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube link, the video's core concept, questions, and optional polls. Seeded slate titles are marked proposed. Seeded videos are placeholders, not real links. Only the first three topics have example questions. If the local database was created before this schedule, the app replaces the seeded nights and topics on the next start.
 
 ## Environment variables
 

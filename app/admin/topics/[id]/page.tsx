@@ -37,6 +37,12 @@ export default async function TopicEditPage({
           />{" "}
           Placeholder video
         </label>
+        <label>
+          <input type="checkbox" name="proposed" defaultChecked={topic.proposed} /> Proposed
+        </label>
+        <label>
+          <input type="checkbox" name="new_proposal" defaultChecked={topic.new_proposal} /> New proposal
+        </label>
         <div>
           <label htmlFor="concept">Core concept</label>
           <textarea id="concept" name="concept" defaultValue={topic.concept} />

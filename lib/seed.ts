@@ -11,19 +11,29 @@ const VENUE_CONTACT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5";
 const VENUE_SD = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1";
 const VENUE_PHX = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2";
 const DEMO_NIGHT = "dddddddd-dddd-4ddd-8ddd-ddddddddddd1";
-const SCHEDULE_SEED = "thu-sun-2027-topics";
+const SCHEDULE_SEED = "night-topics-2027";
 
-const WEEKS = [
-  { thursday: "2027-01-21", title: "Why do we put things off?" },
-  { thursday: "2027-01-28", title: "Are we lonelier than we admit?" },
-  { thursday: "2027-02-04", title: "Why is it so hard to change our minds?" },
-  { thursday: "2027-02-11", title: "What makes a place feel like home?" },
-  { thursday: "2027-02-18", title: "Which conversations are we avoiding?" },
-  { thursday: "2027-02-25", title: "Is being busy a way of hiding?" },
-  { thursday: "2027-03-04", title: "Can you disagree with someone and still belong?" },
-  { thursday: "2027-03-11", title: "What do we owe strangers?" },
-  { thursday: "2027-03-18", title: "What should we forgive, and what shouldn't we?" },
-  { thursday: "2027-03-25", title: "How much of who we are do we actually choose?" },
+const NIGHTS = [
+  { date: "2027-01-21", hour: 19, title: "Why do we put things off?", trial: true, newProposal: false },
+  { date: "2027-01-24", hour: 14, title: "Are we lonelier than we admit?", trial: false, newProposal: false },
+  { date: "2027-01-28", hour: 19, title: "Why is it so hard to change our minds?", trial: false, newProposal: false },
+  { date: "2027-01-31", hour: 14, title: "What makes a place feel like home?", trial: false, newProposal: false },
+  { date: "2027-02-04", hour: 19, title: "Which conversations are we avoiding?", trial: false, newProposal: false },
+  { date: "2027-02-07", hour: 14, title: "Is being busy a way of hiding?", trial: false, newProposal: false },
+  { date: "2027-02-11", hour: 19, title: "Can you disagree with someone and still belong?", trial: false, newProposal: false },
+  { date: "2027-02-14", hour: 14, title: "What do we owe strangers?", trial: false, newProposal: false },
+  { date: "2027-02-18", hour: 19, title: "What should we forgive, and what shouldn't we?", trial: false, newProposal: false },
+  { date: "2027-02-21", hour: 14, title: "How much of who we are do we actually choose?", trial: false, newProposal: false },
+  { date: "2027-02-25", hour: 19, title: "What do we want from work besides money?", trial: false, newProposal: true },
+  { date: "2027-02-28", hour: 14, title: "Why do we compare ourselves to other people?", trial: false, newProposal: true },
+  { date: "2027-03-04", hour: 19, title: "What would we do with more free time?", trial: false, newProposal: true },
+  { date: "2027-03-07", hour: 14, title: "Is it ever right to lie to protect someone?", trial: false, newProposal: true },
+  { date: "2027-03-11", hour: 19, title: "What do we owe our parents?", trial: false, newProposal: true },
+  { date: "2027-03-14", hour: 14, title: "Is the internet making us meaner?", trial: false, newProposal: true },
+  { date: "2027-03-18", hour: 19, title: "What makes a friendship last?", trial: false, newProposal: true },
+  { date: "2027-03-21", hour: 14, title: "Do we really want honest feedback?", trial: false, newProposal: true },
+  { date: "2027-03-25", hour: 19, title: "Is ambition worth what it costs?", trial: false, newProposal: true },
+  { date: "2027-03-28", hour: 14, title: "Can money buy happiness after all?", trial: false, newProposal: true },
 ] as const;
 
 export async function seedIfEmpty(): Promise<void> {
@@ -103,27 +113,29 @@ async function replaceSchedule(): Promise<void> {
   );
 
   const topicIds: string[] = [];
-  for (const [index, week] of WEEKS.entries()) {
+  for (const [index, night] of NIGHTS.entries()) {
     const topicId = `cccccccc-cccc-4ccc-8ccc-${String(index + 1).padStart(12, "0")}`;
     topicIds.push(topicId);
-    const slug = week.title
+    const slug = night.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
     await sql(
-      `insert into topics (id, title, video_url, video_placeholder, concept, host_tips)
-       values ($1, $2, $3, true, $4, $5)`,
+      `insert into topics (
+          id, title, video_url, video_placeholder, concept, host_tips, proposed, new_proposal
+        ) values ($1, $2, $3, true, $4, $5, true, $6)`,
       [
         topicId,
-        week.title,
+        night.title,
         `https://example.invalid/placeholder-video/${slug}`,
         "Placeholder. Replace this with the video's core concept in one or two lines.",
-        index === 0
-          ? "Keep the first ten minutes light. If the room goes quiet, ask who has a small example, not a life story. Do not turn this into advice-giving."
-          : "Questions should come from the video. Keep the room on the topic.",
+        index < 3
+          ? "Example questions only. Replace them with questions from the video."
+          : "",
+        night.newProposal,
       ],
     );
-    const items = topicItems(index === 0);
+    const items = topicItems(index);
     for (const [position, item] of items.entries()) {
       await sql(
         `insert into topic_items (id, topic_id, position, kind, body, poll_kind, poll_options)
@@ -146,7 +158,6 @@ async function replaceSchedule(): Promise<void> {
     id?: string;
     city: string;
     venueId: string;
-    hostId: string;
     topicId: string;
     title: string;
     startsAt: string;
@@ -160,111 +171,49 @@ async function replaceSchedule(): Promise<void> {
       `insert into nights (
           id, city, venue_id, host_person_id, topic_id, starts_at, title,
           is_example, is_trial, venue_tbc, guest_code, host_key, notes
-        ) values ($1,$2,$3,$4,$5,$6,$7,false,$8,true,$9,$10,$11)`,
+        ) values ($1,$2,$3,null,$4,$5,$6,false,$7,true,$8,$9,$10)`,
       [
         id,
         input.city,
         input.venueId,
-        input.hostId,
         input.topicId,
         input.startsAt,
         input.title,
         input.trial,
         input.guestCode,
         input.hostKey,
-        input.trial ? "Private trial night." : "Proposed night. Venue to ask.",
+        input.trial ? "Private trial night." : "Proposed night. Venue to ask. Host to be announced.",
       ],
     );
     await sql(`insert into live_sessions (night_id, slide_index) values ($1, 0)`, [id]);
   };
 
-  for (const [index, week] of WEEKS.entries()) {
-    const sunday = addDays(week.thursday, 3);
+  for (const [index, night] of NIGHTS.entries()) {
     const topicId = topicIds[index];
-    if (week.thursday === "2027-01-21") {
-      await addNight({
-        city: "San Diego",
-        venueId: VENUE_SD,
-        hostId: AARON,
-        topicId,
-        title: week.title,
-        startsAt: localInstant(week.thursday, 19, "San Diego"),
-        trial: true,
-        guestCode: "sdtrial",
-        hostKey: "host-sd-trial",
-      });
-    } else {
-      await addNight({
-        city: "San Diego",
-        venueId: VENUE_SD,
-        hostId: index % 2 === 0 ? AARON : BOB,
-        topicId,
-        title: week.title,
-        startsAt: localInstant(week.thursday, 19, "San Diego"),
-        trial: false,
-        guestCode: `sdthu${index}`,
-        hostKey: `host-sd-thu-${index}`,
-      });
-    }
+    const demo = night.date === "2027-01-24";
+    await addNight({
+      id: demo ? DEMO_NIGHT : undefined,
+      city: "San Diego",
+      venueId: VENUE_SD,
+      topicId,
+      title: night.title,
+      startsAt: localInstant(night.date, night.hour, "San Diego"),
+      trial: night.trial,
+      guestCode: night.trial ? "sdtrial" : demo ? "putoff" : `sd${night.date.replaceAll("-", "")}`,
+      hostKey: night.trial ? "host-sd-trial" : demo ? "host-putoff-demo" : `host-sd-${night.date}`,
+    });
 
-    if (sunday >= "2027-01-24" && sunday <= "2027-03-28") {
-      const demo = sunday === "2027-01-24";
-      await addNight({
-        id: demo ? DEMO_NIGHT : undefined,
-        city: "San Diego",
-        venueId: VENUE_SD,
-        hostId: BOB,
-        topicId,
-        title: week.title,
-        startsAt: localInstant(sunday, 14, "San Diego"),
-        trial: false,
-        guestCode: demo ? "putoff" : `sdsun${index}`,
-        hostKey: demo ? "host-putoff-demo" : `host-sd-sun-${index}`,
-      });
-    }
-  }
-
-  const phoenixWeeks = WEEKS.filter((week) => week.thursday >= "2027-03-04");
-  for (const week of phoenixWeeks) {
-    const index = WEEKS.findIndex((item) => item.thursday === week.thursday);
-    const sunday = addDays(week.thursday, 3);
-    const topicId = topicIds[index];
-    if (week.thursday === "2027-03-04") {
+    if (night.date >= "2027-03-04" && night.date <= "2027-03-28") {
+      const phoenixTrial = night.date === "2027-03-04";
       await addNight({
         city: "Phoenix",
         venueId: VENUE_PHX,
-        hostId: AARON,
         topicId,
-        title: week.title,
-        startsAt: localInstant(week.thursday, 19, "Phoenix"),
-        trial: true,
-        guestCode: "phxtrial",
-        hostKey: "host-phx-trial",
-      });
-    } else if (week.thursday <= "2027-03-25") {
-      await addNight({
-        city: "Phoenix",
-        venueId: VENUE_PHX,
-        hostId: BOB,
-        topicId,
-        title: week.title,
-        startsAt: localInstant(week.thursday, 19, "Phoenix"),
-        trial: false,
-        guestCode: `phxthu${index}`,
-        hostKey: `host-phx-thu-${index}`,
-      });
-    }
-    if (sunday >= "2027-03-07" && sunday <= "2027-03-28") {
-      await addNight({
-        city: "Phoenix",
-        venueId: VENUE_PHX,
-        hostId: AARON,
-        topicId,
-        title: week.title,
-        startsAt: localInstant(sunday, 14, "Phoenix"),
-        trial: false,
-        guestCode: `phxsun${index}`,
-        hostKey: `host-phx-sun-${index}`,
+        title: night.title,
+        startsAt: localInstant(night.date, night.hour, "Phoenix"),
+        trial: phoenixTrial,
+        guestCode: phoenixTrial ? "phxtrial" : `phx${night.date.replaceAll("-", "")}`,
+        hostKey: phoenixTrial ? "host-phx-trial" : `host-phx-${night.date}`,
       });
     }
   }
@@ -276,8 +225,8 @@ async function replaceSchedule(): Promise<void> {
   );
 }
 
-function topicItems(first: boolean) {
-  if (first) {
+function topicItems(index: number) {
+  if (index === 0) {
     return [
       question("What do you usually put off, and what do you tell yourself about it?"),
       poll("When you put something off, what is usually going on?", [
@@ -293,18 +242,32 @@ function topicItems(first: boolean) {
       question("What would you try this week if nobody was keeping score?"),
     ];
   }
-  return [
-    question(`What in this topic feels closest to your own life?`),
-    question(`Where do people usually disagree about this?`),
-    poll(`How settled do you feel about this question?`, [
-      "Not settled at all",
-      "A little settled",
-      "Mostly settled",
-      "I have changed my mind before",
-    ]),
-    question(`What would you want someone to understand about your view?`),
-    question(`What is one thing from tonight you might sit with this week?`),
-  ];
+  if (index === 1) {
+    return [
+      question("When do you feel most alone, even if other people are around?"),
+      poll("How easy is it to say that you feel lonely?", [
+        "Easy",
+        "Hard",
+        "I usually keep it to myself",
+      ]),
+      question("What makes it easier to tell someone the truth about that?"),
+      question("Who do you actually talk to at the end of a day?"),
+    ];
+  }
+  if (index === 2) {
+    return [
+      question("When did you last change your mind about something that mattered?"),
+      poll("What usually makes it hard to change your mind?", [
+        "I don't want to be wrong",
+        "I need more time",
+        "The other person is not listening",
+        "I am not sure what I think",
+      ]),
+      question("What helps you hear a view you disagree with?"),
+      question("Is changing your mind a strength or a risk?"),
+    ];
+  }
+  return [];
 }
 
 function question(body: string) {
@@ -322,12 +285,6 @@ function scale(body: string) {
     pollKind: "scale",
     options: JSON.stringify(["1", "2", "3", "4", "5"]),
   };
-}
-
-function addDays(date: string, days: number): string {
-  const next = new Date(`${date}T12:00:00Z`);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next.toISOString().slice(0, 10);
 }
 
 function localInstant(date: string, hour: number, city: string): string {

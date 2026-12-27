@@ -16,6 +16,8 @@ export default async function TopicsPage() {
         {topics.map((topic) => (
           <li key={topic.id}>
             <Link href={`/admin/topics/${topic.id}`}>{topic.title}</Link>
+            {topic.proposed ? " · proposed" : ""}
+            {topic.new_proposal ? " · new proposal" : ""}
             {topic.video_placeholder ? " · placeholder video" : ""}
           </li>
         ))}
@@ -32,6 +34,12 @@ export default async function TopicsPage() {
         </div>
         <label>
           <input type="checkbox" name="video_placeholder" /> Placeholder video
+        </label>
+        <label>
+          <input type="checkbox" name="proposed" defaultChecked /> Proposed
+        </label>
+        <label>
+          <input type="checkbox" name="new_proposal" /> New proposal
         </label>
         <div>
           <label htmlFor="concept">Core concept</label>

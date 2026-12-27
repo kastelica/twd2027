@@ -21,6 +21,7 @@ export default async function NightPage({
       <section className="band">
         <div className="wrap stack">
           <h1>{night.title}</h1>
+          {night.topic_proposed ? <p className="muted">Proposed topic</p> : null}
           <TopicVideo
             url={night.video_url}
             placeholder={night.video_placeholder}
@@ -34,7 +35,8 @@ export default async function NightPage({
           </p>
           <p>
             {night.city}
-            {night.host_name ? ` · hosted by ${night.host_name}` : ""}
+            {" · "}
+            {night.host_name ? `hosted by ${night.host_name}` : "Host to be announced"}
           </p>
           <p>
             One topic and its video, then open conversation. Thursday nights run

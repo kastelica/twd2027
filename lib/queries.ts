@@ -46,6 +46,7 @@ export async function listUpcomingNights(city?: string): Promise<Night[]> {
             t.video_url,
             t.video_placeholder,
             t.concept,
+            t.proposed as topic_proposed,
             t.host_tips as topic_host_tips,
             (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
      from nights n
@@ -78,6 +79,7 @@ export async function listNights(filters: {
             t.video_url,
             t.video_placeholder,
             t.concept,
+            t.proposed as topic_proposed,
             t.host_tips as topic_host_tips,
             (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
      from nights n
@@ -99,6 +101,7 @@ export async function getNight(id: string): Promise<Night | null> {
             t.video_url,
             t.video_placeholder,
             t.concept,
+            t.proposed as topic_proposed,
             t.host_tips as topic_host_tips,
             (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
      from nights n
@@ -119,6 +122,7 @@ export async function getNightByCode(code: string): Promise<Night | null> {
             t.video_url,
             t.video_placeholder,
             t.concept,
+            t.proposed as topic_proposed,
             t.host_tips as topic_host_tips,
             (select count(*)::int from rsvps r where r.night_id = n.id) as rsvp_count
      from nights n
@@ -291,7 +295,10 @@ export async function getVenue(id: string): Promise<Venue | null> {
 }
 
 export async function listTopics(): Promise<Topic[]> {
-  return sql<Topic>("select * from topics order by title");
+  return sql<Topic>(
+    `select t.* from topics t
+     order by (select min(n.starts_at) from nights n where n.topic_id = t.id) nulls last, t.title`,
+  );
 }
 
 export async function getTopic(id: string): Promise<Topic | null> {

@@ -23,7 +23,9 @@ export default async function NightsPage({
           <h1>Nights</h1>
           <p>
             San Diego and Phoenix. Thursday nights run 7 to 9 PM. Sunday
-            afternoons run 2 to 4 PM. Phoenix public nights start in March.
+            afternoons run 2 to 4 PM. Each night has its own topic. When both
+            cities meet on the same date, they use that night&apos;s topic.
+            Phoenix public nights start in March.
           </p>
           {cities.length > 1 ? (
             <p>
@@ -48,6 +50,7 @@ export default async function NightsPage({
                 <li key={night.id}>
                   <Link href={`/nights/${night.id}`}>
                     <div className="night-title">{night.title}</div>
+                    {night.topic_proposed ? <div className="muted">Proposed topic</div> : null}
                   </Link>
                   <TopicVideo
                     url={night.video_url}

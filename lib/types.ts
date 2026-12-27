@@ -55,6 +55,8 @@ export type Topic = {
   video_placeholder: boolean;
   concept: string;
   host_tips: string;
+  proposed: boolean;
+  new_proposal: boolean;
 };
 
 export type TopicItem = {
@@ -90,6 +92,7 @@ export type Night = {
   video_url: string | null;
   video_placeholder: boolean | null;
   concept: string | null;
+  topic_proposed: boolean | null;
   topic_host_tips: string | null;
   rsvp_count: number;
 };

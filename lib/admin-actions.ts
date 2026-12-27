@@ -158,14 +158,16 @@ export async function saveTopic(formData: FormData) {
   }
   const title = String(formData.get("title") ?? "").trim();
   await sql(
-    `insert into topics (id, title, video_url, video_placeholder, concept, host_tips, updated_at)
-     values ($1,$2,$3,$4,$5,$6, now())
+    `insert into topics (id, title, video_url, video_placeholder, concept, host_tips, proposed, new_proposal, updated_at)
+     values ($1,$2,$3,$4,$5,$6,$7,$8, now())
      on conflict (id) do update set
        title = excluded.title,
        video_url = excluded.video_url,
        video_placeholder = excluded.video_placeholder,
        concept = excluded.concept,
        host_tips = excluded.host_tips,
+       proposed = excluded.proposed,
+       new_proposal = excluded.new_proposal,
        updated_at = now()`,
     [
       id,
@@ -174,6 +176,8 @@ export async function saveTopic(formData: FormData) {
       formData.get("video_placeholder") === "on",
       String(formData.get("concept") ?? "").trim(),
       String(formData.get("host_tips") ?? ""),
+      formData.get("proposed") === "on",
+      formData.get("new_proposal") === "on",
     ],
   );
   await sql(`update nights set title = $2, updated_at = now() where topic_id = $1`, [id, title]);
