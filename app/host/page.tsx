@@ -25,8 +25,12 @@ export default async function HostPage({
         <div className="wrap stack">
           <h1>Host this topic</h1>
           <p className="lede measure">
-            One host per city runs both nights each week at the same venue:
+            One host in San Diego runs both nights each week at the same venue:
             Thursday 7 to 9 PM and Sunday 2 to 4 PM.
+          </p>
+          <p className="measure">
+            Want Thinking While Drinking in your city?{" "}
+            <a href="#apply">Apply to host.</a>
           </p>
           {topicFrom ? (
             <p className="measure">
@@ -80,7 +84,7 @@ export default async function HostPage({
         </div>
       </section>
 
-      <section className="band band-alt">
+      <section className="band band-alt" id="apply">
         <div className="wrap topic-layout">
           <div className="stack measure">
             <h2>Apply to host</h2>

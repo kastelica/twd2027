@@ -152,7 +152,7 @@ export default function HowPage() {
             <div>
               <dt>Where do I see the next night?</dt>
               <dd>
-                On the <Link href="/nights">nights page</Link>, by city.
+                On the <Link href="/nights">nights page</Link>.
               </dd>
             </div>
           </dl>

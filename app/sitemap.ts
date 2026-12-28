@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { isPublicNight } from "@/lib/cities";
 import { listNights } from "@/lib/queries";
 import { absoluteUrl } from "@/lib/site";
 import { nightPath } from "@/lib/slugs";
@@ -31,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: path === "/" ? 1 : 0.7,
     })),
     ...nights
-      .filter((night) => !night.is_trial)
+      .filter((night) => isPublicNight(night))
       .map((night) => ({
         url: absoluteUrl(nightPath(night)),
         changeFrequency: "weekly" as const,

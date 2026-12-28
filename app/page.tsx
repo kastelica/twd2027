@@ -5,13 +5,14 @@ import { SignupForm } from "@/components/SignupForm";
 import { TopicStill } from "@/components/TopicStill";
 import { formatNextNightLabel, formatVenuePlace } from "@/lib/format";
 import { withNightQuestions } from "@/lib/night-list";
+import { isPublicCity } from "@/lib/cities";
 import { listUpcomingNights } from "@/lib/queries";
 import { nightPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const nights = await listUpcomingNights();
+  const nights = (await listUpcomingNights()).filter((night) => isPublicCity(night.city));
   const featured = nights[0];
   const listed = await withNightQuestions(nights.slice(1, 7));
   const venue = featured
@@ -42,7 +43,7 @@ export default async function HomePage() {
               <h1>Thinking While Drinking</h1>
             )}
             <p className="home-about">
-              Guided conversation nights in San Diego and Phoenix.
+              Guided conversation nights in San Diego.
             </p>
           </div>
           <div className="home-art">
@@ -75,7 +76,7 @@ export default async function HomePage() {
             </ul>
           )}
           <p>
-            <Link href="/nights">See nights by city</Link>
+            <Link href="/nights">See all nights</Link>
           </p>
         </div>
       </section>
@@ -126,8 +127,8 @@ export default async function HomePage() {
           <h2>Become a host</h2>
           <div className="stack measure">
             <p>
-              One host per city runs Thursday evening and Sunday afternoon. TWD
-              picks the topic and supplies the video and questions.
+              One host in San Diego runs Thursday evening and Sunday afternoon.
+              TWD picks the topic and supplies the video and questions.
             </p>
             <p>
               <Link href="/host">Host a night</Link>

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { SurveyForm } from "@/components/SurveyForm";
 import { formatNightWhen } from "@/lib/format";
+import { isPublicNight } from "@/lib/cities";
 import { getNight } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export default async function SurveyPage({
 }) {
   const { id } = await params;
   const night = await getNight(id);
-  if (!night || night.is_trial) notFound();
+  if (!night || !isPublicNight(night)) notFound();
 
   return (
     <PublicShell>
