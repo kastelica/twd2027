@@ -263,24 +263,31 @@ export function DeckApp({
             ) : null}
 
             {slide.kind === "close" ? (
-              <div className={`qr-panel${tipQrDataUrl ? " qr-panel-pair" : ""}`}>
+              <div className="qr-panel">
                 <div>
                   <h1>Thanks for coming</h1>
                   <p className="deck-note">
                     A short survey is ready if you want to say how the night went.
                   </p>
                 </div>
-                <div className="qr-frame">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={surveyQr} alt="QR code for the survey" />
-                </div>
-                {tipQrDataUrl ? (
-                  <div className="qr-frame">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={tipQrDataUrl} alt="QR code to tip the host" />
-                    <p className="deck-note">Tip the host</p>
+                <div className="qr-codes">
+                  <div className="qr-item">
+                    <div className="qr-frame">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={surveyQr} alt="QR code for the survey" />
+                    </div>
+                    <p className="qr-caption">Survey</p>
                   </div>
-                ) : null}
+                  {tipQrDataUrl ? (
+                    <div className="qr-item">
+                      <div className="qr-frame">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={tipQrDataUrl} alt="QR code to tip the host" />
+                      </div>
+                      <p className="qr-caption">Tip your host</p>
+                    </div>
+                  ) : null}
+                </div>
               </div>
             ) : null}
           </div>

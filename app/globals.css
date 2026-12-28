@@ -1125,6 +1125,18 @@ td {
   align-items: center;
 }
 
+.qr-codes {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.qr-item {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: center;
+}
+
 .qr-frame {
   background: var(--cream);
   padding: 0.85rem;
@@ -1133,16 +1145,14 @@ td {
 
 .qr-frame img {
   display: block;
-  width: min(34vw, 18rem);
-  height: auto;
-}
-
-.qr-panel-pair {
-  grid-template-columns: 1fr auto auto;
-}
-
-.qr-panel-pair .qr-frame img {
   width: min(22vw, 12rem);
+  height: min(22vw, 12rem);
+}
+
+.qr-caption {
+  margin: 0;
+  color: #f0e2d2;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
 }
 
 .deck-overlay {
@@ -1602,7 +1612,8 @@ td {
   }
 
   .qr-frame img {
-    width: min(72vw, 16rem);
+    width: min(36vw, 12rem);
+    height: min(36vw, 12rem);
   }
 }
 
