@@ -22,7 +22,7 @@ export default async function HostNightPage({
   if (!night || !k || k !== night.host_key) {
     return (
       <PublicShell>
-        <section className="band band-ink">
+        <section className="band">
           <div className="wrap stack">
             <h1>Host night</h1>
             <p className="lede">Open the host link from admin.</p>
@@ -35,7 +35,7 @@ export default async function HostNightPage({
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>{night.title}</h1>
           <p className="lede">{formatNightWhen(night.starts_at, night.city)}</p>

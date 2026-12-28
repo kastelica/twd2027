@@ -14,7 +14,7 @@ export default function ErrorPage({
     <>
       <SiteHeader />
       <main>
-        <section className="band band-ink">
+        <section className="band">
           <div className="wrap stack">
             <h1>Something went wrong</h1>
             <p className="lede">The page could not load. Try again, or go back to nights.</p>

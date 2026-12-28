@@ -4,7 +4,7 @@ import { PublicShell } from "@/components/PublicShell";
 export default function NotFound() {
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>Page not found</h1>
           <p className="lede">That address is not on this site.</p>

@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 export default async function AdminNightsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ city?: string }>;
+  searchParams: Promise<{ city?: string; error?: string }>;
 }) {
-  const { city } = await searchParams;
+  const { city, error } = await searchParams;
   const [nights, venues, hosts, topics] = await Promise.all([
     listNights({ city }),
     listVenues(),
@@ -34,6 +34,7 @@ export default async function AdminNightsPage({
   return (
     <AdminShell>
       <h1>Nights</h1>
+      {error === "host" ? <p>The host did not save. Try again.</p> : null}
       <form className="filters" method="get">
         <input name="city" placeholder="City" defaultValue={city ?? ""} />
         <button type="submit">Filter</button>
@@ -70,14 +71,23 @@ export default async function AdminNightsPage({
                 <td>
                   <form action={assignNightHost}>
                     <input type="hidden" name="id" value={night.id} />
-                    <select name="host_person_id" defaultValue={night.host_person_id ?? ""} aria-label={`Host for ${night.title}`}>
+                    <select
+                      key={`${night.id}:${night.host_person_id ?? ""}`}
+                      name="host_person_id"
+                      defaultValue={night.host_person_id ?? ""}
+                      aria-label={`Host for ${night.title}`}
+                    >
                       <option value="">None yet</option>
                       {hosts.map((host) => (
                         <option key={host.person_id} value={host.person_id}>
                           {host.name}
                         </option>
                       ))}
+                      {night.host_person_id && !hosts.some((host) => host.person_id === night.host_person_id) ? (
+                        <option value={night.host_person_id}>{night.host_name || "Saved host"}</option>
+                      ) : null}
                     </select>
+                    {night.host_name ? <p>{night.host_name}</p> : null}
                     <button type="submit">Save host</button>
                   </form>
                 </td>

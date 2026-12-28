@@ -22,7 +22,7 @@ export default async function HostProfilePage({ params }: { params: Promise<{ sl
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>{host.display_name}</h1>
           {host.neighborhood ? <p className="lede">{host.neighborhood}</p> : null}
@@ -33,7 +33,9 @@ export default async function HostProfilePage({ params }: { params: Promise<{ sl
           {host.photo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="host-photo" src={host.photo_url} alt="" />
-          ) : null}
+          ) : (
+            <span className="host-profile-initial">{host.display_name.slice(0, 1)}</span>
+          )}
           {host.bio ? <p>{host.bio}</p> : null}
           {host.why_host ? <p>{host.why_host}</p> : null}
           {host.favorite_topic ? <p>Favorite past topic: {host.favorite_topic}</p> : null}

@@ -16,7 +16,7 @@ export default async function MembershipPage() {
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>Membership</h1>
           <p className="lede measure">

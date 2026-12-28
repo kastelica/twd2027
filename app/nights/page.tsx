@@ -19,7 +19,7 @@ export default async function NightsPage() {
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>Nights</h1>
           <p className="lede measure">

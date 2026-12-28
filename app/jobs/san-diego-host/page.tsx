@@ -9,7 +9,7 @@ export const metadata = {
 export default function HostJobPage() {
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>TWD Host, San Diego</h1>
           <p className="lede measure">Part-time. Paid per night.</p>

@@ -265,7 +265,7 @@ svg {
 .featured-when,
 .featured-venue,
 .home-about {
-  color: #f0e2d2;
+  color: var(--muted);
 }
 
 .featured-night h1 {
@@ -273,7 +273,7 @@ svg {
 }
 
 .featured-night a {
-  color: var(--cream);
+  color: var(--wine-deep);
 }
 
 .home-about {
@@ -431,9 +431,21 @@ svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #241014;
-  color: #f7f1e6;
+  background: var(--wine);
+  color: var(--cream);
   font-size: 0.8rem;
+  border: 1px solid var(--wine-deep);
+}
+.host-profile-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  background: var(--wine);
+  color: var(--cream);
+  font-size: 1.6rem;
 }
 .host-modal {
   position: fixed;
@@ -1200,21 +1212,21 @@ td {
 }
 
 .topic-hero {
-  background: var(--wine-ink);
-  color: var(--cream);
+  background: var(--paper);
+  color: var(--ink);
   padding: 2.4rem 1.5rem 2rem;
 }
 
 .topic-hero h1,
 .topic-hero .date-block,
-.topic-hero .date-day,
-.topic-hero .date-month {
-  color: var(--cream);
+.topic-hero .date-day {
+  color: var(--wine-deep);
 }
 
+.topic-hero .date-month,
 .topic-hero .date-meta,
 .topic-when {
-  color: #d8c7b4;
+  color: var(--muted);
 }
 
 .topic-hero-inner {

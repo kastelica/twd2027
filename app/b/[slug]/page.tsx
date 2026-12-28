@@ -9,7 +9,7 @@ export default async function BusinessSlugPage({
   const { slug } = await params;
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>TWD for teams</h1>
           <p className="lede measure">

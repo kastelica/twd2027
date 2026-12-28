@@ -19,7 +19,7 @@ export default async function NotesPage({
   if (!night || (!admin && k !== night.host_key)) {
     return (
       <PublicShell>
-        <section className="band band-ink">
+        <section className="band">
           <div className="wrap stack">
             <h1>Host notes</h1>
             <p className="lede">Open the host notes link from admin.</p>

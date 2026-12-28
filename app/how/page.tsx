@@ -11,7 +11,7 @@ export const metadata = {
 export default function HowPage() {
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>How a night works</h1>
           <p className="lede measure">
@@ -113,7 +113,7 @@ export default function HowPage() {
         </div>
       </section>
 
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap split">
           <h2>Who comes</h2>
           <div className="stack measure">

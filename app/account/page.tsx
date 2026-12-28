@@ -37,7 +37,7 @@ export default async function AccountPage() {
   const dash = signedIn.isHost ? await hostDashboard(signedIn.person.id) : null;
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap wrap-narrow stack">
           <h1>My account</h1>
         </div>
