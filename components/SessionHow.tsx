@@ -15,6 +15,7 @@ export function SessionHow({
   rsvpHref,
   ticketUrl,
   inset = false,
+  showRsvp = true,
 }: {
   concept?: string | null;
   questions?: string[];
@@ -23,9 +24,10 @@ export function SessionHow({
   startsAt: string;
   city: string;
   sessionHref: string;
-  rsvpHref: string;
+  rsvpHref?: string;
   ticketUrl?: string | null;
   inset?: boolean;
+  showRsvp?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -85,7 +87,17 @@ export function SessionHow({
             </p>
             <p className="night-more-links">
               <Link href={sessionHref}>See the session</Link>
-              {ticketUrl ? <a href={rsvpHref}>RSVP</a> : <Link href={rsvpHref}>RSVP</Link>}
+              {showRsvp && rsvpHref ? (
+                ticketUrl ? (
+                  <a className="night-more-rsvp" href={rsvpHref}>
+                    RSVP
+                  </a>
+                ) : (
+                  <Link className="night-more-rsvp" href={rsvpHref}>
+                    RSVP
+                  </Link>
+                )
+              ) : null}
             </p>
           </div>
         </div>

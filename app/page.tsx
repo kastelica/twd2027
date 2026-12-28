@@ -67,6 +67,7 @@ export default async function HomePage() {
                 </p>
                 <SessionHow
                   inset
+                  showRsvp={false}
                   concept={featured.concept}
                   questions={featuredQuestions}
                   youtubeUrl={featured.youtube_url}
@@ -74,8 +75,6 @@ export default async function HomePage() {
                   startsAt={featured.starts_at}
                   city={featured.city}
                   sessionHref={nightPath(featured)}
-                  rsvpHref={featured.ticket_url || `${nightPath(featured)}#rsvp`}
-                  ticketUrl={featured.ticket_url}
                 />
               </div>
             ) : (

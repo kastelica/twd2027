@@ -245,7 +245,7 @@ svg {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: 2.8rem;
-  align-items: end;
+  align-items: start;
 }
 
 .featured-night {
@@ -345,6 +345,7 @@ svg {
 
 .home-art {
   min-height: 18rem;
+  align-self: start;
 }
 
 .split {
@@ -756,7 +757,7 @@ svg {
   gap: 0.9rem;
 }
 
-.night-more-links a:last-child {
+.night-more-rsvp {
   font-size: 0.95rem;
 }
 
