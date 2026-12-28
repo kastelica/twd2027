@@ -103,16 +103,16 @@ export async function sendRsvpEmail(
     subject = rsvp.status === "waitlist" ? `Waitlist: ${night.title}` : `You are on the list: ${night.title}`;
     text = [
       rsvp.status === "waitlist"
-        ? "The night is full. You are on the waitlist."
+        ? "The session is full. You are on the waitlist."
         : "You are on the list.",
       "",
       nightLines(night),
       "",
       rsvp.member_free
-        ? "This night is one of your 2 free member nights this month."
+        ? "This session is one of your 2 free member sessions this month."
         : night.ticket_url
           ? `Tickets: ${night.ticket_url}`
-          : "Pay $10 at the door unless you are using a member night.",
+          : "Pay $10 at the door unless you are using a member session.",
       video ? `Video: ${video}` : "",
       `Cancel: ${cancel}`,
     ]
@@ -130,7 +130,7 @@ export async function sendRsvpEmail(
     subject = `Canceled: ${night.title}`;
     text = ["Your RSVP is canceled.", "", nightLines(night)].join("\n");
   } else if (emailType === "post_night") {
-    subject = `After the night: ${night.title}`;
+    subject = `After the session: ${night.title}`;
     text = ["Thanks for coming.", "", "If you want to say how it went:", survey].join("\n");
   } else {
     subject = extra?.subject?.trim() || night.title;
@@ -196,7 +196,7 @@ export async function submitRsvp(input: {
   resent: boolean;
 }> {
   const night = await getNight(input.nightId);
-  if (!night || night.is_trial) throw new Error("That night was not found.");
+  if (!night || night.is_trial) throw new Error("That session was not found.");
   const email = normalizeEmail(input.email);
   const person = await upsertPerson({ name: input.name, email, city: night.city, role: "guest" });
   const existing = await requireSupabase()
@@ -322,7 +322,7 @@ async function promoteWaitlist(night: Night): Promise<void> {
 
 export async function setRsvpStatus(nightId: string, personId: string, status: RsvpStatus): Promise<void> {
   const night = await getNight(nightId);
-  if (!night) throw new Error("That night was not found.");
+  if (!night) throw new Error("That session was not found.");
   const current = await requireSupabase()
     .from("rsvps")
     .select("status")
@@ -343,7 +343,7 @@ export async function setRsvpStatus(nightId: string, personId: string, status: R
 
 export async function addWalkIn(nightId: string, name: string, email: string): Promise<void> {
   const night = await getNight(nightId);
-  if (!night) throw new Error("That night was not found.");
+  if (!night) throw new Error("That session was not found.");
   const person = await upsertPerson({ name, email, city: night.city, role: "guest" });
   const { error } = await requireSupabase().from("rsvps").upsert(
     {
@@ -372,7 +372,7 @@ export async function listPersonRsvps(personId: string) {
     status: String(row.status ?? "going"),
     member_free: Boolean(row.member_free),
     created_at: String(row.created_at ?? ""),
-    title: nights[index]?.title ?? "Night",
+    title: nights[index]?.title ?? "Session",
     starts_at: nights[index]?.starts_at ?? "",
     slug: nights[index]?.slug ?? "",
     host_person_id: nights[index]?.host_person_id ?? null,

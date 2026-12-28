@@ -101,11 +101,11 @@ export function NightRow({
             </p>
             <p>
               {formatNightWhen(night.starts_at, night.city)}. $10 at the door.
-              Members get 2 free nights a month. Anyone curious can come. No prep
+              Members get 2 free sessions a month. Anyone curious can come. No prep
               needed beyond the video.
             </p>
             <p className="night-more-links">
-              <Link href={nightHref}>See the night</Link>
+              <Link href={nightHref}>See the session</Link>
               {night.ticket_url ? (
                 <a href={rsvpHref}>RSVP</a>
               ) : (

@@ -33,7 +33,7 @@ export default async function AdminNightsPage({
 
   return (
     <AdminShell>
-      <h1>Nights</h1>
+      <h1>Sessions</h1>
       {error === "host" ? <p>The host did not save. Try again.</p> : null}
       <form className="filters" method="get">
         <input name="city" placeholder="City" defaultValue={city ?? ""} />
@@ -101,7 +101,7 @@ export default async function AdminNightsPage({
         </table>
       </div>
 
-      <h2>Add a night</h2>
+      <h2>Add a session</h2>
       <NightFields venues={venues} hosts={hosts} topics={topics} />
     </AdminShell>
   );
@@ -174,7 +174,7 @@ function NightFields({
         <input type="checkbox" name="venue_tbc" defaultChecked /> Venue TBC
       </label>
       <div>
-        <button type="submit">Save night</button>
+        <button type="submit">Save session</button>
       </div>
     </form>
   );

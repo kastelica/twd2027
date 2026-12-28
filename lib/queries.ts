@@ -794,7 +794,7 @@ export async function deleteTopicItemRecord(id: string): Promise<void> {
 
 export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
   return read("buildLiveSlides", [], async () => {
-    const topicTitle = night.topic_title || night.title || "Tonight";
+    const topicTitle = night.topic_title || night.title || "Today";
     const slides: LiveSlide[] = [];
     if (!night.topic_id) {
       slides.push({

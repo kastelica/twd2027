@@ -24,7 +24,7 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const night = await getNight(id);
-  if (!night || !isPublicNight(night)) return { title: "Night" };
+  if (!night || !isPublicNight(night)) return { title: "Session" };
   return {
     title: night.title,
     description: night.concept || night.title,
@@ -121,7 +121,7 @@ export default async function NightPage({
 
           <aside className="topic-aside">
             <div className="detail-block">
-              <h2>This night</h2>
+              <h2>This session</h2>
               <dl>
                 <div>
                   <dt>Venue</dt>
@@ -143,7 +143,7 @@ export default async function NightPage({
                 </div>
                 <div>
                   <dt>Price</dt>
-                  <dd>$10 at the door. Members get 2 free nights a month.</dd>
+                  <dd>$10 at the door. Members get 2 free sessions a month.</dd>
                 </div>
                 <div>
                   <dt>Host</dt>

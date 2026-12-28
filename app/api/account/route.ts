@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   }
   if (body.action === "cancel") {
     const nightId = String(body.nightId ?? "");
-    if (!nightId) return NextResponse.json({ error: "Night is required." }, { status: 400 });
+    if (!nightId) return NextResponse.json({ error: "Session is required." }, { status: 400 });
     await cancelRsvp(nightId, signedIn.person.id);
     return NextResponse.json({ ok: true });
   }

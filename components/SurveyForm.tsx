@@ -16,7 +16,7 @@ const QUESTIONS = [
   },
   {
     name: "comeAgain",
-    label: "Would you come to another night?",
+    label: "Would you come to another session?",
     options: ["Yes", "Maybe", "No"],
   },
 ] as const;
@@ -61,7 +61,7 @@ export function SurveyForm({
   if (done) {
     return (
       <div className="stack">
-        <p className="lede">Thank you. That helps the next night.</p>
+        <p className="lede">Thank you. That helps the next session.</p>
         {hostId ? (
           <TipSheet
             hostId={hostId}
@@ -111,7 +111,7 @@ export function SurveyForm({
         <textarea id="survey-note" name="note" />
       </div>
       <div>
-        <label htmlFor="survey-email">Email, if you want notes on later nights</label>
+        <label htmlFor="survey-email">Email, if you want notes on later sessions</label>
         <input id="survey-email" name="email" type="email" />
       </div>
       <div>

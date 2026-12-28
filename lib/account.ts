@@ -68,5 +68,5 @@ export async function loadAccount(signedIn: SignedIn) {
 
 export async function nightTitle(nightId: string): Promise<string> {
   const night = await getNight(nightId);
-  return night?.title ?? "Night";
+  return night?.title ?? "Session";
 }

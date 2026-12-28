@@ -2,9 +2,9 @@ import Link from "next/link";
 import { PublicShell } from "@/components/PublicShell";
 
 export const metadata = {
-  title: "How a night works",
+  title: "How a session works",
   description:
-    "How a Thinking While Drinking night runs: the video, the questions, the cost, and who comes.",
+    "How a Thinking While Drinking session runs: the video, the questions, the cost, and who comes.",
   alternates: { canonical: "/how" },
 };
 
@@ -13,21 +13,21 @@ export default function HowPage() {
     <PublicShell>
       <section className="band">
         <div className="wrap stack">
-          <h1>How a night works</h1>
+          <h1>How a session works</h1>
           <p className="lede measure">
             One topic, a short video, and a table of people talking it through.
-            Thursday nights run 7 to 9 PM. Sunday afternoons run 2 to 4 PM.
+            Thursday sessions run 7 to 9 PM. Sunday afternoons run 2 to 4 PM.
           </p>
         </div>
       </section>
 
       <section className="band">
         <div className="wrap split">
-          <h2>How a night runs</h2>
+          <h2>How a session runs</h2>
           <div className="stack measure">
             <p>
               People sit down at a quiet brewery or bar. The host starts the
-              short video for that night. Then the host puts up the video&apos;s
+              short video for that session. Then the host puts up the video&apos;s
               core idea, then the questions that come from it.
             </p>
             <p>
@@ -46,7 +46,7 @@ export default function HowPage() {
             <div className="stack">
               <h3>Before</h3>
               <p>
-                Open the night page. Watch the video if you want. No other prep
+                Open the session page. Watch the video if you want. No other prep
                 is needed.
               </p>
             </div>
@@ -60,7 +60,7 @@ export default function HowPage() {
             <div className="stack">
               <h3>After</h3>
               <p>
-                A short survey is ready if you want to say how the night went.
+                A short survey is ready if you want to say how the session went.
                 You do not need an account.
               </p>
             </div>
@@ -77,7 +77,7 @@ export default function HowPage() {
               few minutes long. It is not a class, and nobody is tested on it.
             </p>
             <p>
-              If a night has no video yet, the night page says so. The questions
+              If a session has no video yet, the session page says so. The questions
               still work.
             </p>
           </div>
@@ -89,7 +89,7 @@ export default function HowPage() {
           <h2>The questions</h2>
           <div className="stack measure">
             <p>
-              Each topic has five questions. The night page shows the first
+              Each topic has five questions. The session page shows the first
               three. The host uses the rest at the table.
             </p>
             <p>
@@ -104,7 +104,7 @@ export default function HowPage() {
         <div className="wrap split">
           <h2>What it costs</h2>
           <div className="stack measure">
-            <p>$10 at the door. Members get 2 free nights a month. Extra nights are $10.</p>
+            <p>$10 at the door. Members get 2 free sessions a month. Extra sessions are $10.</p>
             <p>Drinks are optional and paid to the venue, not to TWD.</p>
             <p>
               <Link href="/membership">Membership</Link>
@@ -135,7 +135,7 @@ export default function HowPage() {
           <dl className="faq-list">
             <div>
               <dt>Do I need to watch the video first?</dt>
-              <dd>No. It helps, and the night still plays it at the table.</dd>
+              <dd>No. It helps, and the session still plays it at the table.</dd>
             </div>
             <div>
               <dt>Do I have to speak?</dt>
@@ -150,9 +150,9 @@ export default function HowPage() {
               <dd>No. A drink is optional.</dd>
             </div>
             <div>
-              <dt>Where do I see the next night?</dt>
+              <dt>Where do I see the next session?</dt>
               <dd>
-                On the <Link href="/nights">nights page</Link>.
+                On the <Link href="/sessions">sessions page</Link>.
               </dd>
             </div>
           </dl>

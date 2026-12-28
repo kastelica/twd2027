@@ -40,12 +40,12 @@ export default async function HostProfilePage({ params }: { params: Promise<{ sl
           {host.why_host ? <p>{host.why_host}</p> : null}
           {host.favorite_topic ? <p>Favorite past topic: {host.favorite_topic}</p> : null}
           <p>
-            {host.nights_hosted} {host.nights_hosted === 1 ? "night" : "nights"} hosted
+            {host.nights_hosted} {host.nights_hosted === 1 ? "session" : "sessions"} hosted
             {host.rating_avg ? ` · ${host.rating_avg} from ${host.rating_count} ratings` : ""}
           </p>
           {signedIn && together > 0 ? (
             <p>
-              You have been to {together} of {host.display_name}&apos;s {together === 1 ? "night" : "nights"}.
+              You have been to {together} of {host.display_name}&apos;s {together === 1 ? "session" : "sessions"}.
             </p>
           ) : null}
           {video ? (
@@ -64,12 +64,12 @@ export default async function HostProfilePage({ params }: { params: Promise<{ sl
             cashApp={host.cash_app}
             paypal={host.paypal}
           />
-          <h2>Upcoming nights</h2>
-          {upcoming.length === 0 ? <p>No upcoming nights.</p> : null}
+          <h2>Upcoming sessions</h2>
+          {upcoming.length === 0 ? <p>No upcoming sessions.</p> : null}
           <ul>
             {upcoming.map((night) => (
               <li key={String(night.id)}>
-                <Link href={`/nights/${night.slug || night.id}`}>{String(night.title)}</Link>
+                <Link href={`/sessions/${night.slug || night.id}`}>{String(night.title)}</Link>
               </li>
             ))}
           </ul>
@@ -78,7 +78,7 @@ export default async function HostProfilePage({ params }: { params: Promise<{ sl
           <ul>
             {past.map((night) => (
               <li key={String(night.id)}>
-                <Link href={`/nights/${night.slug || night.id}`}>{String(night.title)}</Link>
+                <Link href={`/sessions/${night.slug || night.id}`}>{String(night.title)}</Link>
               </li>
             ))}
           </ul>

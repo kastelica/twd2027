@@ -24,7 +24,7 @@ export async function GET(
 ) {
   const { nightId } = await params;
   const night = await getNight(nightId);
-  if (!night) return NextResponse.json({ error: "Night not found." }, { status: 404 });
+  if (!night) return NextResponse.json({ error: "Session not found." }, { status: 404 });
   const key = hostKeyFrom(request);
   const host = (await requestIsAdmin(request)) || night.host_key === key;
   const guest = new URL(request.url).searchParams.get("g");
@@ -42,7 +42,7 @@ export async function POST(
   const body = (await request.json()) as Record<string, unknown>;
   const action = String(body.action ?? "");
   const night = await getNight(nightId);
-  if (!night) return NextResponse.json({ error: "Night not found." }, { status: 404 });
+  if (!night) return NextResponse.json({ error: "Session not found." }, { status: 404 });
 
   try {
     if (action === "vote" || action === "ask") {

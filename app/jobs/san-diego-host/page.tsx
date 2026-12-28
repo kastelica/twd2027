@@ -12,7 +12,7 @@ export default function HostJobPage() {
       <section className="band">
         <div className="wrap stack">
           <h1>TWD Host, San Diego</h1>
-          <p className="lede measure">Part-time. Paid per night.</p>
+          <p className="lede measure">Part-time. Paid per session.</p>
         </div>
       </section>
       <section className="band">
@@ -23,7 +23,7 @@ export default function HostJobPage() {
             table.
           </p>
           <p>
-            Two nights a week at the same venue: Thursday 7 to 9 PM and Sunday 2 to 4 PM, at a quiet
+            Two sessions a week at the same venue: Thursday 7 to 9 PM and Sunday 2 to 4 PM, at a quiet
             brewery.
           </p>
           <p>
@@ -44,8 +44,8 @@ export default function HostJobPage() {
           </p>
           <h2>Pay</h2>
           <p>
-            $50 per night, plus 20% of that night&apos;s ticket revenue after fees, tips from guests,
-            a drink tab if the venue offers one, and a paid 3-night trial with feedback.
+            $50 per session, plus 20% of that session&apos;s ticket revenue after fees, tips from guests,
+            a drink tab if the venue offers one, and a paid 3-session trial with feedback.
           </p>
         </div>
       </section>

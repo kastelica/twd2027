@@ -10,7 +10,7 @@ export default async function AdminLoginPage() {
       <section className="band band-ink">
         <div className="wrap wrap-narrow stack">
           <h1>Admin</h1>
-          <p className="lede">Sign in to run nights, hosts, and topics.</p>
+          <p className="lede">Sign in to run sessions, hosts, and topics.</p>
         </div>
       </section>
       <section className="band">

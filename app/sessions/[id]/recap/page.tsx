@@ -30,7 +30,7 @@ export default async function RecapPage({
     <PublicShell>
       <section className="band">
         <div className="wrap stack">
-          <h1>Night recap</h1>
+          <h1>Session recap</h1>
           <p className="lede">
             {night.title} · {formatNightWhen(night.starts_at, night.city)}
           </p>
@@ -44,7 +44,7 @@ export default async function RecapPage({
             <>
               <p className="measure">
                 Count the room, say how it went, and note anything to fix. Send
-                this the day after the night.
+                this the day after the session.
               </p>
               <div className="rsvp-card recap-card">
                 <RecapForm nightId={night.id} hostKey={admin ? "" : night.host_key} />

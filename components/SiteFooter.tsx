@@ -16,7 +16,7 @@ export function SiteFooter() {
           <Link className="footer-wordmark" href="/">
             Thinking While Drinking
           </Link>
-          <p>Guided conversation nights in San Diego.</p>
+          <p>Guided conversation sessions in San Diego.</p>
           <p>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </p>
@@ -26,8 +26,8 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="footer-col">
-          <h2>Nights</h2>
-          <Link href="/nights">Upcoming nights</Link>
+          <h2>Sessions</h2>
+          <Link href="/sessions">Upcoming sessions</Link>
         </div>
         <div className="footer-col">
           <h2>Get involved</h2>
@@ -41,14 +41,14 @@ export function SiteFooter() {
         </div>
         <div className="footer-signup">
           <h2>Email</h2>
-          <p>Leave an email if you want to hear about upcoming nights.</p>
+          <p>Leave an email if you want to hear about upcoming sessions.</p>
           <SignupForm kind="email_signup" compact idPrefix="footer-email" />
         </div>
       </div>
       <div className="site-footer-base">
         <p>© 2027 Thinking While Drinking</p>
         <p>
-          Team nights still live on the current business page:{" "}
+          Team sessions still live on the current business page:{" "}
           <a href="https://thinkingwhiledrinking.org/business">
             thinkingwhiledrinking.org/business
           </a>

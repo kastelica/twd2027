@@ -1,5 +1,7 @@
 import { getNight } from "@/lib/queries";
 import { nightEndIso } from "@/lib/rsvp-lifecycle";
+import { absoluteUrl } from "@/lib/site";
+import { nightPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +12,7 @@ function stamp(iso: string): string {
 export async function GET(request: Request) {
   const nightId = new URL(request.url).searchParams.get("night") ?? "";
   const night = nightId ? await getNight(nightId) : null;
-  if (!night) return new Response("Night not found.", { status: 404 });
+  if (!night) return new Response("Session not found.", { status: 404 });
   const location = [night.venue_name, night.city].filter(Boolean).join(", ");
   const body = [
     "BEGIN:VCALENDAR",
@@ -23,7 +25,7 @@ export async function GET(request: Request) {
     `DTEND:${stamp(nightEndIso(night))}`,
     `SUMMARY:${night.title}`,
     `LOCATION:${location}`,
-    `DESCRIPTION:${night.host_name ? `Your host is ${night.host_name}.` : "Host announced soon."}`,
+    `DESCRIPTION:${night.host_name ? `Your host is ${night.host_name}.` : "Host announced soon."} ${absoluteUrl(nightPath(night))}`,
     "END:VEVENT",
     "END:VCALENDAR",
     "",

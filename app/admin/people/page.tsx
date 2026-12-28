@@ -42,7 +42,7 @@ export default async function PeoplePage({
               <th>City</th>
               <th>Roles</th>
               <th>Tier</th>
-              <th>Free nights this month</th>
+              <th>Free sessions this month</th>
             </tr>
           </thead>
           <tbody>
@@ -76,7 +76,7 @@ export default async function PeoplePage({
               <th>Name</th>
               <th>Plan</th>
               <th>Status</th>
-              <th>Free nights this month</th>
+              <th>Free sessions this month</th>
             </tr>
           </thead>
           <tbody>

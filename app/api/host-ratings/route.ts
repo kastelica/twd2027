@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     .eq("person_id", signedIn.person.id)
     .maybeSingle();
   if (rsvp.data?.status !== "attended") {
-    return NextResponse.json({ error: "Ratings are for nights you attended." }, { status: 400 });
+    return NextResponse.json({ error: "Ratings are for sessions you attended." }, { status: 400 });
   }
   try {
     await saveHostRating({

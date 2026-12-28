@@ -12,7 +12,7 @@ export default async function TopicsPage() {
   return (
     <AdminShell>
       <h1>Topics</h1>
-      <p>Aaron K picks the topic for each night. Questions come from the video.</p>
+      <p>Aaron K picks the topic for each session. Questions come from the video.</p>
       <ul className="night-list">
         {topics.map((topic) => (
           <li className="night-row" key={topic.id}>

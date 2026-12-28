@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const nightId = String(body.nightId ?? "").trim();
   const night = nightId ? await getNight(nightId) : null;
   if (!night || night.is_trial) {
-    return NextResponse.json({ error: "Night not found." }, { status: 404 });
+    return NextResponse.json({ error: "Session not found." }, { status: 404 });
   }
 
   const conversation = String(body.conversation ?? "");

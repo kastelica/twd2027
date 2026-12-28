@@ -92,11 +92,11 @@ export function RsvpForm({
         </p>
         {signedIn ? (
           <p>
-            <Link href="/account">My nights</Link>
+            <Link href="/account">My sessions</Link>
           </p>
         ) : (
           <p>
-            <Link href="/login">Log in to manage your nights</Link>
+            <Link href="/login">Log in to manage your sessions</Link>
           </p>
         )}
       </div>
@@ -105,7 +105,7 @@ export function RsvpForm({
 
   return (
     <form className="form-grid" onSubmit={onSubmit}>
-      {full ? <p>This night is full. RSVP puts you on the waitlist.</p> : null}
+      {full ? <p>This session is full. RSVP puts you on the waitlist.</p> : null}
       <div>
         <label htmlFor="rsvp-name">Name</label>
         <input id="rsvp-name" name="name" required defaultValue={name} />

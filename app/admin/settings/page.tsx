@@ -17,7 +17,7 @@ export default async function SettingsPage({
     <AdminShell>
       <h1>Settings</h1>
       <p>
-        Membership and night tickets live on Eventship. This site does not take
+        Membership and session tickets live on Eventship. This site does not take
         payment.
       </p>
       {error === "url" ? <p>Enter a full http or https URL, or leave it blank.</p> : null}

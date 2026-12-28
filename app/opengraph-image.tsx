@@ -20,7 +20,7 @@ export default function OpenGraphImage() {
       >
         <div style={{ fontSize: 72, lineHeight: 1.05 }}>Thinking While Drinking</div>
         <div style={{ marginTop: 24, fontSize: 32, color: "#d8c7b4" }}>
-          Conversation nights in San Diego
+          Conversation sessions in San Diego
         </div>
       </div>
     ),
