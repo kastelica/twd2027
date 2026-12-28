@@ -47,11 +47,15 @@ export async function tokenMatches(token: string | undefined): Promise<boolean> 
 
 export async function isAdmin(): Promise<boolean> {
   const jar = await cookies();
-  return tokenMatches(jar.get(ADMIN_COOKIE)?.value);
+  if (await tokenMatches(jar.get(ADMIN_COOKIE)?.value)) return true;
+  const { getSignedIn } = await import("./session");
+  const signedIn = await getSignedIn();
+  return Boolean(signedIn?.isAdmin);
 }
 
 export async function requestIsAdmin(request: Request): Promise<boolean> {
   const cookie = request.headers.get("cookie") ?? "";
   const match = cookie.match(/(?:^|;\s*)twd_admin=([^;]+)/);
-  return tokenMatches(match?.[1]);
+  if (await tokenMatches(match?.[1])) return true;
+  return isAdmin();
 }
