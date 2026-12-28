@@ -199,6 +199,66 @@ export async function saveHostRating(input: {
   throwIf(error);
 }
 
+export async function nightsTogether(guestPersonId: string, hostPersonId: string): Promise<number> {
+  const { data, error } = await requireSupabase()
+    .from("rsvps")
+    .select("night_id, status, nights!rsvps_night_id_fkey ( host_person_id )")
+    .eq("person_id", guestPersonId)
+    .eq("status", "attended");
+  throwIf(error);
+  return (data ?? []).filter((row) => {
+    const night = Array.isArray(row.nights) ? row.nights[0] : row.nights;
+    return night?.host_person_id === hostPersonId;
+  }).length;
+}
+
+export async function hostDashboard(personId: string) {
+  const host = await getHostByPersonId(personId);
+  const upcoming = await hostUpcomingNights(personId);
+  const start = new Date();
+  start.setUTCDate(1);
+  start.setUTCHours(0, 0, 0, 0);
+  const end = new Date(start);
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  const month = await requireSupabase()
+    .from("nights")
+    .select("id, slug, title, starts_at, host_key")
+    .eq("host_person_id", personId)
+    .gte("starts_at", start.toISOString())
+    .lt("starts_at", end.toISOString())
+    .order("starts_at");
+  throwIf(month.error);
+  const monthNights = month.data ?? [];
+  let ticketEstimate = 0;
+  for (const night of monthNights) {
+    const going = await requireSupabase()
+      .from("rsvps")
+      .select("id", { count: "exact", head: true })
+      .eq("night_id", night.id)
+      .in("status", ["going", "attended"]);
+    ticketEstimate += (going.count ?? 0) * 10;
+  }
+  const tips = await requireSupabase()
+    .from("tip_clicks")
+    .select("id", { count: "exact", head: true })
+    .eq("host_person_id", personId);
+  const comments = await requireSupabase()
+    .from("host_ratings")
+    .select("comment, rating, created_at")
+    .eq("host_person_id", personId)
+    .neq("comment", "")
+    .order("created_at", { ascending: false })
+    .limit(8);
+  return {
+    host,
+    upcoming,
+    monthCount: monthNights.length,
+    payEstimate: monthNights.length * 50 + Math.round(ticketEstimate * 0.2),
+    tipTaps: tips.count ?? 0,
+    comments: comments.data ?? [],
+  };
+}
+
 export function tipUrl(method: "venmo" | "cash_app" | "paypal", handle: string, amount: number, note: string): string {
   const clean = handle.replace(/^[@$]/, "");
   if (method === "venmo") {

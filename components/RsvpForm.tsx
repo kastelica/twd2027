@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { HostChip, type HostChipData } from "@/components/HostChip";
 
 type Confirmation = {
   status: string;
@@ -24,9 +25,11 @@ export function RsvpForm({
   name = "",
   email = "",
   signedIn = false,
+  host = null,
 }: {
   nightId: string;
   full?: boolean;
+  host?: HostChipData | null;
   name?: string;
   email?: string;
   signedIn?: boolean;
@@ -59,7 +62,9 @@ export function RsvpForm({
         <h2>{done.status === "waitlist" ? "You are on the waitlist" : "You are on the list"}</h2>
         {done.message ? <p>{done.message}</p> : null}
         <p>{done.title}</p>
-        <p>{done.hostName ? `Your host is ${done.hostName}.` : "Host announced soon."}</p>
+        <p>
+          <HostChip host={host} />
+        </p>
         <p className="rsvp-confirm-when">
           <span>{done.date}</span>
           <span>{done.time}</span>

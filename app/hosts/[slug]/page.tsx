@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { TipSheet } from "@/components/TipSheet";
-import { getHostBySlug, hostPastTopics, hostUpcomingNights } from "@/lib/host-public";
+import { getHostBySlug, hostPastTopics, hostUpcomingNights, nightsTogether } from "@/lib/host-public";
+import { getSignedIn } from "@/lib/session";
 import { youtubeId } from "@/lib/youtube";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,8 @@ export default async function HostProfilePage({ params }: { params: Promise<{ sl
     hostPastTopics(host.person_id),
   ]);
   const video = host.intro_video_url ? youtubeId(host.intro_video_url) : null;
+  const signedIn = await getSignedIn();
+  const together = signedIn ? await nightsTogether(signedIn.person.id, host.person_id) : 0;
 
   return (
     <PublicShell>
@@ -38,6 +41,11 @@ export default async function HostProfilePage({ params }: { params: Promise<{ sl
             {host.nights_hosted} {host.nights_hosted === 1 ? "night" : "nights"} hosted
             {host.rating_avg ? ` · ${host.rating_avg} from ${host.rating_count} ratings` : ""}
           </p>
+          {signedIn && together > 0 ? (
+            <p>
+              You have been to {together} of {host.display_name}&apos;s {together === 1 ? "night" : "nights"}.
+            </p>
+          ) : null}
           {video ? (
             <div className="video-frame">
               <iframe

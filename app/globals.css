@@ -448,9 +448,54 @@ svg {
 .host-modal-card {
   background: #f7f1e6;
   color: #241014;
-  padding: 1.25rem;
-  max-width: 28rem;
+  padding: 1.75rem;
+  max-width: 34rem;
   width: 100%;
+  display: grid;
+  gap: 0.85rem;
+}
+.host-modal-head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.host-modal-head img,
+.host-modal-initial {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.host-modal-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #241014;
+  color: #f7f1e6;
+  font-size: 1.6rem;
+}
+.host-modal-name {
+  font-size: 1.45rem;
+}
+.host-modal-nights {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.host-modal-actions {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .host-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .host-modal-card {
+    max-width: none;
+    border-radius: 1rem 1rem 0 0;
+    padding: 1.5rem 1.25rem 2rem;
+  }
 }
 .host-photo {
   width: 8rem;

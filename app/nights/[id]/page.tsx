@@ -173,6 +173,7 @@ export default async function NightPage({
                   name={signedIn?.person.name ?? ""}
                   email={signedIn?.email ?? ""}
                   signedIn={Boolean(signedIn)}
+                  host={hostChip}
                 />
               </div>
             )}

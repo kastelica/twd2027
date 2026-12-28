@@ -375,6 +375,7 @@ export async function listPersonRsvps(personId: string) {
     title: nights[index]?.title ?? "Night",
     starts_at: nights[index]?.starts_at ?? "",
     slug: nights[index]?.slug ?? "",
+    host_person_id: nights[index]?.host_person_id ?? null,
   }));
 }
 

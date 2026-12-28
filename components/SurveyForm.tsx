@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { TipSheet } from "@/components/TipSheet";
 
 const QUESTIONS = [
   {
@@ -23,11 +24,18 @@ const QUESTIONS = [
 export function SurveyForm({
   nightId,
   hostId,
-  hostName,
+  nightTitle,
+  venmo = "",
+  cashApp = "",
+  paypal = "",
 }: {
   nightId: string;
   hostId?: string;
   hostName?: string;
+  nightTitle?: string;
+  venmo?: string;
+  cashApp?: string;
+  paypal?: string;
 }) {
   const [status, setStatus] = useState("");
   const [done, setDone] = useState(false);
@@ -54,7 +62,16 @@ export function SurveyForm({
     return (
       <div className="stack">
         <p className="lede">Thank you. That helps the next night.</p>
-        {hostName ? <p>If you want to tip {hostName}, open their profile from the night page.</p> : null}
+        {hostId ? (
+          <TipSheet
+            hostId={hostId}
+            nightId={nightId}
+            nightTitle={nightTitle}
+            venmo={venmo}
+            cashApp={cashApp}
+            paypal={paypal}
+          />
+        ) : null}
       </div>
     );
   }

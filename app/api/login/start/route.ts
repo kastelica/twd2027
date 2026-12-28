@@ -10,9 +10,13 @@ export async function POST(request: Request) {
   if (!isEmail(email)) {
     return NextResponse.json({ error: "Enter a valid email." }, { status: 400 });
   }
+  const origin = new URL(request.url).origin;
   const { error } = await requireSupabase().auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: {
+      shouldCreateUser: true,
+      emailRedirectTo: `${origin}/auth/callback`,
+    },
   });
   if (error) {
     const message = error.message.toLowerCase();

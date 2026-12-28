@@ -33,7 +33,15 @@ export default async function SurveyPage({
         <div className="wrap wrap-narrow stack">
           <p>Three short questions. No account.</p>
           <div className="detail-block">
-            <SurveyForm nightId={night.id} hostId={host?.person_id} hostName={host?.display_name} />
+            <SurveyForm
+              nightId={night.id}
+              hostId={host?.person_id}
+              hostName={host?.display_name}
+              nightTitle={night.title}
+              venmo={host?.venmo}
+              cashApp={host?.cash_app}
+              paypal={host?.paypal}
+            />
           </div>
         </div>
       </section>

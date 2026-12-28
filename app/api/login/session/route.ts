@@ -6,9 +6,15 @@ import { linkPerson, setSessionCookies } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as { access_token?: string; refresh_token?: string };
-  const access = String(body.access_token ?? "");
-  const refresh = String(body.refresh_token ?? "");
+  const body = (await request.json()) as { access_token?: string; refresh_token?: string; code?: string };
+  let access = String(body.access_token ?? "");
+  let refresh = String(body.refresh_token ?? "");
+  const code = String(body.code ?? "");
+  if ((!access || !refresh) && code) {
+    const exchanged = await requireSupabase().auth.exchangeCodeForSession(code);
+    access = exchanged.data.session?.access_token ?? "";
+    refresh = exchanged.data.session?.refresh_token ?? "";
+  }
   if (!access || !refresh) {
     return NextResponse.json({ error: "That sign-in link did not work." }, { status: 400 });
   }

@@ -3,6 +3,8 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { HostChip, type HostChipData } from "@/components/HostChip";
+import { HostRatingForm } from "@/components/HostRatingForm";
 
 type NightRow = {
   night_id: string;
@@ -10,6 +12,7 @@ type NightRow = {
   title: string;
   starts_at: string;
   slug: string;
+  host?: HostChipData | null;
 };
 
 export function AccountPanel({
@@ -21,6 +24,7 @@ export function AccountPanel({
   upcoming,
   past,
   hosting,
+  dashboard,
   isAdmin,
 }: {
   name: string;
@@ -31,6 +35,13 @@ export function AccountPanel({
   upcoming: NightRow[];
   past: NightRow[];
   hosting: { slug: string; title: string; starts_at: string; host_key: string }[];
+  dashboard?: {
+    monthCount: number;
+    payEstimate: number;
+    rating: string;
+    tipTaps: number;
+    comments: { rating: number; comment: string; created_at: string }[];
+  } | null;
   isAdmin: boolean;
 }) {
   const router = useRouter();
@@ -92,6 +103,8 @@ export function AccountPanel({
             <Link href={`/nights/${row.slug || row.night_id}`}>{row.title}</Link>
             {" · "}
             {row.status}
+            {" · "}
+            <HostChip host={row.host ?? null} />
             {row.status === "going" || row.status === "waitlist" ? (
               <>
                 {" · "}
@@ -110,13 +123,27 @@ export function AccountPanel({
         {past.map((row) => (
           <li key={`${row.night_id}-${row.starts_at}`}>
             {row.title} · {row.status}
+            {" · "}
+            <HostChip host={row.host ?? null} />
+            {row.status === "attended" && row.host ? <HostRatingForm nightId={row.night_id} /> : null}
           </li>
         ))}
       </ul>
 
-      {hosting.length > 0 ? (
+      {hosting.length > 0 || dashboard ? (
         <>
-          <h2>Nights you host</h2>
+          <h2>Host dashboard</h2>
+          {dashboard ? (
+            <>
+              <p>
+                {dashboard.monthCount} nights this month. Estimated pay ${dashboard.payEstimate}. This is an estimate:
+                $50 a night plus 20% of ticket revenue.
+              </p>
+              <p>
+                Rating {dashboard.rating}. Tip link taps: {dashboard.tipTaps}.
+              </p>
+            </>
+          ) : null}
           <ul className="account-list">
             {hosting.map((night) => (
               <li key={night.slug}>
@@ -125,6 +152,19 @@ export function AccountPanel({
               </li>
             ))}
           </ul>
+          {dashboard ? (
+            <>
+              <h2>Recent comments</h2>
+              {dashboard.comments.length === 0 ? <p>No comments yet.</p> : null}
+              <ul className="account-list">
+                {dashboard.comments.map((row) => (
+                  <li key={row.created_at}>
+                    {row.rating} · {row.comment}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </>
       ) : null}
 

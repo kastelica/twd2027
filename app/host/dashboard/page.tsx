@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { PublicShell } from "@/components/PublicShell";
-import { requireSupabase } from "@/lib/db";
-import { getHostByPersonId, hostUpcomingNights } from "@/lib/host-public";
+import { hostDashboard } from "@/lib/host-public";
 import { getNight } from "@/lib/queries";
+import { getSignedIn } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -13,35 +13,28 @@ export default async function HostDashboardPage({
 }) {
   const { k, night: nightSlug } = await searchParams;
   const night = nightSlug ? await getNight(nightSlug) : null;
-  if (!night || !k || k !== night.host_key || !night.host_person_id) {
+  const signedIn = await getSignedIn();
+  const personId =
+    night && k && k === night.host_key && night.host_person_id
+      ? night.host_person_id
+      : signedIn?.isHost
+        ? signedIn.person.id
+        : null;
+  if (!personId) {
     return (
       <PublicShell>
         <section className="band">
           <div className="wrap stack">
             <h1>Host dashboard</h1>
-            <p>Open this from your host night link.</p>
+            <p>Log in as the host, or open this from your host night link.</p>
           </div>
         </section>
       </PublicShell>
     );
   }
-  const host = await getHostByPersonId(night.host_person_id);
-  const upcoming = await hostUpcomingNights(night.host_person_id);
-  const monthStart = new Date();
-  monthStart.setUTCDate(1);
-  const monthNights = upcoming.filter((row) => new Date(String(row.starts_at)) >= monthStart);
-  const tips = await requireSupabase()
-    .from("tip_clicks")
-    .select("id", { count: "exact", head: true })
-    .eq("host_person_id", night.host_person_id);
-  const comments = await requireSupabase()
-    .from("host_ratings")
-    .select("comment, rating, created_at")
-    .eq("host_person_id", night.host_person_id)
-    .neq("comment", "")
-    .order("created_at", { ascending: false })
-    .limit(8);
-  const estimate = monthNights.length * 50;
+  const dash = await hostDashboard(personId);
+  const host = dash.host;
+  const upcoming = dash.upcoming;
 
   return (
     <PublicShell>
@@ -53,12 +46,12 @@ export default async function HostDashboardPage({
       <section className="band">
         <div className="wrap stack measure">
           <p>
-            {monthNights.length} nights this month. Estimated pay ${estimate} plus 20% of net ticket
-            revenue. This is an estimate.
+            {dash.monthCount} nights this month. Estimated pay ${dash.payEstimate}. This is an estimate:
+            $50 a night plus 20% of ticket revenue.
           </p>
           <p>
             Rating {host?.rating_avg ? `${host.rating_avg} from ${host.rating_count}` : "shows after 5 ratings"}.
-            Tip link taps: {tips.count ?? 0}.
+            Tip link taps: {dash.tipTaps}.
           </p>
           <h2>Upcoming nights</h2>
           <ul>
@@ -70,9 +63,9 @@ export default async function HostDashboardPage({
             ))}
           </ul>
           <h2>Recent comments</h2>
-          {(comments.data ?? []).length === 0 ? <p>No comments yet.</p> : null}
+          {dash.comments.length === 0 ? <p>No comments yet.</p> : null}
           <ul>
-            {(comments.data ?? []).map((row) => (
+            {dash.comments.map((row) => (
               <li key={String(row.created_at)}>
                 {String(row.rating)} · {String(row.comment)}
               </li>

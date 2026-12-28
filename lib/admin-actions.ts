@@ -317,6 +317,17 @@ export async function saveHostRecap(formData: FormData) {
   redirect(`/host/n/${night.slug || night.id}?k=${encodeURIComponent(hostKey)}`);
 }
 
+export async function assignNightHost(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const hostPersonId = String(formData.get("host_person_id") ?? "") || null;
+  if (!id) return;
+  const existing = await getNightRecord(id);
+  if (!existing) return;
+  await saveNightRecord({ ...existing, host_person_id: hostPersonId });
+  revalidatePath("/admin/nights");
+}
+
 export async function saveCandidate(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
