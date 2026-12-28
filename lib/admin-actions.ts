@@ -29,10 +29,12 @@ import {
   updateHostApplication,
   updateNotes,
   upsertHost,
+  upsertPerson,
 } from "./queries";
-import { adminNightPath, adminTopicPath } from "./slugs";
+import { adminNightPath, adminTopicPath, slugify } from "./slugs";
 import type { Topic, TopicItem } from "./types";
 import { listNightRoster, sendRsvpEmail, setRsvpStatus } from "./rsvp-lifecycle";
+import { requireSupabase } from "./db";
 import { isSafeHttpUrl, setSetting } from "./settings";
 import type { ApplicationStatus, HostStatus, PersonRole, Venue } from "./types";
 import { APPLICATION_STATUSES, HOST_STATUSES, PERSON_ROLES } from "./types";
@@ -313,6 +315,81 @@ export async function saveHostRecap(formData: FormData) {
   }
   await addNightRecap({ nightId: night.id, headcount, howItWent, anythingToFix: "" });
   redirect(`/host/n/${night.slug || night.id}?k=${encodeURIComponent(hostKey)}`);
+}
+
+export async function assignNightHost(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const hostPersonId = String(formData.get("host_person_id") ?? "") || null;
+  if (!id) return;
+  const existing = await getNightRecord(id);
+  if (!existing) return;
+  await saveNightRecord({ ...existing, host_person_id: hostPersonId });
+  revalidatePath("/admin/nights");
+}
+
+export async function saveCandidate(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "new");
+  const notes = String(formData.get("notes") ?? "");
+  if (!id) return;
+  const { error } = await requireSupabase()
+    .from("host_candidates")
+    .update({ status, notes, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/candidates");
+}
+
+export async function hireCandidate(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const { data, error } = await requireSupabase().from("host_candidates").select("*").eq("id", id).maybeSingle();
+  if (error || !data) throw new Error(error?.message ?? "Candidate not found.");
+  const person = await upsertPerson({
+    name: String(data.name),
+    email: String(data.email),
+    city: "San Diego",
+    role: "host",
+  });
+  await upsertHost({ personId: person.id, status: "active", notes: String(data.notes ?? "") });
+  const slug = slugify(String(data.name)) || person.id;
+  const updated = await requireSupabase()
+    .from("hosts")
+    .update({ slug, neighborhood: String(data.neighborhood ?? ""), updated_at: new Date().toISOString() })
+    .eq("person_id", person.id);
+  if (updated.error) throw new Error(updated.error.message);
+  await requireSupabase()
+    .from("host_candidates")
+    .update({ status: "hired", updated_at: new Date().toISOString() })
+    .eq("id", id);
+  revalidatePath("/admin/candidates");
+  revalidatePath("/admin/hosts");
+}
+
+export async function saveHostProfile(formData: FormData) {
+  await requireAdmin();
+  const personId = String(formData.get("personId") ?? "");
+  if (!personId) return;
+  const { error } = await requireSupabase()
+    .from("hosts")
+    .update({
+      slug: String(formData.get("slug") ?? "").trim(),
+      photo_url: String(formData.get("photo_url") ?? "").trim(),
+      bio: String(formData.get("bio") ?? "").trim(),
+      why_host: String(formData.get("why_host") ?? "").trim(),
+      favorite_topic: String(formData.get("favorite_topic") ?? "").trim(),
+      neighborhood: String(formData.get("neighborhood") ?? "").trim(),
+      intro_video_url: String(formData.get("intro_video_url") ?? "").trim(),
+      venmo: String(formData.get("venmo") ?? "").trim(),
+      cash_app: String(formData.get("cash_app") ?? "").trim(),
+      paypal: String(formData.get("paypal") ?? "").trim(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("person_id", personId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/hosts");
 }
 
 export async function saveSettings(formData: FormData) {

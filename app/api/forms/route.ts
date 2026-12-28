@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isEmail, normalizeEmail } from "@/lib/ids";
 import { formatNightDate, formatNightTime } from "@/lib/format";
+import { getHostByPersonId } from "@/lib/host-public";
 import { getNight, saveForm, upsertHost, upsertPerson } from "@/lib/queries";
 import { icsUrl, mapUrl, submitRsvp } from "@/lib/rsvp-lifecycle";
 
@@ -110,6 +111,7 @@ export async function POST(request: Request) {
           : night.city,
         title: night.title,
         videoUrl: night.youtube_url ?? "",
+        hostName: (await getHostByPersonId(night.host_person_id))?.display_name ?? "",
         message,
       });
     }

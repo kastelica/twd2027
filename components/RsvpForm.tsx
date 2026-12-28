@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { HostChip, type HostChipData } from "@/components/HostChip";
 
 type Confirmation = {
   status: string;
@@ -14,9 +16,24 @@ type Confirmation = {
   venue: string;
   title: string;
   videoUrl: string;
+  hostName: string;
 };
 
-export function RsvpForm({ nightId, full }: { nightId: string; full?: boolean }) {
+export function RsvpForm({
+  nightId,
+  full,
+  name = "",
+  email = "",
+  signedIn = false,
+  host = null,
+}: {
+  nightId: string;
+  full?: boolean;
+  host?: HostChipData | null;
+  name?: string;
+  email?: string;
+  signedIn?: boolean;
+}) {
   const [status, setStatus] = useState("");
   const [done, setDone] = useState<Confirmation | null>(null);
 
@@ -45,6 +62,9 @@ export function RsvpForm({ nightId, full }: { nightId: string; full?: boolean })
         <h2>{done.status === "waitlist" ? "You are on the waitlist" : "You are on the list"}</h2>
         {done.message ? <p>{done.message}</p> : null}
         <p>{done.title}</p>
+        <p>
+          <HostChip host={host} />
+        </p>
         <p className="rsvp-confirm-when">
           <span>{done.date}</span>
           <span>{done.time}</span>
@@ -70,6 +90,15 @@ export function RsvpForm({ nightId, full }: { nightId: string; full?: boolean })
         <p>
           <a href={done.cancelUrl}>Cancel this RSVP</a>
         </p>
+        {signedIn ? (
+          <p>
+            <Link href="/account">My nights</Link>
+          </p>
+        ) : (
+          <p>
+            <Link href="/login">Log in to manage your nights</Link>
+          </p>
+        )}
       </div>
     );
   }
@@ -79,11 +108,11 @@ export function RsvpForm({ nightId, full }: { nightId: string; full?: boolean })
       {full ? <p>This night is full. RSVP puts you on the waitlist.</p> : null}
       <div>
         <label htmlFor="rsvp-name">Name</label>
-        <input id="rsvp-name" name="name" required />
+        <input id="rsvp-name" name="name" required defaultValue={name} />
       </div>
       <div>
         <label htmlFor="rsvp-email">Email</label>
-        <input id="rsvp-email" name="email" type="email" required />
+        <input id="rsvp-email" name="email" type="email" required defaultValue={email} readOnly={signedIn} />
       </div>
       <div>
         <button type="submit">{full ? "Join the waitlist" : "RSVP"}</button>

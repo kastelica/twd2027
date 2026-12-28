@@ -31,8 +31,6 @@ export function SiteFooter() {
         </div>
         <div className="footer-col">
           <h2>Get involved</h2>
-          <Link href="/host">Host a night</Link>
-          <Link href="/host/playbook">Host playbook</Link>
           <Link href="/membership">Membership</Link>
         </div>
         <div className="footer-col">

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
+import { useRouter } from "next/navigation";
 
 const LINKS = [
   { href: "/nights", label: "Nights" },
   { href: "/how", label: "How a night works" },
-  { href: "/host", label: "Host" },
   { href: "/membership", label: "Membership" },
   { href: "/about", label: "About" },
 ];
@@ -37,7 +37,18 @@ function MenuIcon({ open }: { open: boolean }) {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [account, setAccount] = useState<{ signedIn: boolean; firstName?: string } | null>(null);
   const menuId = useId();
+  const router = useRouter();
+
+  useEffect(() => {
+    void fetch("/api/account")
+      .then((response) => response.json())
+      .then((body: { signedIn?: boolean; firstName?: string }) => {
+        setAccount({ signedIn: Boolean(body.signedIn), firstName: body.firstName });
+      })
+      .catch(() => setAccount({ signedIn: false }));
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -52,6 +63,14 @@ export function SiteHeader() {
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  async function logout() {
+    await fetch("/api/login/logout", { method: "POST" });
+    setAccount({ signedIn: false });
+    setOpen(false);
+    router.push("/");
+    router.refresh();
+  }
 
   return (
     <header className="site-header">
@@ -75,6 +94,20 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          {account?.signedIn ? (
+            <>
+              <Link href="/account" onClick={() => setOpen(false)}>
+                {account.firstName || "My account"}
+              </Link>
+              <button type="button" className="nav-text" onClick={() => void logout()}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <Link href="/login" onClick={() => setOpen(false)}>
+              Log in
+            </Link>
+          )}
         </nav>
       </div>
     </header>

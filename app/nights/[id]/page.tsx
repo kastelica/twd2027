@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DateBlock } from "@/components/DateBlock";
+import { HostChip } from "@/components/HostChip";
 import { PublicShell } from "@/components/PublicShell";
 import { RsvpForm } from "@/components/RsvpForm";
 import { TopicVideo } from "@/components/TopicVideo";
@@ -8,7 +9,9 @@ import { VenueLine } from "@/components/VenueLine";
 import { isAdmin } from "@/lib/auth";
 import { formatNightWhen } from "@/lib/format";
 import { isPublicNight } from "@/lib/cities";
+import { getHostByPersonId } from "@/lib/host-public";
 import { getNight, listTopicItems } from "@/lib/queries";
+import { getSignedIn } from "@/lib/session";
 import { rsvpCounts } from "@/lib/rsvp-lifecycle";
 import { deckPath, nightPath } from "@/lib/slugs";
 
@@ -51,13 +54,26 @@ export default async function NightPage({
   const night = await getNight(id);
   if (!night || !isPublicNight(night)) notFound();
   const admin = await isAdmin();
+  const signedIn = await getSignedIn();
   const counts = await rsvpCounts(night.id).catch(() => ({ going: 0, waitlist: 0, capacity: night.capacity }));
   const questions = night.topic_id
     ? (await listTopicItems(night.topic_id))
         .filter((item) => item.kind === "question")
         .slice(0, 3)
     : [];
-  const hostHref = `/host?night=${encodeURIComponent(night.slug || night.id)}`;
+  const host = await getHostByPersonId(night.host_person_id);
+  const hostChip = host
+    ? {
+        slug: host.slug,
+        display_name: host.display_name,
+        photo_url: host.photo_url,
+        bio: host.bio,
+        why_host: host.why_host,
+        neighborhood: host.neighborhood,
+        rating_avg: host.rating_avg,
+        rating_count: host.rating_count,
+      }
+    : null;
 
   return (
     <PublicShell>
@@ -94,9 +110,6 @@ export default async function NightPage({
                 </ul>
               </div>
             ) : null}
-            <p className="host-topic-link">
-              <Link href={hostHref}>Host this topic</Link>
-            </p>
             {admin ? (
               <p className="host-launch">
                 <Link className="button" href={deckPath(night)}>
@@ -134,7 +147,9 @@ export default async function NightPage({
                 </div>
                 <div>
                   <dt>Host</dt>
-                  <dd>{night.host_name ?? "Host to be announced"}</dd>
+                  <dd>
+                    <HostChip host={hostChip} />
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -152,7 +167,14 @@ export default async function NightPage({
               <div className="rsvp-card" id="rsvp">
                 <h2>RSVP</h2>
                 <p>Leave a name and email so the host has a rough count.</p>
-                <RsvpForm nightId={night.id} full={counts.going >= counts.capacity} />
+                <RsvpForm
+                  nightId={night.id}
+                  full={counts.going >= counts.capacity}
+                  name={signedIn?.person.name ?? ""}
+                  email={signedIn?.email ?? ""}
+                  signedIn={Boolean(signedIn)}
+                  host={hostChip}
+                />
               </div>
             )}
           </aside>

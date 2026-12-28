@@ -81,6 +81,7 @@ function nightLines(night: Night): string {
     formatNightWhen(night.starts_at, night.city),
     venue,
     absoluteUrl(nightPath(night)),
+    night.host_name ? `Your host is ${night.host_name}.` : "Your host will be announced soon.",
   ].join("\n");
 }
 
@@ -374,6 +375,7 @@ export async function listPersonRsvps(personId: string) {
     title: nights[index]?.title ?? "Night",
     starts_at: nights[index]?.starts_at ?? "",
     slug: nights[index]?.slug ?? "",
+    host_person_id: nights[index]?.host_person_id ?? null,
   }));
 }
 

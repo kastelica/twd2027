@@ -12,6 +12,8 @@ export function DeckApp({
   surveyUrl,
   stillUrl,
   surveyQrDataUrl,
+  hostName,
+  tipQrDataUrl,
 }: {
   nightId: string;
   hostKey: string;
@@ -19,6 +21,8 @@ export function DeckApp({
   surveyUrl: string;
   stillUrl: string;
   surveyQrDataUrl: string;
+  hostName: string;
+  tipQrDataUrl: string;
 }) {
   const [live, setLive] = useState<LivePayload | null>(null);
   const [error, setError] = useState("");
@@ -231,14 +235,17 @@ export function DeckApp({
           <div className="deck-slide" key={`${slide.kind}-${live.slideIndex}`}>
             {slide.kind === "video" ? (
               <div className="deck-video">
-                <TopicVideo
-                  youtubeUrl={slide.youtubeUrl}
-                  title={slide.topic}
-                  videoTitle={slide.videoTitle}
-                  channelName={slide.channelName}
-                  duration={slide.duration}
-                  variant="deck"
-                />
+                <>
+                  <p className="deck-note">Tonight&apos;s host: {hostName || "Host announced soon"}</p>
+                  <TopicVideo
+                    youtubeUrl={slide.youtubeUrl}
+                    title={slide.topic}
+                    videoTitle={slide.videoTitle}
+                    channelName={slide.channelName}
+                    duration={slide.duration}
+                    variant="deck"
+                  />
+                </>
               </div>
             ) : null}
 
@@ -256,7 +263,7 @@ export function DeckApp({
             ) : null}
 
             {slide.kind === "close" ? (
-              <div className="qr-panel">
+              <div className={`qr-panel${tipQrDataUrl ? " qr-panel-pair" : ""}`}>
                 <div>
                   <h1>Thanks for coming</h1>
                   <p className="deck-note">
@@ -267,6 +274,13 @@ export function DeckApp({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={surveyQr} alt="QR code for the survey" />
                 </div>
+                {tipQrDataUrl ? (
+                  <div className="qr-frame">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={tipQrDataUrl} alt="QR code to tip the host" />
+                    <p className="deck-note">Tip the host</p>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>

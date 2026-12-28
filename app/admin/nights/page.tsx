@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
-import { saveNight } from "@/lib/admin-actions";
+import { assignNightHost, saveNight } from "@/lib/admin-actions";
 import { formatNightShort } from "@/lib/format";
 import { listHosts, listNights, listTopics, listVenues } from "@/lib/queries";
 import { rsvpCounts } from "@/lib/rsvp-lifecycle";
@@ -67,7 +67,20 @@ export default async function AdminNightsPage({
                 </td>
                 <td>{night.city}</td>
                 <td>{night.venue_name}</td>
-                <td>{night.host_name}</td>
+                <td>
+                  <form action={assignNightHost}>
+                    <input type="hidden" name="id" value={night.id} />
+                    <select name="host_person_id" defaultValue={night.host_person_id ?? ""} aria-label={`Host for ${night.title}`}>
+                      <option value="">None yet</option>
+                      {hosts.map((host) => (
+                        <option key={host.person_id} value={host.person_id}>
+                          {host.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button type="submit">Save host</button>
+                  </form>
+                </td>
                 <td>
                   {countsById.get(night.id)?.going ?? 0} of {night.capacity}
                 </td>

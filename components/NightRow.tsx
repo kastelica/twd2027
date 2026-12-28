@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { DateBlock } from "@/components/DateBlock";
+import { HostChip, type HostChipData } from "@/components/HostChip";
 import { TopicStill } from "@/components/TopicStill";
 import { VenueLine } from "@/components/VenueLine";
 import { formatNightWhen } from "@/lib/format";
@@ -13,14 +14,15 @@ export function NightRow({
   night,
   questions = [],
   showStill = false,
+  host = null,
 }: {
   night: Night;
   questions?: string[];
   showStill?: boolean;
+  host?: HostChipData | null;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const hostHref = `/host?night=${encodeURIComponent(night.slug || night.id)}`;
   const nightHref = nightPath(night);
   const rsvpHref = night.ticket_url || `${nightHref}#rsvp`;
 
@@ -46,6 +48,9 @@ export function NightRow({
           ) : null}
         </div>
       </Link>
+      <p className="night-host">
+        <HostChip host={host} />
+      </p>
       <div className="night-more-bar">
         <button
           type="button"
@@ -106,7 +111,6 @@ export function NightRow({
               ) : (
                 <Link href={rsvpHref}>RSVP</Link>
               )}
-              <Link href={hostHref}>Host this topic</Link>
             </p>
           </div>
         </div>

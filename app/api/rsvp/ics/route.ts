@@ -23,6 +23,7 @@ export async function GET(request: Request) {
     `DTEND:${stamp(nightEndIso(night))}`,
     `SUMMARY:${night.title}`,
     `LOCATION:${location}`,
+    `DESCRIPTION:${night.host_name ? `Your host is ${night.host_name}.` : "Host announced soon."}`,
     "END:VEVENT",
     "END:VCALENDAR",
     "",
