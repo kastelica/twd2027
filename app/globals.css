@@ -142,18 +142,25 @@ svg {
 
 .nav-toggle {
   display: none;
-  border: 1px solid var(--cream);
+  border: 0;
   background: transparent;
   color: var(--cream);
-  font: inherit;
-  padding: 0.35rem 0.7rem;
+  padding: 0;
+  width: 24px;
+  height: 24px;
   cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-toggle svg {
+  display: block;
 }
 
 .nav-toggle:hover,
 .nav-toggle:focus-visible {
   color: var(--brass);
-  border-color: var(--brass);
 }
 
 .band {
@@ -1328,10 +1335,16 @@ td {
 @media (max-width: 720px) {
   .site-header-inner {
     align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .brand {
+    min-width: 0;
   }
 
   .nav-toggle {
     display: inline-flex;
+    margin-left: auto;
   }
 
   .nav {
