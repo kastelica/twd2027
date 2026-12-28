@@ -6,6 +6,7 @@ import { DateBlock } from "@/components/DateBlock";
 import { TopicStill } from "@/components/TopicStill";
 import { VenueLine } from "@/components/VenueLine";
 import { formatNightWhen } from "@/lib/format";
+import { nightPath } from "@/lib/slugs";
 import type { Night } from "@/lib/types";
 
 export function NightRow({
@@ -19,8 +20,8 @@ export function NightRow({
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const hostHref = `/host?night=${encodeURIComponent(night.id)}`;
-  const nightHref = `/nights/${night.id}`;
+  const hostHref = `/host?night=${encodeURIComponent(night.slug || night.id)}`;
+  const nightHref = nightPath(night);
   const rsvpHref = night.ticket_url || `${nightHref}#rsvp`;
 
   return (

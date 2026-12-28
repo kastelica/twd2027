@@ -1,9 +1,17 @@
 import type { MetadataRoute } from "next";
 import { listNights } from "@/lib/queries";
 import { absoluteUrl } from "@/lib/site";
+import { nightPath } from "@/lib/slugs";
+
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const nights = await listNights({});
+  let nights: Awaited<ReturnType<typeof listNights>> = [];
+  try {
+    nights = await listNights({});
+  } catch {
+    nights = [];
+  }
   const pages = [
     "/",
     "/nights",
@@ -25,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...nights
       .filter((night) => !night.is_trial)
       .map((night) => ({
-        url: absoluteUrl(`/nights/${night.id}`),
+        url: absoluteUrl(nightPath(night)),
         changeFrequency: "weekly" as const,
         priority: 0.6,
       })),

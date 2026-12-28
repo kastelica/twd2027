@@ -6,6 +6,7 @@ import { TopicStill } from "@/components/TopicStill";
 import { formatNextNightLabel, formatVenuePlace } from "@/lib/format";
 import { withNightQuestions } from "@/lib/night-list";
 import { listUpcomingNights } from "@/lib/queries";
+import { nightPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
 
@@ -30,11 +31,11 @@ export default async function HomePage() {
                   {formatNextNightLabel(featured.starts_at, featured.city)}
                 </p>
                 <h1>
-                  <Link href={`/nights/${featured.id}`}>{featured.title}</Link>
+                  <Link href={nightPath(featured)}>{featured.title}</Link>
                 </h1>
                 <p className="featured-venue">{venue}</p>
                 <p>
-                  <Link href={`/nights/${featured.id}#rsvp`}>RSVP</Link>
+                  <Link href={`${nightPath(featured)}#rsvp`}>RSVP</Link>
                 </p>
               </div>
             ) : (
@@ -46,7 +47,7 @@ export default async function HomePage() {
           </div>
           <div className="home-art">
             {featured ? (
-              <Link className="home-art-link" href={`/nights/${featured.id}`}>
+              <Link className="home-art-link" href={nightPath(featured)}>
                 <TopicStill
                   url={featured.youtube_url}
                   placeholder={!featured.youtube_url}

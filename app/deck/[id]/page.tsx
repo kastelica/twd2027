@@ -4,6 +4,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { isAdmin } from "@/lib/auth";
 import { siteOrigin } from "@/lib/origin";
 import { getNight } from "@/lib/queries";
+import { nightPath } from "@/lib/slugs";
 import { youtubeId } from "@/lib/youtube";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export default async function DeckPage({
     );
   }
 
-  const surveyPath = `/nights/${night.id}/survey`;
+  const surveyPath = nightPath(night, "/survey");
   const surveyUrl = `${await siteOrigin()}${surveyPath}`;
   const stillId = night.youtube_url ? youtubeId(night.youtube_url) : null;
 

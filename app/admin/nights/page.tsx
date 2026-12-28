@@ -3,6 +3,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { saveNight } from "@/lib/admin-actions";
 import { formatNightShort } from "@/lib/format";
 import { listHosts, listNights, listTopics, listVenues } from "@/lib/queries";
+import { adminNightPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
 
@@ -43,13 +44,13 @@ export default async function AdminNightsPage({
             {nights.map((night) => (
               <tr className="admin-night-row" key={night.id}>
                 <td>
-                  <Link href={`/admin/nights/${night.id}`}>
+                  <Link href={adminNightPath(night)}>
                     {formatNightShort(night.starts_at, night.city)}
                   </Link>
                 </td>
                 <td>{night.is_trial ? "trial" : ""}</td>
                 <td>
-                  <Link href={`/admin/nights/${night.id}`}>{night.title}</Link>
+                  <Link href={adminNightPath(night)}>{night.title}</Link>
                   {night.is_example ? " · example" : ""}
                 </td>
                 <td>{night.city}</td>

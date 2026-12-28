@@ -88,6 +88,7 @@ export type Venue = {
 
 export type Topic = {
   id: string;
+  slug: string;
   title: string;
   video_url: string;
   youtube_url: string;
@@ -111,8 +112,29 @@ export type TopicItem = {
   poll_options: string;
 };
 
+export type NightRecord = {
+  id: string;
+  slug: string;
+  city: string;
+  venue_id: string | null;
+  host_person_id: string | null;
+  deck_id: string | null;
+  topic_id: string | null;
+  starts_at: string;
+  title: string;
+  attendance_count: number | null;
+  notes: string;
+  is_example: boolean;
+  is_trial: boolean;
+  venue_tbc: boolean;
+  guest_code: string;
+  host_key: string;
+  ticket_url: string;
+};
+
 export type Night = {
   id: string;
+  slug: string;
   city: string;
   venue_id: string | null;
   host_person_id: string | null;

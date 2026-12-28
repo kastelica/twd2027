@@ -4,6 +4,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { saveNight } from "@/lib/admin-actions";
 import { toDatetimeLocal } from "@/lib/format";
 import { getNight, listHosts, listNightRecaps, listRsvps, listSurveyResponses, listTopics, listVenues } from "@/lib/queries";
+import { deckPath, nightPath, notesPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
 
@@ -19,31 +20,31 @@ export default async function AdminNightPage({
     listVenues(),
     listHosts(),
     listTopics(),
-    listRsvps(id),
-    listSurveyResponses(id),
-    listNightRecaps(id),
+    listRsvps(night.id),
+    listSurveyResponses(night.id),
+    listNightRecaps(night.id),
   ]);
 
   return (
     <AdminShell>
       <h1>{night.title}</h1>
       <div className="admin-links">
-        <Link href={`/nights/${night.id}/survey`}>Survey</Link>
-        <Link href={`/deck/${night.id}`}>Start slideshow</Link>
-        <Link href={`/nights/${night.id}`}>Night page</Link>
+        <Link href={nightPath(night, "/survey")}>Survey</Link>
+        <Link href={deckPath(night)}>Start slideshow</Link>
+        <Link href={nightPath(night)}>Night page</Link>
         <Link href="/host/playbook">Host playbook</Link>
-        <Link href={`/nights/${night.id}/recap`}>Recap form</Link>
+        <Link href={nightPath(night, "/recap")}>Recap form</Link>
       </div>
       <p>
         Host notes:{" "}
-        <Link href={`/notes/${night.id}?k=${night.host_key}`}>
-          /notes/{night.id}?k={night.host_key}
+        <Link href={`${notesPath(night)}?k=${night.host_key}`}>
+          {notesPath(night)}?k={night.host_key}
         </Link>
       </p>
       <p>
         Host recap:{" "}
-        <Link href={`/nights/${night.id}/recap?k=${night.host_key}`}>
-          /nights/{night.id}/recap?k={night.host_key}
+        <Link href={`${nightPath(night, "/recap")}?k=${night.host_key}`}>
+          {nightPath(night, "/recap")}?k={night.host_key}
         </Link>
       </p>
       <form className="form-grid" action={saveNight}>

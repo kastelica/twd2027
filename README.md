@@ -11,7 +11,7 @@ Public site, night deck, and a lightweight CRM for Thinking While Drinking. The 
 
 Paid membership and night tickets will live on [Eventship](https://eventship.com). This app does not take payment.
 
-Live data lives in the Supabase `twd` schema. Cities, venues, nights, topics, videos, concepts, questions, and deck data are also committed as JSON under `data/` so builds and previews can still read them when `DATABASE_URL` is unset. Forms and admin edits need the database.
+Live data lives in the Supabase `twd` schema. The server talks to it with `@supabase/supabase-js` and the service role key. Pages, forms, and admin all read and write those tables.
 
 ## Local run
 
@@ -20,7 +20,7 @@ npm install
 cp .env.example .env.local
 ```
 
-Set `ADMIN_PASSWORD` in `.env.local`. Set `DATABASE_URL` to the Supabase pooler URL when you want forms and admin edits to save.
+Set `ADMIN_PASSWORD`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
 
 ```bash
 npm run dev
@@ -30,15 +30,16 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Demo night, on the proposed San Diego schedule:
 
-- Public night: `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1`
-- Tablet deck: `/deck/dddddddd-dddd-4ddd-8ddd-ddddddddddd1`
-- Survey: `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/survey`
-- Recap: `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1/recap`
+- Public night: `/nights/jan-24-are-we-lonelier-than-we-admit`
+- Tablet deck: `/deck/jan-24-are-we-lonelier-than-we-admit`
+- Survey: `/nights/jan-24-are-we-lonelier-than-we-admit/survey`
+- Recap: `/nights/jan-24-are-we-lonelier-than-we-admit/recap`
+- Old UUID links such as `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1` redirect to the slug.
 - Host playbook: `/host/playbook`
 - Old guest path `/g/putoff` opens that survey.
 - After signing in at `/admin/login`, the night page shows Start slideshow. Public visitors do not see that button.
 
-Topics live in the `twd` schema after the seed migration, and in `data/topics.json` as a read-only fallback. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube URL, the video title, channel name, duration, the video's core concept, and five questions. Seeded slate titles are marked proposed in admin only. If a topic has no YouTube URL, the night page and the first guest deck slide say the video is not set yet. Admin can edit topics, nights, venues, people, and hosts when `DATABASE_URL` is set.
+Topics live in the `twd` schema after the seed migration. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube URL, the video title, channel name, duration, the video's core concept, and five questions. Seeded slate titles are marked proposed in admin only. If a topic has no YouTube URL, the night page and the first guest deck slide say the video is not set yet. Admin can edit topics, nights, venues, people, and hosts.
 
 ## Environment variables
 
@@ -47,25 +48,31 @@ Add these in Vercel under Project Settings → Environment Variables. `.env.exam
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | Yes | Shared password for `/admin`. Without it, admin stays closed. |
-| `DATABASE_URL` | Yes for saving forms and admin edits | Supabase transaction pooler connection string on port 6543. The server uses the `postgres` package with `prepare: false` and SSL, and queries only `twd.` tables. |
+| `SUPABASE_URL` | Yes | `https://laoanpsatnjpawxogaqj.supabase.co`. Server-side only. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | New-style `sb_secret_...` key. Server-side only. Never expose it to the browser. The client is created with `{ db: { schema: "twd" }, auth: { persistSession: false } }`. |
 | `ADMIN_SESSION_SECRET` | No | Signs the admin session cookie. If unset, the app derives a secret from `ADMIN_PASSWORD`. |
 | `MEMBERSHIP_URL` | No | Eventship membership page. Leave blank until the real URL is known. Admin Settings can override it. |
 | `NEXT_PUBLIC_SITE_URL` | No | Public origin for canonical URLs, Open Graph, the sitemap, and QR codes. Defaults to `https://thinkingwhiledrinking.org`. |
 
 `VERCEL` is set by Vercel. Do not add it yourself.
 
-If a form is submitted on Vercel before Blob is connected, the form shows an error instead of crashing.
+If a form cannot reach Supabase, the form shows an error instead of crashing. `/api/health` reports whether the `twd` schema is reachable.
 
 ## Deploy on Vercel
 
-Vercel auto-detects Next.js. The build command is `npm run build`. The build does not run migrations. Apply the SQL files in `supabase/migrations/` yourself, in filename order.
+Vercel auto-detects Next.js. The build command is `npm run build`. The build does not run migrations. Apply the SQL files in `supabase/migrations/` yourself, in filename order:
+
+1. `20261227220000_twd_schema.sql`
+2. `20261227220100_twd_seed.sql`
+3. `20261227230000_twd_slugs.sql`
 
 1. Import [kastelica/twd2027](https://github.com/kastelica/twd2027) into the Vercel team. Project name `twd2027` is fine.
 2. Set `ADMIN_PASSWORD` to a password only hosts and HQ should know.
-3. Set `DATABASE_URL` to the Supabase transaction pooler URL for project `laoanpsatnjpawxogaqj`.
-4. Optionally set `ADMIN_SESSION_SECRET`, `MEMBERSHIP_URL`, and `NEXT_PUBLIC_SITE_URL`.
-5. Deploy. If `DATABASE_URL` is missing, public pages still read the bundled JSON.
-6. Open `/admin/login`, sign in, and check People, Hosts, Venues, Nights, and Topics.
+3. Set `SUPABASE_URL` to `https://laoanpsatnjpawxogaqj.supabase.co`.
+4. Set `SUPABASE_SERVICE_ROLE_KEY` to the project's secret key. Keep it server-side.
+5. Optionally set `ADMIN_SESSION_SECRET`, `MEMBERSHIP_URL`, and `NEXT_PUBLIC_SITE_URL`.
+6. Deploy. Open `/api/health` and confirm `{ "db": "ok" }`.
+7. Open `/admin/login`, sign in, and check People, Hosts, Venues, Nights, and Topics.
 
 Membership is $10 a month or $100 a year, with 2 free nights a month. Extra nights are $10.
 
@@ -79,10 +86,10 @@ Membership is $10 a month or $100 a year, with 2 free nights a month. Extra nigh
 - Move city hosts through applied, trial, active, and paused, and record the regular night each host owns
 - Keep venues with contact, notes, quiet-enough, and wifi
 - Schedule nights with city, venue, host, topic, RSVPs, attendance, and an optional Eventship ticket or RSVP URL
-- Read topics: title, YouTube URL, video title, channel name, duration, core concept, questions, and private host tips. Edit `data/*.json` to change them.
+- Edit topics: title, YouTube URL, video title, channel name, duration, core concept, questions, and private host tips.
 - Read survey responses and host recaps for each night.
 
-Email signup, membership interest, host applications, and local RSVP forms write into Blob or the local `.data/` store. This app does not send email.
+Email signup, membership interest, host applications, and RSVP forms write into the `twd` schema. This app does not send email.
 
 ## Later move from the current site
 
