@@ -12,7 +12,10 @@ create table if not exists twd.admins (
 );
 
 insert into twd.admins (email)
-values ('aaron@example.twd'), ('bob@example.twd')
+values
+  ('kastelica@gmail.com'),
+  ('howdy@thinkingwhiledrinking.org'),
+  ('rkleemann@gmail.com')
 on conflict (email) do nothing;
 
 alter table twd.admins enable row level security;
