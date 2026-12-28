@@ -1621,6 +1621,14 @@ td {
   width: 100%;
 }
 
+.deck-video-slide .deck-video {
+  padding-top: 5.8rem;
+}
+
+.deck-video-slide .deck-note {
+  padding: 0 1.1rem;
+}
+
 .deck-video-slide .deck-backdrop,
 .deck-video-slide .deck-shade {
   display: none;
