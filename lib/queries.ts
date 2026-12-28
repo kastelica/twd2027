@@ -1,5 +1,6 @@
 import { friendlyWriteError, logDbError, requireSupabase, usingSupabase } from "./db";
 import { isEmail, newGuestCode, newHostKey, newId, normalizeEmail } from "./ids";
+import { getHostByPersonId } from "./host-public";
 import { isUuid, nightSlug, topicSlug } from "./slugs";
 import type {
   ApplicationStatus,
@@ -796,6 +797,17 @@ export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
   return read("buildLiveSlides", [], async () => {
     const topicTitle = night.topic_title || night.title || "Today";
     const slides: LiveSlide[] = [];
+    const host = await getHostByPersonId(night.host_person_id);
+    const hostSlide: LiveSlide | null = host
+      ? {
+          kind: "host",
+          slug: host.slug,
+          displayName: host.display_name,
+          photoUrl: host.photo_url,
+          bio: host.bio,
+          hasTip: Boolean(host.venmo || host.cash_app || host.paypal),
+        }
+      : null;
     if (!night.topic_id) {
       slides.push({
         kind: "video",
@@ -805,6 +817,7 @@ export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
         channelName: "",
         duration: "",
       });
+      if (hostSlide) slides.push(hostSlide);
     } else {
       const topicResult = await requireSupabase().from("topics").select("*").eq("id", night.topic_id).maybeSingle();
       throwIf(topicResult.error);
@@ -818,6 +831,7 @@ export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
           channelName: topic.channel_name || "",
           duration: topic.duration || "",
         });
+        if (hostSlide) slides.push(hostSlide);
         slides.push({
           kind: "concept",
           topic: topic.title,
@@ -842,6 +856,16 @@ export async function buildLiveSlides(night: Night): Promise<LiveSlide[]> {
             });
           }
         }
+      } else {
+        slides.push({
+          kind: "video",
+          topic: topicTitle,
+          youtubeUrl: "",
+          videoTitle: "",
+          channelName: "",
+          duration: "",
+        });
+        if (hostSlide) slides.push(hostSlide);
       }
     }
     slides.push({ kind: "close", topic: topicTitle });

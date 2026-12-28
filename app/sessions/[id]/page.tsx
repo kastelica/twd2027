@@ -62,6 +62,7 @@ export default async function NightPage({
         .slice(0, 3)
     : [];
   const host = await getHostByPersonId(night.host_person_id);
+  const assignedHost = Boolean(signedIn && night.host_person_id && signedIn.person.id === night.host_person_id);
   const hostChip = host
     ? {
         slug: host.slug,
@@ -110,13 +111,24 @@ export default async function NightPage({
                 </ul>
               </div>
             ) : null}
-            {admin ? (
-              <p className="host-launch">
-                <Link className="button" href={deckPath(night)}>
-                  Start slideshow
-                </Link>
-              </p>
-            ) : null}
+            <p className="host-launch">
+              <Link href={deckPath(night)}>Preview the slideshow</Link>
+              {admin || assignedHost ? (
+                <>
+                  {" "}
+                  <Link
+                    className="button"
+                    href={
+                      admin
+                        ? deckPath(night)
+                        : `${deckPath(night)}?k=${encodeURIComponent(night.host_key)}`
+                    }
+                  >
+                    Start slideshow
+                  </Link>
+                </>
+              ) : null}
+            </p>
           </div>
 
           <aside className="topic-aside">
