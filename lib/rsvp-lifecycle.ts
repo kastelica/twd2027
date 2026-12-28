@@ -227,15 +227,13 @@ export async function submitRsvp(input: {
     };
   }
 
-  const membership = await rsvpForMember({ nightId: night.id, personId: person.id, email });
-  const full = (await goingCount(night.id)) > night.capacity;
-  const status: RsvpStatus = full ? "waitlist" : "going";
-  const updated = await requireSupabase()
-    .from("rsvps")
-    .update({ status, email })
-    .eq("night_id", night.id)
-    .eq("person_id", person.id);
-  throwIf(updated.error);
+  const status: "going" | "waitlist" = (await goingCount(night.id)) >= night.capacity ? "waitlist" : "going";
+  const membership = await rsvpForMember({
+    nightId: night.id,
+    personId: person.id,
+    email,
+    status,
+  });
   await sendRsvpEmail(
     night,
     {
@@ -243,13 +241,13 @@ export async function submitRsvp(input: {
       email,
       name: person.name,
       status,
-      member_free: membership.memberFree && status === "going",
+      member_free: membership.memberFree,
     },
     "confirmation",
   );
   return {
     status,
-    memberFree: membership.memberFree && status === "going",
+    memberFree: membership.memberFree,
     paidNight: membership.paidNight,
     ticketUrl: membership.ticketUrl || night.ticket_url,
     cancelUrl: cancelUrl(night.id, person.id),
@@ -302,12 +300,12 @@ async function promoteWaitlist(night: Night): Promise<void> {
     .maybeSingle();
   throwIf(next.error);
   if (!next.data) return;
-  const updated = await requireSupabase()
-    .from("rsvps")
-    .update({ status: "going" })
-    .eq("night_id", night.id)
-    .eq("person_id", next.data.person_id);
-  throwIf(updated.error);
+  const membership = await rsvpForMember({
+    nightId: night.id,
+    personId: String(next.data.person_id),
+    email: String(next.data.email ?? ""),
+    status: "going",
+  });
   await sendRsvpEmail(
     night,
     {
@@ -315,7 +313,7 @@ async function promoteWaitlist(night: Night): Promise<void> {
       email: String(next.data.email ?? ""),
       name: "",
       status: "going",
-      member_free: Boolean(next.data.member_free),
+      member_free: membership.memberFree,
     },
     "waitlist_promotion",
   );

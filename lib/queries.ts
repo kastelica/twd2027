@@ -1018,9 +1018,11 @@ export async function rsvpForMember(input: {
   nightId: string;
   personId: string;
   email: string;
+  status?: "going" | "waitlist";
 }): Promise<{ memberFree: boolean; paidNight: boolean; ticketUrl: string; used: number }> {
   return write("rsvpForMember", async () => {
     const email = normalizeEmail(input.email);
+    const status = input.status ?? "going";
     const nights = await loadNights({ id: input.nightId });
     const night = nights[0] ?? null;
     const members = await requireSupabase()
@@ -1031,20 +1033,21 @@ export async function rsvpForMember(input: {
     throwIf(members.error);
     const used = await memberFreeNightsUsed(email);
     const isMember = (members.data?.length ?? 0) > 0;
-    const memberFree = isMember && used < 2;
+    const memberFree = isMember && used < 2 && status === "going";
     const { error } = await requireSupabase().from("rsvps").upsert(
       {
         night_id: input.nightId,
         person_id: input.personId,
         email,
         member_free: memberFree,
+        status,
       },
       { onConflict: "night_id,person_id" },
     );
     throwIf(error);
     return {
       memberFree,
-      paidNight: isMember && !memberFree,
+      paidNight: isMember && !memberFree && status === "going",
       ticketUrl: night?.ticket_url ?? "",
       used: memberFree ? used + 1 : used,
     };
