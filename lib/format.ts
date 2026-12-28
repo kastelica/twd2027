@@ -14,6 +14,25 @@ export function formatNightWhen(iso: string | Date, city?: string): string {
   }).format(date);
 }
 
+export function formatNightDate(iso: string | Date, city?: string): string {
+  const date = typeof iso === "string" ? new Date(iso) : iso;
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: timeZoneForCity(city),
+  }).format(date);
+}
+
+export function formatNightTime(iso: string | Date, city?: string): string {
+  const date = typeof iso === "string" ? new Date(iso) : iso;
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: timeZoneForCity(city),
+  }).format(date);
+}
+
 export function nightDateParts(iso: string | Date, city?: string) {
   const date = typeof iso === "string" ? new Date(iso) : iso;
   const zone = timeZoneForCity(city);

@@ -12,6 +12,8 @@ import {
   deleteTopicItemRecord,
   deleteTopicRecord,
   deleteVenueRecord,
+  addNightRecap,
+  getNight,
   getNightRecord,
   getTopic,
   getVenue,
@@ -30,6 +32,7 @@ import {
 } from "./queries";
 import { adminNightPath, adminTopicPath } from "./slugs";
 import type { Topic, TopicItem } from "./types";
+import { listNightRoster, sendRsvpEmail, setRsvpStatus } from "./rsvp-lifecycle";
 import { isSafeHttpUrl, setSetting } from "./settings";
 import type { ApplicationStatus, HostStatus, PersonRole, Venue } from "./types";
 import { APPLICATION_STATUSES, HOST_STATUSES, PERSON_ROLES } from "./types";
@@ -106,6 +109,7 @@ export async function saveNight(formData: FormData) {
   const existing = (await getNightRecord(id)) ?? blankNightRecord(id);
   const attendanceRaw = String(formData.get("attendance_count") ?? "").trim();
   const ticketUrl = String(formData.get("ticket_url") ?? "").trim();
+  const capacityRaw = String(formData.get("capacity") ?? "").trim();
   if (ticketUrl && !isSafeHttpUrl(ticketUrl)) {
     redirect(`${adminNightPath(existing)}?error=url`);
   }
@@ -128,6 +132,7 @@ export async function saveNight(formData: FormData) {
     is_trial: formData.get("is_trial") === "on",
     venue_tbc: formData.get("venue_tbc") === "on",
     ticket_url: ticketUrl,
+    capacity: capacityRaw === "" ? existing.capacity || 25 : Math.max(1, Number(capacityRaw) || 25),
   });
   revalidatePath("/admin/nights");
   revalidatePath("/nights");
@@ -258,6 +263,56 @@ export async function importMemberCsv(formData: FormData) {
     .filter((part) => part.includes("@"));
   await importMembers(emails, String(formData.get("plan") ?? "monthly") === "yearly" ? "yearly" : "monthly");
   revalidatePath("/admin/people");
+}
+
+export async function updateAdminRsvp(formData: FormData) {
+  await requireAdmin();
+  const nightId = String(formData.get("nightId") ?? "");
+  const personId = String(formData.get("personId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (["going", "waitlist", "canceled", "attended", "no_show"].includes(status)) {
+    await setRsvpStatus(nightId, personId, status as "going" | "waitlist" | "canceled" | "attended" | "no_show");
+  }
+  revalidatePath("/admin/nights");
+}
+
+export async function resendAdminRsvp(formData: FormData) {
+  await requireAdmin();
+  const nightId = String(formData.get("nightId") ?? "");
+  const personId = String(formData.get("personId") ?? "");
+  const night = await getNight(nightId);
+  const roster = night ? await listNightRoster(nightId) : [];
+  const guest = roster.find((row) => row.person_id === personId);
+  if (night && guest) await sendRsvpEmail(night, guest, "confirmation");
+  revalidatePath("/admin/nights");
+}
+
+export async function emailGoingGuests(formData: FormData) {
+  await requireAdmin();
+  const nightId = String(formData.get("nightId") ?? "");
+  const night = await getNight(nightId);
+  if (!night) return;
+  const subject = String(formData.get("subject") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  const roster = await listNightRoster(nightId);
+  for (const guest of roster.filter((row) => row.status === "going")) {
+    await sendRsvpEmail(night, guest, "admin_blast", { subject, body });
+  }
+  revalidatePath("/admin/nights");
+}
+
+export async function saveHostRecap(formData: FormData) {
+  const nightId = String(formData.get("nightId") ?? "");
+  const hostKey = String(formData.get("hostKey") ?? "");
+  const night = await getNight(nightId);
+  if (!night || night.host_key !== hostKey) redirect("/host");
+  const headcount = Number(formData.get("headcount"));
+  const howItWent = String(formData.get("howItWent") ?? "").trim();
+  if (!Number.isInteger(headcount) || headcount < 0 || !howItWent) {
+    redirect(`/host/n/${night.slug || night.id}?k=${encodeURIComponent(hostKey)}`);
+  }
+  await addNightRecap({ nightId: night.id, headcount, howItWent, anythingToFix: "" });
+  redirect(`/host/n/${night.slug || night.id}?k=${encodeURIComponent(hostKey)}`);
 }
 
 export async function saveSettings(formData: FormData) {

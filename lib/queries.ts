@@ -158,6 +158,7 @@ function nightFromRow(row: Row): Night {
     guest_code: String(row.guest_code),
     host_key: String(row.host_key),
     ticket_url: String(row.ticket_url ?? ""),
+    capacity: Number(row.capacity ?? 25) || 25,
     venue_name: venue ? String(venue.name ?? "") || null : null,
     host_name: host ? String(host.name ?? "") || null : null,
     topic_title: topic ? String(topic.title ?? "") || null : null,
@@ -544,6 +545,7 @@ export function blankNightRecord(id: string): NightRecord {
     guest_code: newGuestCode(),
     host_key: newHostKey(),
     ticket_url: "",
+    capacity: 25,
   };
 }
 
@@ -602,6 +604,7 @@ export async function saveNightRecord(night: NightRecord): Promise<void> {
         guest_code: night.guest_code,
         host_key: night.host_key,
         ticket_url: night.ticket_url,
+        capacity: night.capacity || 25,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "id" },
@@ -964,7 +967,7 @@ export async function listRsvps(nightId: string) {
   return read("listRsvps", [], async () => {
     const { data, error } = await requireSupabase()
       .from("rsvps")
-      .select("created_at, member_free, people!rsvps_person_id_fkey ( id, name, email )")
+      .select("created_at, member_free, status, person_id, people!rsvps_person_id_fkey ( id, name, email )")
       .eq("night_id", nightId)
       .order("created_at");
     throwIf(error);
@@ -974,8 +977,10 @@ export async function listRsvps(nightId: string) {
         id: String(person?.id ?? ""),
         name: String(person?.name ?? ""),
         email: String(person?.email ?? ""),
+        person_id: String(row.person_id ?? person?.id ?? ""),
         created_at: iso(row.created_at),
         member_free: Boolean(row.member_free),
+        status: String(row.status ?? "going"),
       };
     });
   });
@@ -1003,6 +1008,7 @@ async function memberFreeNightsUsed(email: string): Promise<number> {
     .select("created_at")
     .eq("email", normalizeEmail(email))
     .eq("member_free", true)
+    .in("status", ["going", "attended", "no_show"])
     .gte("created_at", losAngelesMonthStartIso());
   throwIf(error);
   return data?.length ?? 0;
@@ -1012,9 +1018,11 @@ export async function rsvpForMember(input: {
   nightId: string;
   personId: string;
   email: string;
+  status?: "going" | "waitlist";
 }): Promise<{ memberFree: boolean; paidNight: boolean; ticketUrl: string; used: number }> {
   return write("rsvpForMember", async () => {
     const email = normalizeEmail(input.email);
+    const status = input.status ?? "going";
     const nights = await loadNights({ id: input.nightId });
     const night = nights[0] ?? null;
     const members = await requireSupabase()
@@ -1025,20 +1033,21 @@ export async function rsvpForMember(input: {
     throwIf(members.error);
     const used = await memberFreeNightsUsed(email);
     const isMember = (members.data?.length ?? 0) > 0;
-    const memberFree = isMember && used < 2;
+    const memberFree = isMember && used < 2 && status === "going";
     const { error } = await requireSupabase().from("rsvps").upsert(
       {
         night_id: input.nightId,
         person_id: input.personId,
         email,
         member_free: memberFree,
+        status,
       },
       { onConflict: "night_id,person_id" },
     );
     throwIf(error);
     return {
       memberFree,
-      paidNight: isMember && !memberFree,
+      paidNight: isMember && !memberFree && status === "going",
       ticketUrl: night?.ticket_url ?? "",
       used: memberFree ? used + 1 : used,
     };

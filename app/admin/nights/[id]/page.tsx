@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
-import { saveNight } from "@/lib/admin-actions";
+import { emailGoingGuests, resendAdminRsvp, saveNight, updateAdminRsvp } from "@/lib/admin-actions";
 import { toDatetimeLocal } from "@/lib/format";
 import { getNight, listHosts, listNightRecaps, listRsvps, listSurveyResponses, listTopics, listVenues } from "@/lib/queries";
 import { deckPath, nightPath, notesPath } from "@/lib/slugs";
@@ -110,6 +110,10 @@ export default async function AdminNightPage({
           />
         </div>
         <div>
+          <label htmlFor="capacity">Capacity</label>
+          <input id="capacity" name="capacity" type="number" min="1" defaultValue={night.capacity} />
+        </div>
+        <div>
           <label htmlFor="attendance_count">Attendance count</label>
           <input
             id="attendance_count"
@@ -158,14 +162,51 @@ export default async function AdminNightPage({
       </ul>
 
       <h2>RSVPs</h2>
+      <p>
+        <Link href={`/host/n/${night.slug || night.id}?k=${encodeURIComponent(night.host_key)}`}>
+          Host link
+        </Link>
+        {" · "}
+        <a href={`/api/admin/rsvps?night=${encodeURIComponent(night.id)}`}>Export CSV</a>
+      </p>
       {rsvps.length === 0 ? <p>None yet.</p> : null}
-      <ul>
+      <ul className="admin-roster">
         {rsvps.map((rsvp) => (
-          <li key={rsvp.id}>
-            {rsvp.name} · {rsvp.email}
+          <li key={rsvp.person_id || rsvp.id}>
+            {rsvp.name} · {rsvp.email} · {rsvp.status}
+            <form action={updateAdminRsvp}>
+              <input type="hidden" name="nightId" value={night.id} />
+              <input type="hidden" name="personId" value={rsvp.person_id || rsvp.id} />
+              <select name="status" defaultValue={rsvp.status}>
+                <option value="going">going</option>
+                <option value="waitlist">waitlist</option>
+                <option value="canceled">canceled</option>
+                <option value="attended">attended</option>
+                <option value="no_show">no_show</option>
+              </select>
+              <button type="submit">Save status</button>
+            </form>
+            <form action={resendAdminRsvp}>
+              <input type="hidden" name="nightId" value={night.id} />
+              <input type="hidden" name="personId" value={rsvp.person_id || rsvp.id} />
+              <button type="submit">Resend confirmation</button>
+            </form>
           </li>
         ))}
       </ul>
+      <h2>Email guests who are going</h2>
+      <form className="form-grid" action={emailGoingGuests}>
+        <input type="hidden" name="nightId" value={night.id} />
+        <div>
+          <label htmlFor="blast-subject">Subject</label>
+          <input id="blast-subject" name="subject" required />
+        </div>
+        <div>
+          <label htmlFor="blast-body">Message</label>
+          <textarea id="blast-body" name="body" required />
+        </div>
+        <button type="submit">Send</button>
+      </form>
     </AdminShell>
   );
 }

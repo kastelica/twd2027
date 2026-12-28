@@ -2,10 +2,23 @@
 
 import { FormEvent, useState } from "react";
 
-export function RsvpForm({ nightId }: { nightId: string }) {
+type Confirmation = {
+  status: string;
+  message: string;
+  ticketUrl: string;
+  cancelUrl: string;
+  icsUrl: string;
+  mapUrl: string;
+  date: string;
+  time: string;
+  venue: string;
+  title: string;
+  videoUrl: string;
+};
+
+export function RsvpForm({ nightId, full }: { nightId: string; full?: boolean }) {
   const [status, setStatus] = useState("");
-  const [done, setDone] = useState("");
-  const [ticketUrl, setTicketUrl] = useState("");
+  const [done, setDone] = useState<Confirmation | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -17,37 +30,53 @@ export function RsvpForm({ nightId }: { nightId: string }) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ kind: "rsvp", nightId, ...data }),
     });
-    const body = (await response.json()) as {
-      error?: string;
-      message?: string;
-      ticketUrl?: string;
-    };
+    const body = (await response.json()) as Confirmation & { error?: string };
     if (!response.ok) {
       setStatus(body.error ?? "Could not save that.");
       return;
     }
-    form.reset();
-    setDone(body.message ?? "You are on the list.");
-    setTicketUrl(body.ticketUrl ?? "");
+    setDone(body);
     setStatus("");
   }
 
   if (done) {
     return (
-      <div className="thank-you">
-        <h2>You are on the list</h2>
-        <p>{done}</p>
-        {ticketUrl ? (
+      <div className="thank-you rsvp-confirm">
+        <h2>{done.status === "waitlist" ? "You are on the waitlist" : "You are on the list"}</h2>
+        {done.message ? <p>{done.message}</p> : null}
+        <p>{done.title}</p>
+        <p className="rsvp-confirm-when">
+          <span>{done.date}</span>
+          <span>{done.time}</span>
+          <span>
+            {done.venue} <a href={done.mapUrl}>Map</a>
+          </span>
+        </p>
+        {done.videoUrl ? (
           <p>
-            <a href={ticketUrl}>Tickets and RSVP</a>
+            <a href={done.videoUrl}>Watch the video</a>
           </p>
         ) : null}
+        {done.ticketUrl && done.status !== "waitlist" ? (
+          <p>
+            <a href={done.ticketUrl}>Tickets</a>
+          </p>
+        ) : null}
+        {done.status !== "waitlist" ? (
+          <p>
+            <a href={done.icsUrl}>Add to calendar</a>
+          </p>
+        ) : null}
+        <p>
+          <a href={done.cancelUrl}>Cancel this RSVP</a>
+        </p>
       </div>
     );
   }
 
   return (
     <form className="form-grid" onSubmit={onSubmit}>
+      {full ? <p>This night is full. RSVP puts you on the waitlist.</p> : null}
       <div>
         <label htmlFor="rsvp-name">Name</label>
         <input id="rsvp-name" name="name" required />
@@ -57,7 +86,7 @@ export function RsvpForm({ nightId }: { nightId: string }) {
         <input id="rsvp-email" name="email" type="email" required />
       </div>
       <div>
-        <button type="submit">RSVP</button>
+        <button type="submit">{full ? "Join the waitlist" : "RSVP"}</button>
       </div>
       {status ? <p>{status}</p> : null}
     </form>

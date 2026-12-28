@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { savePersonNotes } from "@/lib/admin-actions";
 import { getPerson } from "@/lib/queries";
+import { listPersonRsvps } from "@/lib/rsvp-lifecycle";
 import { PERSON_ROLES } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function PersonPage({
   const { id } = await params;
   const person = await getPerson(id);
   if (!person) notFound();
+  const history = await listPersonRsvps(person.id).catch(() => []);
 
   return (
     <AdminShell>
@@ -52,6 +54,16 @@ export default async function PersonPage({
           <button type="submit">Save</button>
         </div>
       </form>
+      <h2>RSVP history</h2>
+      {history.length === 0 ? <p>No RSVPs yet.</p> : null}
+      <ul>
+        {history.map((row) => (
+          <li key={`${row.night_id}-${row.created_at}`}>
+            {row.title} · {row.status}
+            {row.member_free ? " · member night" : ""}
+          </li>
+        ))}
+      </ul>
     </AdminShell>
   );
 }

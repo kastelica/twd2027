@@ -3,6 +3,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { saveNight } from "@/lib/admin-actions";
 import { formatNightShort } from "@/lib/format";
 import { listHosts, listNights, listTopics, listVenues } from "@/lib/queries";
+import { rsvpCounts } from "@/lib/rsvp-lifecycle";
 import { adminNightPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,16 @@ export default async function AdminNightsPage({
     listHosts(),
     listTopics(),
   ]);
+  const counts = await Promise.all(
+    nights.map(async (night) => {
+      try {
+        return [night.id, await rsvpCounts(night.id)] as const;
+      } catch {
+        return [night.id, { going: night.rsvp_count, waitlist: 0, capacity: night.capacity }] as const;
+      }
+    }),
+  );
+  const countsById = new Map(counts);
 
   return (
     <AdminShell>
@@ -37,7 +48,8 @@ export default async function AdminNightsPage({
               <th>City</th>
               <th>Venue</th>
               <th>Host</th>
-              <th>RSVPs</th>
+              <th>Going</th>
+              <th>Waitlist</th>
             </tr>
           </thead>
           <tbody>
@@ -56,7 +68,10 @@ export default async function AdminNightsPage({
                 <td>{night.city}</td>
                 <td>{night.venue_name}</td>
                 <td>{night.host_name}</td>
-                <td>{night.rsvp_count}</td>
+                <td>
+                  {countsById.get(night.id)?.going ?? 0} of {night.capacity}
+                </td>
+                <td>{countsById.get(night.id)?.waitlist ?? 0}</td>
               </tr>
             ))}
           </tbody>

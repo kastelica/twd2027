@@ -130,6 +130,7 @@ export type NightRecord = {
   guest_code: string;
   host_key: string;
   ticket_url: string;
+  capacity: number;
 };
 
 export type Night = {
@@ -150,6 +151,7 @@ export type Night = {
   guest_code: string;
   host_key: string;
   ticket_url: string;
+  capacity: number;
   venue_name: string | null;
   host_name: string | null;
   topic_title: string | null;
