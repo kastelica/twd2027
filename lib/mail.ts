@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from "./site";
+import { CONTACT_EMAIL, MAIL_FROM_EMAIL } from "./site";
 
 export type MailResult = { sent: boolean; skipped?: boolean; error?: string };
 
@@ -21,7 +21,7 @@ export async function sendTwdEmail(input: {
       },
       body: JSON.stringify({
         personalizations: [{ to: [{ email: input.to }] }],
-        from: { email: CONTACT_EMAIL, name: "Thinking While Drinking" },
+        from: { email: MAIL_FROM_EMAIL, name: "Thinking While Drinking" },
         reply_to: { email: CONTACT_EMAIL, name: "Thinking While Drinking" },
         subject: input.subject,
         content: [{ type: "text/plain", value: input.text }],

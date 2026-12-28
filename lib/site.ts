@@ -1,5 +1,6 @@
 export const DEFAULT_SITE_URL = "https://thinkingwhiledrinking.org";
 export const CONTACT_EMAIL = "howdy@thinkingwhiledrinking.org";
+export const MAIL_FROM_EMAIL = "info@thinkingwhiledrinking.org";
 export const INSTAGRAM_URL = "https://instagram.com/thinkingwhiledrinkingsd";
 export const FACEBOOK_URL = "https://facebook.com/thinkingwhiledrinkingsd";
 
