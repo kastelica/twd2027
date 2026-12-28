@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HostChip } from "@/components/HostChip";
 import { NightRow } from "@/components/NightRow";
+import { SessionHow } from "@/components/SessionHow";
 import { PublicShell } from "@/components/PublicShell";
 import { SignupForm } from "@/components/SignupForm";
 import { TopicStill } from "@/components/TopicStill";
@@ -17,6 +18,7 @@ export default async function HomePage() {
   const nights = (await listUpcomingNights()).filter((night) => isPublicCity(night.city));
   const featured = nights[0];
   const listed = await withNightQuestions(nights.slice(1, 7));
+  const featuredQuestions = featured ? (await withNightQuestions([featured]))[0]?.questions ?? [] : [];
   const featuredHost = featured ? await getHostByPersonId(featured.host_person_id) : null;
   const listedHosts = await Promise.all(listed.map(({ night }) => getHostByPersonId(night.host_person_id)));
   const sanDiegoHost = (await listPublicHosts())[0] ?? null;
@@ -59,8 +61,22 @@ export default async function HomePage() {
                   />
                 </p>
                 <p>
-                  <Link href={`${nightPath(featured)}#rsvp`}>RSVP</Link>
+                  <Link className="button" href={`${nightPath(featured)}#rsvp`}>
+                    RSVP
+                  </Link>
                 </p>
+                <SessionHow
+                  inset
+                  concept={featured.concept}
+                  questions={featuredQuestions}
+                  youtubeUrl={featured.youtube_url}
+                  duration={featured.duration}
+                  startsAt={featured.starts_at}
+                  city={featured.city}
+                  sessionHref={nightPath(featured)}
+                  rsvpHref={featured.ticket_url || `${nightPath(featured)}#rsvp`}
+                  ticketUrl={featured.ticket_url}
+                />
               </div>
             ) : (
               <h1>Thinking While Drinking</h1>

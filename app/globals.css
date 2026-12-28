@@ -276,6 +276,14 @@ svg {
   color: var(--wine-deep);
 }
 
+.featured-night a.button {
+  color: var(--cream);
+}
+
+.featured-night .night-more-block {
+  margin-top: 0.15rem;
+}
+
 .home-about {
   margin-top: 0.4rem;
 }
@@ -362,7 +370,7 @@ svg {
   display: grid;
   grid-template-columns: 6.2rem 1fr;
   gap: 1.2rem;
-  padding: 1.3rem 0.85rem;
+  padding: 1.15rem 0.85rem 0.15rem;
   margin: 0 -0.85rem;
   text-decoration: none;
   color: inherit;
@@ -374,23 +382,56 @@ svg {
 }
 
 .night-row-link:hover,
-.night-row-link:focus-visible {
+.night-row-link:focus-within {
   background: rgba(122, 46, 58, 0.08);
 }
 
-.night-row-link:focus-visible {
+.night-row-date,
+.night-row-still,
+.night-title {
+  text-decoration: none;
+  color: inherit;
+}
+
+.night-row-date:focus-visible,
+.night-row-still:focus-visible,
+.night-title:focus-visible {
   outline: 2px solid var(--wine);
   outline-offset: 2px;
 }
 
 .night-title {
+  display: inline-block;
   font-size: 1.45rem;
   color: var(--wine-deep);
 }
 
 .night-row-link:hover .night-title,
-.night-row-link:focus-visible .night-title {
+.night-title:focus-visible {
   color: var(--wine);
+}
+
+.night-row-copy {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+}
+
+.night-host {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.host-chip-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.host-chip-by {
+  color: var(--muted);
 }
 
 .topic-admin-link {
@@ -637,7 +678,13 @@ svg {
 }
 
 .night-more-bar {
-  padding: 0 0.85rem 0.85rem 7.4rem;
+  padding: 0.15rem 0.85rem 0.7rem 7.4rem;
+}
+
+.night-more-block.is-inset .night-more-bar,
+.night-more-block.is-inset .night-more-copy {
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .night-more-toggle {
@@ -687,7 +734,7 @@ svg {
 .night-more-copy {
   display: grid;
   gap: 0.75rem;
-  padding: 0 0.85rem 1.2rem 7.4rem;
+  padding: 0 0.85rem 1.1rem 7.4rem;
   max-width: 42rem;
 }
 
@@ -716,7 +763,7 @@ svg {
 }
 
 .home-art-link:hover .still img,
-.night-row-link:hover .still img {
+.night-row-still:hover .still img {
   transform: scale(1.03);
 }
 

@@ -148,7 +148,7 @@ export default async function NightPage({
                 <div>
                   <dt>Host</dt>
                   <dd>
-                    <HostChip host={hostChip} />
+                    <HostChip host={hostChip} hostedBy={false} />
                   </dd>
                 </div>
               </dl>

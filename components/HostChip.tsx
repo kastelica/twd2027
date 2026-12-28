@@ -22,7 +22,13 @@ export type HostChipData = {
   upcoming?: { title: string; slug: string }[];
 };
 
-export function HostChip({ host }: { host: HostChipData | null }) {
+export function HostChip({
+  host,
+  hostedBy = true,
+}: {
+  host: HostChipData | null;
+  hostedBy?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState<HostChipData | null>(host);
 
@@ -54,15 +60,18 @@ export function HostChip({ host }: { host: HostChipData | null }) {
 
   return (
     <>
-      <button type="button" className="host-chip" onClick={() => setOpen(true)}>
-        {shown.photo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={shown.photo_url} alt="" />
-        ) : (
-          <span className="host-chip-fallback">{shown.display_name.slice(0, 1)}</span>
-        )}
-        <span>{shown.display_name}</span>
-      </button>
+      <span className="host-chip-line">
+        {hostedBy ? <span className="host-chip-by">Hosted by</span> : null}
+        <button type="button" className="host-chip" onClick={() => setOpen(true)}>
+          {shown.photo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shown.photo_url} alt="" />
+          ) : (
+            <span className="host-chip-fallback">{shown.display_name.slice(0, 1)}</span>
+          )}
+          <span>{shown.display_name}</span>
+        </button>
+      </span>
       {open
         ? createPortal(
             <div
