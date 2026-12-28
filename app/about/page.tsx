@@ -54,8 +54,6 @@ export default function AboutPage() {
               afternoon.
             </p>
             <p>
-              <Link href="/host">Host a night</Link>
-              {" · "}
               <Link href="/membership">Membership</Link>
             </p>
           </div>

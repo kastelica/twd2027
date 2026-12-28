@@ -4,7 +4,8 @@ import { PublicShell } from "@/components/PublicShell";
 import { RecapForm } from "@/components/RecapForm";
 import { isAdmin } from "@/lib/auth";
 import { formatNightWhen } from "@/lib/format";
-import { getNight } from "@/lib/queries";
+import { getHostByPersonId } from "@/lib/host-public";
+import { getNight, listNightRecaps } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,9 @@ export default async function RecapPage({
   if (!night) notFound();
   const admin = await isAdmin();
   const allowed = admin || k === night.host_key;
+  const host = await getHostByPersonId(night.host_person_id);
+  const recaps = await listNightRecaps(night.id);
+  const note = recaps[0]?.how_it_went ?? "";
 
   return (
     <PublicShell>
@@ -34,6 +38,8 @@ export default async function RecapPage({
       </section>
       <section className="band">
         <div className="wrap wrap-narrow stack">
+          {host ? <p>Host: {host.display_name}</p> : <p>Host announced soon</p>}
+          {note ? <p>{note}</p> : null}
           {allowed ? (
             <>
               <p className="measure">

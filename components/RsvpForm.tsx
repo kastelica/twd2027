@@ -14,6 +14,7 @@ type Confirmation = {
   venue: string;
   title: string;
   videoUrl: string;
+  hostName: string;
 };
 
 export function RsvpForm({ nightId, full }: { nightId: string; full?: boolean }) {
@@ -45,6 +46,7 @@ export function RsvpForm({ nightId, full }: { nightId: string; full?: boolean })
         <h2>{done.status === "waitlist" ? "You are on the waitlist" : "You are on the list"}</h2>
         {done.message ? <p>{done.message}</p> : null}
         <p>{done.title}</p>
+        <p>{done.hostName ? `Your host is ${done.hostName}.` : "Host announced soon."}</p>
         <p className="rsvp-confirm-when">
           <span>{done.date}</span>
           <span>{done.time}</span>

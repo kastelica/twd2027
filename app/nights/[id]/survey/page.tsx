@@ -3,6 +3,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { SurveyForm } from "@/components/SurveyForm";
 import { formatNightWhen } from "@/lib/format";
 import { isPublicNight } from "@/lib/cities";
+import { getHostByPersonId } from "@/lib/host-public";
 import { getNight } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export default async function SurveyPage({
   const { id } = await params;
   const night = await getNight(id);
   if (!night || !isPublicNight(night)) notFound();
+  const host = await getHostByPersonId(night.host_person_id);
 
   return (
     <PublicShell>
@@ -31,7 +33,7 @@ export default async function SurveyPage({
         <div className="wrap wrap-narrow stack">
           <p>Three short questions. No account.</p>
           <div className="detail-block">
-            <SurveyForm nightId={night.id} />
+            <SurveyForm nightId={night.id} hostId={host?.person_id} hostName={host?.display_name} />
           </div>
         </div>
       </section>

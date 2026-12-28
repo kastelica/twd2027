@@ -20,7 +20,15 @@ const QUESTIONS = [
   },
 ] as const;
 
-export function SurveyForm({ nightId }: { nightId: string }) {
+export function SurveyForm({
+  nightId,
+  hostId,
+  hostName,
+}: {
+  nightId: string;
+  hostId?: string;
+  hostName?: string;
+}) {
   const [status, setStatus] = useState("");
   const [done, setDone] = useState(false);
 
@@ -43,7 +51,12 @@ export function SurveyForm({ nightId }: { nightId: string }) {
   }
 
   if (done) {
-    return <p className="lede">Thank you. That helps the next night.</p>;
+    return (
+      <div className="stack">
+        <p className="lede">Thank you. That helps the next night.</p>
+        {hostName ? <p>If you want to tip {hostName}, open their profile from the night page.</p> : null}
+      </div>
+    );
   }
 
   return (
@@ -61,6 +74,21 @@ export function SurveyForm({ nightId }: { nightId: string }) {
           </div>
         </fieldset>
       ))}
+      {hostId ? (
+        <fieldset>
+          <legend>How was the host?</legend>
+          <div className="survey-options">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <label key={value}>
+                <input type="radio" name="hostRating" value={value} />
+                {value}
+              </label>
+            ))}
+          </div>
+          <label htmlFor="host-comment">A private note for the host, optional</label>
+          <textarea id="host-comment" name="hostComment" />
+        </fieldset>
+      ) : null}
       <div>
         <label htmlFor="survey-note">Anything the host should know?</label>
         <textarea id="survey-note" name="note" />

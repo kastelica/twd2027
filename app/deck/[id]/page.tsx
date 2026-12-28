@@ -3,6 +3,7 @@ import { DeckApp } from "@/components/DeckApp";
 import { PublicShell } from "@/components/PublicShell";
 import { isAdmin } from "@/lib/auth";
 import { siteOrigin } from "@/lib/origin";
+import { getHostByPersonId } from "@/lib/host-public";
 import { getNight } from "@/lib/queries";
 import { nightPath } from "@/lib/slugs";
 import { youtubeId } from "@/lib/youtube";
@@ -36,6 +37,8 @@ export default async function DeckPage({
   const surveyPath = nightPath(night, "/survey");
   const surveyUrl = `${await siteOrigin()}${surveyPath}`;
   const stillId = night.youtube_url ? youtubeId(night.youtube_url) : null;
+  const host = await getHostByPersonId(night.host_person_id);
+  const tipUrl = host ? `${await siteOrigin()}/hosts/${host.slug}/tip?night=${encodeURIComponent(night.id)}&title=${encodeURIComponent(night.title)}` : "";
 
   return (
     <DeckApp
@@ -49,6 +52,16 @@ export default async function DeckPage({
         margin: 1,
         color: { dark: "#241014", light: "#f7f1e6" },
       })}
+      hostName={host?.display_name ?? ""}
+      tipQrDataUrl={
+        tipUrl
+          ? await QRCode.toDataURL(tipUrl, {
+              width: 640,
+              margin: 1,
+              color: { dark: "#241014", light: "#f7f1e6" },
+            })
+          : ""
+      }
     />
   );
 }

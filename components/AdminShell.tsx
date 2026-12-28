@@ -14,6 +14,7 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
         <nav className="admin-nav">
           <Link href="/admin/people">People</Link>
           <Link href="/admin/hosts">Hosts</Link>
+          <Link href="/admin/candidates">Candidates</Link>
           <Link href="/admin/venues">Venues</Link>
           <Link href="/admin/nights">Nights</Link>
           <Link href="/admin/topics">Topics</Link>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isEmail, normalizeEmail } from "@/lib/ids";
+import { saveHostRating } from "@/lib/host-public";
 import { addSurveyResponse, getNight, upsertPerson } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -48,6 +49,17 @@ export async function POST(request: Request) {
 
     if (email) {
       await upsertPerson({ email, role: "member" });
+    }
+
+    const hostRating = Number(body.hostRating);
+    if (night.host_person_id && email && hostRating >= 1 && hostRating <= 5) {
+      await saveHostRating({
+        nightId: night.id,
+        hostPersonId: night.host_person_id,
+        email,
+        rating: hostRating,
+        comment: String(body.hostComment ?? "").trim(),
+      });
     }
 
     return NextResponse.json({ ok: true });

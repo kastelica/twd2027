@@ -81,6 +81,7 @@ function nightLines(night: Night): string {
     formatNightWhen(night.starts_at, night.city),
     venue,
     absoluteUrl(nightPath(night)),
+    night.host_name ? `Your host is ${night.host_name}.` : "Your host will be announced soon.",
   ].join("\n");
 }
 

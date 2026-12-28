@@ -1,5 +1,6 @@
 import { AdminShell } from "@/components/AdminShell";
-import { saveHost, saveHostApplication } from "@/lib/admin-actions";
+import { saveHost, saveHostApplication, saveHostProfile } from "@/lib/admin-actions";
+import { getHostByPersonId } from "@/lib/host-public";
 import { listHostApplications, listHosts } from "@/lib/queries";
 import { APPLICATION_STATUSES, HOST_STATUSES } from "@/lib/types";
 
@@ -87,7 +88,8 @@ export default async function HostsPage({
 
       <h2>City hosts</h2>
       {hosts.map((host) => (
-        <form className="form-grid" action={saveHost} key={host.person_id} style={{ marginBottom: "1.5rem" }}>
+        <div key={host.person_id}>
+        <form className="form-grid" action={saveHost} style={{ marginBottom: "1.5rem" }}>
           <input type="hidden" name="person_id" value={host.person_id} />
           <h3>
             {host.name} · {host.email}
@@ -126,7 +128,73 @@ export default async function HostsPage({
             <button type="submit">Save host</button>
           </div>
         </form>
+        <HostProfileFields personId={host.person_id} />
+        </div>
       ))}
     </AdminShell>
+  );
+}
+
+async function HostProfileFields({ personId }: { personId: string }) {
+  const profile = await getHostByPersonId(personId);
+  return (
+    <>
+    <form className="form-grid" action={saveHostProfile} style={{ marginBottom: "2rem" }}>
+      <input type="hidden" name="personId" value={personId} />
+      <div>
+        <label htmlFor={`slug-${personId}`}>Profile slug</label>
+        <input id={`slug-${personId}`} name="slug" defaultValue={profile?.slug ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`photo-${personId}`}>Photo URL</label>
+        <input id={`photo-${personId}`} name="photo_url" defaultValue={profile?.photo_url ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`bio-${personId}`}>Bio</label>
+        <textarea id={`bio-${personId}`} name="bio" defaultValue={profile?.bio ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`why-${personId}`}>Why I host</label>
+        <input id={`why-${personId}`} name="why_host" defaultValue={profile?.why_host ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`fav-${personId}`}>Favorite past topic</label>
+        <input id={`fav-${personId}`} name="favorite_topic" defaultValue={profile?.favorite_topic ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`hood-${personId}`}>Neighborhood</label>
+        <input id={`hood-${personId}`} name="neighborhood" defaultValue={profile?.neighborhood ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`video-${personId}`}>Intro video URL</label>
+        <input id={`video-${personId}`} name="intro_video_url" defaultValue={profile?.intro_video_url ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`venmo-${personId}`}>Venmo</label>
+        <input id={`venmo-${personId}`} name="venmo" defaultValue={profile?.venmo ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`cash-${personId}`}>Cash App</label>
+        <input id={`cash-${personId}`} name="cash_app" defaultValue={profile?.cash_app ?? ""} />
+      </div>
+      <div>
+        <label htmlFor={`paypal-${personId}`}>PayPal</label>
+        <input id={`paypal-${personId}`} name="paypal" defaultValue={profile?.paypal ?? ""} />
+      </div>
+      <div>
+        <button type="submit">Save profile</button>
+      </div>
+    </form>
+    <form className="form-grid" action="/api/admin/host-photo" method="post" encType="multipart/form-data">
+      <input type="hidden" name="personId" value={personId} />
+      <div>
+        <label htmlFor={`upload-${personId}`}>Upload photo</label>
+        <input id={`upload-${personId}`} name="photo" type="file" accept="image/*" />
+      </div>
+      <div>
+        <button type="submit">Upload photo</button>
+      </div>
+    </form>
+    </>
   );
 }

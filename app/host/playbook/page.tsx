@@ -4,6 +4,7 @@ import { PublicShell } from "@/components/PublicShell";
 export const metadata = {
   title: "Host playbook",
   alternates: { canonical: "/host/playbook" },
+  robots: { index: false, follow: false },
 };
 
 export default function HostPlaybookPage() {

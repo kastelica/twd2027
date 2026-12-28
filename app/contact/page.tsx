@@ -38,9 +38,6 @@ export default function ContactPage() {
           <div className="stack measure">
             <p>A night you plan to attend, or a venue that might host one.</p>
             <p>
-              Hosting: you can also use the <Link href="/host">host form</Link>.
-            </p>
-            <p>
               Membership: leave a note on the{" "}
               <Link href="/membership">interest list</Link> if you want word
               when it opens.

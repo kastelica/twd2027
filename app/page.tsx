@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HostChip } from "@/components/HostChip";
 import { NightRow } from "@/components/NightRow";
 import { PublicShell } from "@/components/PublicShell";
 import { SignupForm } from "@/components/SignupForm";
@@ -6,6 +7,7 @@ import { TopicStill } from "@/components/TopicStill";
 import { formatNextNightLabel, formatVenuePlace } from "@/lib/format";
 import { withNightQuestions } from "@/lib/night-list";
 import { isPublicCity } from "@/lib/cities";
+import { getHostByPersonId, listPublicHosts } from "@/lib/host-public";
 import { listUpcomingNights } from "@/lib/queries";
 import { nightPath } from "@/lib/slugs";
 
@@ -15,6 +17,9 @@ export default async function HomePage() {
   const nights = (await listUpcomingNights()).filter((night) => isPublicCity(night.city));
   const featured = nights[0];
   const listed = await withNightQuestions(nights.slice(1, 7));
+  const featuredHost = featured ? await getHostByPersonId(featured.host_person_id) : null;
+  const listedHosts = await Promise.all(listed.map(({ night }) => getHostByPersonId(night.host_person_id)));
+  const sanDiegoHost = (await listPublicHosts())[0] ?? null;
   const venue = featured
     ? `${formatVenuePlace(featured.venue_name, featured.city)}${
         featured.venue_tbc ? " · to be confirmed" : ""
@@ -35,6 +40,24 @@ export default async function HomePage() {
                   <Link href={nightPath(featured)}>{featured.title}</Link>
                 </h1>
                 <p className="featured-venue">{venue}</p>
+                <p>
+                  <HostChip
+                    host={
+                      featuredHost
+                        ? {
+                            slug: featuredHost.slug,
+                            display_name: featuredHost.display_name,
+                            photo_url: featuredHost.photo_url,
+                            bio: featuredHost.bio,
+                            why_host: featuredHost.why_host,
+                            neighborhood: featuredHost.neighborhood,
+                            rating_avg: featuredHost.rating_avg,
+                            rating_count: featuredHost.rating_count,
+                          }
+                        : null
+                    }
+                  />
+                </p>
                 <p>
                   <Link href={`${nightPath(featured)}#rsvp`}>RSVP</Link>
                 </p>
@@ -70,9 +93,31 @@ export default async function HomePage() {
             <p>No other nights are on the calendar yet.</p>
           ) : (
             <ul className="night-list">
-              {listed.map(({ night, questions }) => (
-                <NightRow key={night.id} night={night} questions={questions} showStill />
-              ))}
+              {listed.map(({ night, questions }, index) => {
+                const host = listedHosts[index];
+                return (
+                  <NightRow
+                    key={night.id}
+                    night={night}
+                    questions={questions}
+                    showStill
+                    host={
+                      host
+                        ? {
+                            slug: host.slug,
+                            display_name: host.display_name,
+                            photo_url: host.photo_url,
+                            bio: host.bio,
+                            why_host: host.why_host,
+                            neighborhood: host.neighborhood,
+                            rating_avg: host.rating_avg,
+                            rating_count: host.rating_count,
+                          }
+                        : null
+                    }
+                  />
+                );
+              })}
             </ul>
           )}
           <p>
@@ -80,6 +125,29 @@ export default async function HomePage() {
           </p>
         </div>
       </section>
+
+      {sanDiegoHost ? (
+        <section className="band band-alt">
+          <div className="wrap stack measure">
+            <h2>Meet your San Diego host</h2>
+            <p>
+              <HostChip
+                host={{
+                  slug: sanDiegoHost.slug,
+                  display_name: sanDiegoHost.display_name,
+                  photo_url: sanDiegoHost.photo_url,
+                  bio: sanDiegoHost.bio,
+                  why_host: sanDiegoHost.why_host,
+                  neighborhood: sanDiegoHost.neighborhood,
+                  rating_avg: sanDiegoHost.rating_avg,
+                  rating_count: sanDiegoHost.rating_count,
+                }}
+              />
+            </p>
+            {sanDiegoHost.bio ? <p>{sanDiegoHost.bio}</p> : null}
+          </div>
+        </section>
+      ) : null}
 
       <section className="band band-alt">
         <div className="wrap stack">
@@ -122,20 +190,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="band band-alt">
-        <div className="wrap split">
-          <h2>Become a host</h2>
-          <div className="stack measure">
-            <p>
-              One host in San Diego runs Thursday evening and Sunday afternoon.
-              TWD picks the topic and supplies the video and questions.
-            </p>
-            <p>
-              <Link href="/host">Host a night</Link>
-            </p>
-          </div>
-        </div>
-      </section>
 
       <section className="band">
         <div className="wrap split">
