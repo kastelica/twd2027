@@ -109,7 +109,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ error: "Unknown form." }, { status: 400 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not save that.";
+    const message =
+      error instanceof Error && error.message.startsWith("Enter ")
+        ? error.message
+        : "This form cannot save right now. Please try again in a moment.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["postgres"],
   async redirects() {
     return [
       { source: "/home", destination: "/", permanent: false },

@@ -26,7 +26,10 @@ export async function POST(request: Request) {
     await addBusinessLead({ name, email, company, city, notes });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const text = error instanceof Error ? error.message : "Could not save that.";
-    return NextResponse.json({ error: text }, { status: 500 });
+    void error;
+    return NextResponse.json(
+      { error: "This form cannot save right now. Please try again in a moment." },
+      { status: 500 },
+    );
   }
 }

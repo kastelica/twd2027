@@ -1,22 +1,37 @@
-import { db, usingDatabase } from "./db";
+import { friendlyWriteError, getSupabase, logDbError, requireSupabase, usingSupabase } from "./db";
 
 export async function getSetting(key: string): Promise<string> {
-  if (usingDatabase()) {
-    const rows = await db()`select value from twd.settings where key = ${key}`;
-    return String(rows[0]?.value ?? "").trim();
+  if (!usingSupabase()) return "";
+  try {
+    const { data, error } = await requireSupabase()
+      .from("settings")
+      .select("value")
+      .eq("key", key)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return String(data?.value ?? "").trim();
+  } catch (error) {
+    logDbError("getSetting", error);
+    return "";
   }
-  return "";
 }
 
 export async function setSetting(key: string, value: string): Promise<void> {
-  if (!usingDatabase()) {
-    throw new Error("Settings can be saved when DATABASE_URL is set.");
+  if (!usingSupabase() || !getSupabase()) throw friendlyWriteError();
+  try {
+    const { error } = await requireSupabase().from("settings").upsert(
+      {
+        key,
+        value: value.trim(),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "key" },
+    );
+    if (error) throw new Error(error.message);
+  } catch (error) {
+    logDbError("setSetting", error);
+    throw friendlyWriteError();
   }
-  await db()`
-    insert into twd.settings (key, value, updated_at)
-    values (${key}, ${value.trim()}, now())
-    on conflict (key) do update set value = excluded.value, updated_at = now()
-  `;
 }
 
 export async function getMembershipUrl(): Promise<string> {

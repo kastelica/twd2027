@@ -15,7 +15,8 @@
     "venue_tbc": true,
     "guest_code": "5515ea1eebf36907",
     "host_key": "07238821d5d8b697524badc5e4ef43a7",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "jan-21-why-do-we-put-things-off"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1",
@@ -33,7 +34,8 @@
     "venue_tbc": true,
     "guest_code": "3f40a33568eaf8bf",
     "host_key": "41b99bf9a665e014b3d6991ab1fbb3c0",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "jan-24-are-we-lonelier-than-we-admit"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000011",
@@ -51,7 +53,8 @@
     "venue_tbc": true,
     "guest_code": "63e3fccd32eb4db4",
     "host_key": "25a590b68cf8b7cd9cf8be118b25874b",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "jan-28-why-is-it-so-hard-to-change-our-minds"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000012",
@@ -69,7 +72,8 @@
     "venue_tbc": true,
     "guest_code": "371ff77cdd9b3bec",
     "host_key": "a4ef9340b457c7138b29434b3f8557c9",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "jan-31-what-makes-a-place-feel-like-home"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000013",
@@ -87,7 +91,8 @@
     "venue_tbc": true,
     "guest_code": "63ae0d8fb2dc6ca8",
     "host_key": "3afe11d932293442f9834f2cf297a565",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "feb-4-which-conversations-are-we-avoiding"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000014",
@@ -105,7 +110,8 @@
     "venue_tbc": true,
     "guest_code": "70fff0ac30aa4aa0",
     "host_key": "139ae53e7b966c957c106af21008c47a",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "feb-7-is-being-busy-a-way-of-hiding"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000015",
@@ -123,7 +129,8 @@
     "venue_tbc": true,
     "guest_code": "7099ea0b312bd091",
     "host_key": "13da0e58448d8c0b0f569abb0f323af7",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "feb-11-can-you-disagree-with-someone-and-still-belong"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000016",
@@ -141,7 +148,8 @@
     "venue_tbc": true,
     "guest_code": "6fb51dab0f260928",
     "host_key": "c55d262a0ba02385266148443b40d3c0",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "feb-14-what-do-we-owe-strangers"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000017",
@@ -159,7 +167,8 @@
     "venue_tbc": true,
     "guest_code": "57f05f2187c35f16",
     "host_key": "cdeff370211b5a6fed3594a90e692fb1",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "feb-18-what-should-we-forgive-and-what-shouldnt-we"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000018",
@@ -177,7 +186,8 @@
     "venue_tbc": true,
     "guest_code": "2b569162885ad264",
     "host_key": "64cefc17cfd272408ae353a943053b7a",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "feb-21-how-much-of-who-we-are-do-we-actually-choose"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000019",
@@ -195,7 +205,8 @@
     "venue_tbc": true,
     "guest_code": "58b3030ed1498322",
     "host_key": "2443a13558677da4ed68b8882bb14216",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "feb-25-what-do-we-want-from-work-besides-money"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000020",
@@ -213,7 +224,8 @@
     "venue_tbc": true,
     "guest_code": "be3a4eb962465c7d",
     "host_key": "44ecbe0c39214de8366c25163dc23685",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "feb-28-why-do-we-compare-ourselves-to-other-people"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000021",
@@ -231,7 +243,8 @@
     "venue_tbc": true,
     "guest_code": "3e58f871efe3611e",
     "host_key": "309f2889816385a968bc4936f2dc94c9",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "mar-4-what-would-we-do-with-more-free-time"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000022",
@@ -249,7 +262,8 @@
     "venue_tbc": true,
     "guest_code": "0125d04722364234",
     "host_key": "70b52da37a2f2f1d453c3da9707c0bd4",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "phoenix-mar-4-what-would-we-do-with-more-free-time"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000023",
@@ -267,7 +281,8 @@
     "venue_tbc": true,
     "guest_code": "3e71793fd563cd40",
     "host_key": "03475887103b2053ed6a4c960f4d5605",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "mar-7-is-it-ever-right-to-lie-to-protect-someone"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000024",
@@ -285,7 +300,8 @@
     "venue_tbc": true,
     "guest_code": "034c5d21fea4e2b5",
     "host_key": "34f91b5a3cb832a9534c55c53ceba6c6",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "phoenix-mar-7-is-it-ever-right-to-lie-to-protect-someone"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000025",
@@ -303,7 +319,8 @@
     "venue_tbc": true,
     "guest_code": "1bcc6ef50b8c6252",
     "host_key": "0ca59b40841c5e3c2527b7bcbdc2d955",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "mar-11-how-much-of-us-is-still-our-parents"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000026",
@@ -321,7 +338,8 @@
     "venue_tbc": true,
     "guest_code": "33150e382e9ebadd",
     "host_key": "a3ea43c00c298284549c9e43cba12e3f",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "phoenix-mar-11-how-much-of-us-is-still-our-parents"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000027",
@@ -339,7 +357,8 @@
     "venue_tbc": true,
     "guest_code": "68abca4324dcd566",
     "host_key": "550b4a50d2052509a0bd1811661cfeb3",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "mar-14-what-are-our-phones-costing-us"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000028",
@@ -357,7 +376,8 @@
     "venue_tbc": true,
     "guest_code": "e0ed8e2e060017fc",
     "host_key": "e74f112248287b579f475bb1fbebb5b8",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "phoenix-mar-14-what-are-our-phones-costing-us"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000029",
@@ -375,7 +395,8 @@
     "venue_tbc": true,
     "guest_code": "68a2f6df6d924afb",
     "host_key": "32b3246ed6cf56f980afe17f02dd6865",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "mar-18-why-do-old-friends-still-matter"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000030",
@@ -393,7 +414,8 @@
     "venue_tbc": true,
     "guest_code": "4c7a45ceca97a2d0",
     "host_key": "6e8837783aaf8201a8a3637ac52bd5f7",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "phoenix-mar-18-why-do-old-friends-still-matter"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000031",
@@ -411,7 +433,8 @@
     "venue_tbc": true,
     "guest_code": "24da9413130cac24",
     "host_key": "2244c0864be28f339e3807c3f43ec721",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "mar-21-do-we-really-want-honest-feedback"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000032",
@@ -429,7 +452,8 @@
     "venue_tbc": true,
     "guest_code": "3009eb15de7e875e",
     "host_key": "f4876dc7e5f0220d10548bbf06d0b09c",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "phoenix-mar-21-do-we-really-want-honest-feedback"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000033",
@@ -447,7 +471,8 @@
     "venue_tbc": true,
     "guest_code": "d0ec18ece65351ab",
     "host_key": "800158d64c50fcdbd2f6b7e29a941217",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "mar-25-is-ambition-worth-what-it-costs"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000034",
@@ -465,7 +490,8 @@
     "venue_tbc": true,
     "guest_code": "f6453d9662793a56",
     "host_key": "9ef857a72a4b2153d79bfecbfc5ba1ad",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "phoenix-mar-25-is-ambition-worth-what-it-costs"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000035",
@@ -483,7 +509,8 @@
     "venue_tbc": true,
     "guest_code": "3305f3147cf75483",
     "host_key": "96f1fa3284cbd8cd96b5abdd9081af64",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "mar-28-can-money-buy-happiness-after-all"
   },
   {
     "id": "dddddddd-dddd-4ddd-8ddd-000000000036",
@@ -501,6 +528,7 @@
     "venue_tbc": true,
     "guest_code": "5cd4c7c66a4cff02",
     "host_key": "881eea3971e29d85b3c0e24d4b4181e3",
-    "ticket_url": ""
+    "ticket_url": "",
+    "slug": "phoenix-mar-28-can-money-buy-happiness-after-all"
   }
 ]

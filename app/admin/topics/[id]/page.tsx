@@ -13,7 +13,7 @@ export default async function TopicEditPage({
   const { id } = await params;
   const topic = await getTopic(id);
   if (!topic) notFound();
-  const items = await listTopicItems(id);
+  const items = await listTopicItems(topic.id);
 
   return (
     <AdminShell>

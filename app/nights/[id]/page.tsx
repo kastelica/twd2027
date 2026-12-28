@@ -8,6 +8,7 @@ import { VenueLine } from "@/components/VenueLine";
 import { isAdmin } from "@/lib/auth";
 import { formatNightWhen } from "@/lib/format";
 import { getNight, listTopicItems } from "@/lib/queries";
+import { deckPath, nightPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,12 @@ export async function generateMetadata({
   return {
     title: night.title,
     description: night.concept || night.title,
-    alternates: { canonical: `/nights/${night.id}` },
+    alternates: { canonical: nightPath(night) },
+    openGraph: {
+      title: night.title,
+      description: night.concept || night.title,
+      url: nightPath(night),
+    },
   };
 }
 
@@ -48,7 +54,7 @@ export default async function NightPage({
         .filter((item) => item.kind === "question")
         .slice(0, 3)
     : [];
-  const hostHref = `/host?night=${encodeURIComponent(night.id)}`;
+  const hostHref = `/host?night=${encodeURIComponent(night.slug || night.id)}`;
 
   return (
     <PublicShell>
@@ -90,7 +96,7 @@ export default async function NightPage({
             </p>
             {admin ? (
               <p className="host-launch">
-                <Link className="button" href={`/deck/${night.id}`}>
+                <Link className="button" href={deckPath(night)}>
                   Start slideshow
                 </Link>
               </p>

@@ -28,6 +28,7 @@ import {
   updateNotes,
   upsertHost,
 } from "./queries";
+import { adminNightPath, adminTopicPath } from "./slugs";
 import type { Topic, TopicItem } from "./types";
 import { isSafeHttpUrl, setSetting } from "./settings";
 import type { ApplicationStatus, HostStatus, PersonRole, Venue } from "./types";
@@ -106,7 +107,7 @@ export async function saveNight(formData: FormData) {
   const attendanceRaw = String(formData.get("attendance_count") ?? "").trim();
   const ticketUrl = String(formData.get("ticket_url") ?? "").trim();
   if (ticketUrl && !isSafeHttpUrl(ticketUrl)) {
-    redirect(`/admin/nights/${id}?error=url`);
+    redirect(`${adminNightPath(existing)}?error=url`);
   }
   const city = String(formData.get("city") ?? "").trim() || "San Diego";
   const topicId = String(formData.get("topic_id") ?? "") || null;
@@ -130,18 +131,21 @@ export async function saveNight(formData: FormData) {
   });
   revalidatePath("/admin/nights");
   revalidatePath("/nights");
-  redirect(`/admin/nights/${id}`);
+  const saved = (await getNightRecord(id)) ?? { id, slug: existing.slug };
+  redirect(adminNightPath(saved));
 }
 
 export async function saveTopic(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "") || newId();
+  const current = await getTopic(id);
   const youtubeUrl = String(formData.get("youtube_url") ?? "").trim();
   if (youtubeUrl && !isSafeHttpUrl(youtubeUrl)) {
-    redirect(`/admin/topics/${id}?error=url`);
+    redirect(`/admin/topics/${current?.slug || id}?error=url`);
   }
   const topic: Topic = {
     id,
+    slug: current?.slug ?? "",
     title: String(formData.get("title") ?? "").trim(),
     video_url: youtubeUrl,
     youtube_url: youtubeUrl,
@@ -157,7 +161,8 @@ export async function saveTopic(formData: FormData) {
   await saveTopicRecord(topic);
   revalidatePath("/admin/topics");
   revalidatePath("/nights");
-  redirect(`/admin/topics/${id}`);
+  const saved = (await getTopic(id)) ?? topic;
+  redirect(adminTopicPath(saved));
 }
 
 export async function deleteTopic(formData: FormData) {

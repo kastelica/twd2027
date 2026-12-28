@@ -60,7 +60,10 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not save that.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    void error;
+    return NextResponse.json(
+      { error: "This form cannot save right now. Please try again in a moment." },
+      { status: 500 },
+    );
   }
 }

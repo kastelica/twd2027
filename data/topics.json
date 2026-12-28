@@ -58,7 +58,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "why-do-we-put-things-off"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000002",
@@ -119,7 +120,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "are-we-lonelier-than-we-admit"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000003",
@@ -180,7 +182,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "why-is-it-so-hard-to-change-our-minds"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000004",
@@ -241,7 +244,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "what-makes-a-place-feel-like-home"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000005",
@@ -302,7 +306,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "which-conversations-are-we-avoiding"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000006",
@@ -363,7 +368,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "is-being-busy-a-way-of-hiding"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000007",
@@ -424,7 +430,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "can-you-disagree-with-someone-and-still-belong"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000008",
@@ -485,7 +492,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "what-do-we-owe-strangers"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000009",
@@ -546,7 +554,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "what-should-we-forgive-and-what-shouldnt-we"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000010",
@@ -607,7 +616,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "how-much-of-who-we-are-do-we-actually-choose"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000011",
@@ -668,7 +678,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "what-do-we-want-from-work-besides-money"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000012",
@@ -729,7 +740,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "why-do-we-compare-ourselves-to-other-people"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000013",
@@ -790,7 +802,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "what-would-we-do-with-more-free-time"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000014",
@@ -851,7 +864,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "is-it-ever-right-to-lie-to-protect-someone"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000015",
@@ -912,7 +926,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "how-much-of-us-is-still-our-parents"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000016",
@@ -973,7 +988,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "what-are-our-phones-costing-us"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000017",
@@ -1034,7 +1050,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "why-do-old-friends-still-matter"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000018",
@@ -1095,7 +1112,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "do-we-really-want-honest-feedback"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000019",
@@ -1156,7 +1174,8 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "is-ambition-worth-what-it-costs"
   },
   {
     "id": "cccccccc-cccc-4ccc-8ccc-000000000020",
@@ -1217,6 +1236,7 @@
         "poll_kind": null,
         "poll_options": "[]"
       }
-    ]
+    ],
+    "slug": "can-money-buy-happiness-after-all"
   }
 ]

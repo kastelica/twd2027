@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
 import { saveTopic } from "@/lib/admin-actions";
 import { listTopics } from "@/lib/queries";
+import { adminTopicPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function TopicsPage() {
       <ul className="night-list">
         {topics.map((topic) => (
           <li className="night-row" key={topic.id}>
-            <Link className="night-row-link topic-admin-link" href={`/admin/topics/${topic.id}`}>
+            <Link className="night-row-link topic-admin-link" href={adminTopicPath(topic)}>
               <span className="night-title">{topic.title}</span>
               <span className="muted">
                 {topic.proposed ? "proposed" : "not proposed"}
