@@ -40,6 +40,18 @@ export function NightRow({
             <p className="night-host">
               <HostChip host={host} />
             </p>
+            <SessionHow
+              inset
+              concept={night.concept}
+              questions={questions}
+              youtubeUrl={night.youtube_url}
+              duration={night.duration}
+              startsAt={night.starts_at}
+              city={night.city}
+              sessionHref={nightHref}
+              rsvpHref={rsvpHref}
+              ticketUrl={night.ticket_url}
+            />
           </div>
           {showStill ? (
             <Link className="night-row-still" href={nightHref}>
@@ -52,17 +64,6 @@ export function NightRow({
           ) : null}
         </div>
       </div>
-      <SessionHow
-        concept={night.concept}
-        questions={questions}
-        youtubeUrl={night.youtube_url}
-        duration={night.duration}
-        startsAt={night.starts_at}
-        city={night.city}
-        sessionHref={nightHref}
-        rsvpHref={rsvpHref}
-        ticketUrl={night.ticket_url}
-      />
     </li>
   );
 }

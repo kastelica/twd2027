@@ -370,7 +370,7 @@ svg {
   display: grid;
   grid-template-columns: 6.2rem 1fr;
   gap: 1.2rem;
-  padding: 1.15rem 0.85rem 0.15rem;
+  padding: 1.15rem 0.85rem 1rem;
   margin: 0 -0.85rem;
   text-decoration: none;
   color: inherit;
@@ -685,6 +685,14 @@ svg {
 .night-more-block.is-inset .night-more-copy {
   padding-left: 0;
   padding-right: 0;
+}
+
+.night-row-copy .night-more-block {
+  margin-top: 0.15rem;
+}
+
+.night-row-copy .night-more-copy {
+  max-width: none;
 }
 
 .night-more-toggle {
@@ -1659,7 +1667,7 @@ td {
 
   .night-more-bar,
   .night-more-copy {
-    padding-left: 0.85rem;
+    padding-left: 0;
   }
 
   .band {
