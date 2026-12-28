@@ -34,10 +34,10 @@ type Row = Record<string, unknown>;
 
 const NIGHT_SELECT = `
   *,
-  venues ( name ),
-  people ( name ),
-  topics ( title, video_url, youtube_url, video_title, channel_name, duration, video_placeholder, concept, proposed, host_tips ),
-  rsvps ( count )
+  venue:venues!nights_venue_id_fkey ( name ),
+  host:people!nights_host_person_id_fkey ( name ),
+  topic:topics!nights_topic_id_fkey ( title, video_url, youtube_url, video_title, channel_name, duration, video_placeholder, concept, proposed, host_tips ),
+  rsvps!rsvps_night_id_fkey ( count )
 `;
 
 function iso(value: unknown): string {
@@ -117,7 +117,7 @@ async function read<T>(scope: string, fallback: T, query: () => Promise<T>): Pro
     return await query();
   } catch (error) {
     logDbError(scope, error);
-    return fallback;
+    throw error;
   }
 }
 
@@ -133,9 +133,9 @@ async function write<T>(scope: string, query: () => Promise<T>): Promise<T> {
 }
 
 function nightFromRow(row: Row): Night {
-  const venue = one(row.venues as Row | Row[] | null);
-  const host = one(row.people as Row | Row[] | null);
-  const topic = one(row.topics as Row | Row[] | null);
+  const venue = one(row.venue as Row | Row[] | null);
+  const host = one(row.host as Row | Row[] | null);
+  const topic = one(row.topic as Row | Row[] | null);
   return {
     id: String(row.id),
     slug: String(row.slug ?? "") || nightSlug({
@@ -214,14 +214,8 @@ export async function getNight(idOrSlug: string): Promise<Night | null> {
       const byId = await loadNights({ id: idOrSlug });
       if (byId[0]) return byId[0];
     }
-    try {
-      const bySlug = await loadNights({ slug: idOrSlug });
-      if (bySlug[0]) return bySlug[0];
-    } catch (error) {
-      logDbError("getNightSlug", error);
-    }
-    const nights = await loadNights({ order: "asc" });
-    return nights.find((night) => night.id === idOrSlug || night.slug === idOrSlug) ?? null;
+    const bySlug = await loadNights({ slug: idOrSlug });
+    return bySlug[0] ?? null;
   });
 }
 
@@ -280,7 +274,7 @@ function rolesFromRow(row: Row): PersonRole[] {
 async function loadPerson(id: string): Promise<Person | null> {
   const { data, error } = await requireSupabase()
     .from("people")
-    .select("*, person_roles ( role )")
+    .select("*, person_roles!person_roles_person_id_fkey ( role )")
     .eq("id", id)
     .maybeSingle();
   throwIf(error);
@@ -292,7 +286,7 @@ export async function listPeople(filters: { q?: string; role?: string }): Promis
   return read("listPeople", [], async () => {
     const { data, error } = await requireSupabase()
       .from("people")
-      .select("*, person_roles ( role )")
+      .select("*, person_roles!person_roles_person_id_fkey ( role )")
       .order("updated_at", { ascending: false });
     throwIf(error);
     const people = ((data ?? []) as Row[]).map((row) => personFromRow(row, rolesFromRow(row)));
@@ -386,7 +380,7 @@ export async function listHosts(status?: string): Promise<Host[]> {
   return read("listHosts", [], async () => {
     let query = requireSupabase()
       .from("hosts")
-      .select("person_id, status, regular_night, notes, people ( name, email, city )");
+      .select("person_id, status, regular_night, notes, people!hosts_person_id_fkey ( name, email, city )");
     if (status) query = query.eq("status", status);
     const { data, error } = await query;
     throwIf(error);
@@ -970,7 +964,7 @@ export async function listRsvps(nightId: string) {
   return read("listRsvps", [], async () => {
     const { data, error } = await requireSupabase()
       .from("rsvps")
-      .select("created_at, member_free, people ( id, name, email )")
+      .select("created_at, member_free, people!rsvps_person_id_fkey ( id, name, email )")
       .eq("night_id", nightId)
       .order("created_at");
     throwIf(error);
