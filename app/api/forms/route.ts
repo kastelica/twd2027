@@ -74,16 +74,46 @@ export async function POST(request: Request) {
       if (!name || !nightId) {
         return NextResponse.json({ error: "Name and session are required." }, { status: 400 });
       }
+      const payAtDoor = body.payAtDoor === true || body.payAtDoor === "on" || body.payAtDoor === "true";
+      const showUp = body.showUp === true || body.showUp === "on" || body.showUp === "true";
+      const emailUpdates =
+        body.emailUpdates === true || body.emailUpdates === "on" || body.emailUpdates === "true";
+      if (!payAtDoor) {
+        return NextResponse.json(
+          { error: "Please confirm you will pay at the door, or use a free member session." },
+          { status: 400 },
+        );
+      }
+      if (!showUp) {
+        return NextResponse.json(
+          { error: "Please confirm you will do your best to show up, and let us know if plans change." },
+          { status: 400 },
+        );
+      }
       const night = await getNight(nightId);
       if (!night || night.is_trial) {
         return NextResponse.json({ error: "That session was not found." }, { status: 404 });
       }
-      const result = await submitRsvp({ nightId: night.id, name, email });
+      const result = await submitRsvp({
+        nightId: night.id,
+        name,
+        email,
+        payAtDoor,
+        showUp,
+        emailUpdates,
+      });
       const person = await upsertPerson({ name, email, city: night.city, role: "guest" });
       await saveForm({
         kind: "rsvp",
         personId: person.id,
-        payload: { name, email, nightId },
+        payload: {
+          name,
+          email,
+          nightId,
+          payAtDoor: payAtDoor ? "yes" : "no",
+          showUp: showUp ? "yes" : "no",
+          emailUpdates: emailUpdates ? "yes" : "no",
+        },
       });
       const message =
         result.status === "waitlist"
