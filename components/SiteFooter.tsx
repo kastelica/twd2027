@@ -16,7 +16,7 @@ export function SiteFooter() {
           <Link className="footer-wordmark" href="/">
             Thinking While Drinking
           </Link>
-          <p>Guided conversation nights in San Diego and Phoenix.</p>
+          <p>Guided conversation nights in San Diego.</p>
           <p>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </p>
@@ -26,9 +26,8 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="footer-col">
-          <h2>Nights by city</h2>
-          <Link href="/nights?city=San%20Diego">San Diego</Link>
-          <Link href="/nights?city=Phoenix">Phoenix</Link>
+          <h2>Nights</h2>
+          <Link href="/nights">Upcoming nights</Link>
         </div>
         <div className="footer-col">
           <h2>Get involved</h2>

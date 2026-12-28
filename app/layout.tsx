@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · Thinking While Drinking",
   },
   description:
-    "Guided conversation nights in San Diego and Phoenix. Thursday evenings and Sunday afternoons. One topic and a short video.",
+    "Guided conversation nights in San Diego. Thursday evenings and Sunday afternoons. One topic and a short video.",
   referrer: "strict-origin-when-cross-origin",
   alternates: {
     canonical: "/",
@@ -33,13 +33,13 @@ export const metadata: Metadata = {
     siteName: "Thinking While Drinking",
     title: "Thinking While Drinking",
     description:
-      "Guided conversation nights in San Diego and Phoenix. Thursday evenings and Sunday afternoons. One topic and a short video.",
+      "Guided conversation nights in San Diego. Thursday evenings and Sunday afternoons. One topic and a short video.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Thinking While Drinking",
     description:
-      "Guided conversation nights in San Diego and Phoenix. Thursday evenings and Sunday afternoons. One topic and a short video.",
+      "Guided conversation nights in San Diego. Thursday evenings and Sunday afternoons. One topic and a short video.",
   },
 };
 
