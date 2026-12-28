@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { TipSheet } from "@/components/TipSheet";
 
@@ -62,58 +63,61 @@ export function HostChip({ host }: { host: HostChipData | null }) {
         )}
         <span>{shown.display_name}</span>
       </button>
-      {open ? (
-        <div
-          className="host-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label={shown.display_name}
-          onClick={() => setOpen(false)}
-        >
-          <div className="host-modal-card" onClick={(event) => event.stopPropagation()}>
-            <div className="host-modal-head">
-              {shown.photo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={shown.photo_url} alt="" />
-              ) : (
-                <span className="host-modal-initial">{shown.display_name.slice(0, 1)}</span>
-              )}
-              <div>
-                <p className="host-modal-name">{shown.display_name}</p>
-                {shown.neighborhood ? <p>{shown.neighborhood}</p> : null}
+      {open
+        ? createPortal(
+            <div
+              className="host-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={shown.display_name}
+              onClick={() => setOpen(false)}
+            >
+              <div className="host-modal-card" onClick={(event) => event.stopPropagation()}>
+                <div className="host-modal-head">
+                  {shown.photo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={shown.photo_url} alt="" />
+                  ) : (
+                    <span className="host-modal-initial">{shown.display_name.slice(0, 1)}</span>
+                  )}
+                  <div>
+                    <p className="host-modal-name">{shown.display_name}</p>
+                    {shown.neighborhood ? <p>{shown.neighborhood}</p> : null}
+                  </div>
+                </div>
+                {shown.why_host ? <p>{shown.why_host}</p> : null}
+                {shown.bio ? <p>{shown.bio}</p> : null}
+                <p>
+                  {shown.nights_hosted ?? 0} {(shown.nights_hosted ?? 0) === 1 ? "night" : "nights"} hosted
+                  {shown.rating_avg ? ` · ${shown.rating_avg} from ${shown.rating_count} ratings` : ""}
+                </p>
+                {(shown.upcoming ?? []).length > 0 ? (
+                  <ul className="host-modal-nights">
+                    {(shown.upcoming ?? []).slice(0, 2).map((night) => (
+                      <li key={night.slug}>
+                        <Link href={`/nights/${night.slug}`}>{night.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No upcoming nights.</p>
+                )}
+                <div className="host-modal-actions">
+                  {shown.person_id ? (
+                    <TipSheet
+                      hostId={shown.person_id}
+                      venmo={shown.venmo ?? ""}
+                      cashApp={shown.cash_app ?? ""}
+                      paypal={shown.paypal ?? ""}
+                    />
+                  ) : null}
+                  <Link href={`/hosts/${shown.slug}`}>Full profile</Link>
+                </div>
               </div>
-            </div>
-            {shown.why_host ? <p>{shown.why_host}</p> : null}
-            {shown.bio ? <p>{shown.bio}</p> : null}
-            <p>
-              {shown.nights_hosted ?? 0} {(shown.nights_hosted ?? 0) === 1 ? "night" : "nights"} hosted
-              {shown.rating_avg ? ` · ${shown.rating_avg} from ${shown.rating_count} ratings` : ""}
-            </p>
-            {(shown.upcoming ?? []).length > 0 ? (
-              <ul className="host-modal-nights">
-                {(shown.upcoming ?? []).slice(0, 2).map((night) => (
-                  <li key={night.slug}>
-                    <Link href={`/nights/${night.slug}`}>{night.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>No upcoming nights.</p>
-            )}
-            <div className="host-modal-actions">
-              {shown.person_id ? (
-                <TipSheet
-                  hostId={shown.person_id}
-                  venmo={shown.venmo ?? ""}
-                  cashApp={shown.cash_app ?? ""}
-                  paypal={shown.paypal ?? ""}
-                />
-              ) : null}
-              <Link href={`/hosts/${shown.slug}`}>Full profile</Link>
-            </div>
-          </div>
-        </div>
-      ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

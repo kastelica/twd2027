@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 
 const AMOUNTS = [3, 5, 10];
 
@@ -43,9 +44,9 @@ export function TipSheet({
       <button type="button" className="text-button" onClick={() => setOpen(true)}>
         Tip
       </button>
-      {open ? (
-        <div className="host-modal" role="dialog" aria-label="Tip the host">
-          <div className="host-modal-card">
+      {open ? createPortal(
+        <div className="host-modal" role="dialog" aria-label="Tip the host" onClick={() => setOpen(false)}>
+          <div className="host-modal-card" onClick={(event) => event.stopPropagation()}>
             <p>Tip the host</p>
             <p>
               {AMOUNTS.map((value) => (
@@ -68,7 +69,8 @@ export function TipSheet({
               </button>
             </p>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );
