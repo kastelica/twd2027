@@ -8,6 +8,7 @@ import { VenueLine } from "@/components/VenueLine";
 import { isAdmin } from "@/lib/auth";
 import { formatNightWhen } from "@/lib/format";
 import { getNight, listTopicItems } from "@/lib/queries";
+import { rsvpCounts } from "@/lib/rsvp-lifecycle";
 import { deckPath, nightPath } from "@/lib/slugs";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ export default async function NightPage({
   const night = await getNight(id);
   if (!night || night.is_trial) notFound();
   const admin = await isAdmin();
+  const counts = await rsvpCounts(night.id).catch(() => ({ going: 0, waitlist: 0, capacity: night.capacity }));
   const questions = night.topic_id
     ? (await listTopicItems(night.topic_id))
         .filter((item) => item.kind === "question")
@@ -149,7 +151,7 @@ export default async function NightPage({
               <div className="rsvp-card" id="rsvp">
                 <h2>RSVP</h2>
                 <p>Leave a name and email so the host has a rough count.</p>
-                <RsvpForm nightId={night.id} />
+                <RsvpForm nightId={night.id} full={counts.going >= counts.capacity} />
               </div>
             )}
           </aside>

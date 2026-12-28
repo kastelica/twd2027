@@ -1,13 +1,8 @@
 import { NextResponse } from "next/server";
 import { isEmail, normalizeEmail } from "@/lib/ids";
-import {
-  addRole,
-  getNight,
-  rsvpForMember,
-  saveForm,
-  upsertHost,
-  upsertPerson,
-} from "@/lib/queries";
+import { formatNightWhen } from "@/lib/format";
+import { getNight, saveForm, upsertHost, upsertPerson } from "@/lib/queries";
+import { icsUrl, mapUrl, submitRsvp } from "@/lib/rsvp-lifecycle";
 
 export const dynamic = "force-dynamic";
 
@@ -82,28 +77,39 @@ export async function POST(request: Request) {
       if (!night || night.is_trial) {
         return NextResponse.json({ error: "That night was not found." }, { status: 404 });
       }
+      const result = await submitRsvp({ nightId: night.id, name, email });
       const person = await upsertPerson({ name, email, city: night.city, role: "guest" });
-      await addRole(person.id, "guest");
-      const membership = await rsvpForMember({
-        nightId: night.id,
-        personId: person.id,
-        email,
-      });
       await saveForm({
         kind: "rsvp",
         personId: person.id,
         payload: { name, email, nightId },
       });
+      const message =
+        result.status === "waitlist"
+          ? "This night is full. You are on the waitlist."
+          : result.memberFree
+            ? "This night is one of your 2 free member nights this month."
+            : result.paidNight
+              ? "You have used both free member nights this month. This one is a regular $10 night."
+              : result.resent
+                ? "You are already on the list. We sent the confirmation again."
+                : "You are on the list.";
       return NextResponse.json({
         ok: true,
-        memberFree: membership.memberFree,
-        paidNight: membership.paidNight,
-        ticketUrl: membership.ticketUrl || night.ticket_url,
-        message: membership.memberFree
-          ? "This night is one of your 2 free member nights this month."
-          : membership.paidNight
-            ? "You have used both free member nights this month. This one is a regular $10 night."
-            : "You are on the list.",
+        status: result.status,
+        memberFree: result.memberFree,
+        paidNight: result.paidNight,
+        ticketUrl: result.ticketUrl,
+        cancelUrl: result.cancelUrl,
+        icsUrl: icsUrl(night),
+        mapUrl: mapUrl(night),
+        when: formatNightWhen(night.starts_at, night.city),
+        venue: night.venue_name
+          ? `${night.venue_name}${night.venue_tbc ? " (venue to be confirmed)" : ""}`
+          : night.city,
+        title: night.title,
+        videoUrl: night.youtube_url ?? "",
+        message,
       });
     }
 
