@@ -38,7 +38,10 @@ export default async function DeckPage({
   const surveyUrl = `${await siteOrigin()}${surveyPath}`;
   const stillId = night.youtube_url ? youtubeId(night.youtube_url) : null;
   const host = await getHostByPersonId(night.host_person_id);
-  const tipUrl = host ? `${await siteOrigin()}/hosts/${host.slug}/tip?night=${encodeURIComponent(night.id)}&title=${encodeURIComponent(night.title)}` : "";
+  const hasTipLink = Boolean(host && (host.venmo || host.cash_app || host.paypal));
+  const tipUrl = hasTipLink && host
+    ? `${await siteOrigin()}/hosts/${host.slug}/tip?night=${encodeURIComponent(night.id)}&title=${encodeURIComponent(night.title)}`
+    : "";
 
   return (
     <DeckApp
