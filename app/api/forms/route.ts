@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isEmail, normalizeEmail } from "@/lib/ids";
-import { formatNightWhen } from "@/lib/format";
+import { formatNightDate, formatNightTime } from "@/lib/format";
 import { getNight, saveForm, upsertHost, upsertPerson } from "@/lib/queries";
 import { icsUrl, mapUrl, submitRsvp } from "@/lib/rsvp-lifecycle";
 
@@ -86,14 +86,14 @@ export async function POST(request: Request) {
       });
       const message =
         result.status === "waitlist"
-          ? "This night is full. You are on the waitlist."
+          ? "This night is full."
           : result.memberFree
             ? "This night is one of your 2 free member nights this month."
             : result.paidNight
               ? "You have used both free member nights this month. This one is a regular $10 night."
               : result.resent
                 ? "You are already on the list. We sent the confirmation again."
-                : "You are on the list.";
+                : "";
       return NextResponse.json({
         ok: true,
         status: result.status,
@@ -103,7 +103,8 @@ export async function POST(request: Request) {
         cancelUrl: result.cancelUrl,
         icsUrl: icsUrl(night),
         mapUrl: mapUrl(night),
-        when: formatNightWhen(night.starts_at, night.city),
+        date: formatNightDate(night.starts_at, night.city),
+        time: formatNightTime(night.starts_at, night.city),
         venue: night.venue_name
           ? `${night.venue_name}${night.venue_tbc ? " (venue to be confirmed)" : ""}`
           : night.city,

@@ -1139,6 +1139,16 @@ td {
   margin-bottom: 0.8rem;
 }
 
+.rsvp-confirm p {
+  margin: 0.35rem 0;
+}
+
+.rsvp-confirm-when {
+  display: grid;
+  gap: 0.1rem;
+  margin-top: 0.55rem;
+}
+
 .detail-block dl {
   display: grid;
   gap: 0.85rem;

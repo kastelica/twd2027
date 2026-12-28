@@ -9,7 +9,8 @@ type Confirmation = {
   cancelUrl: string;
   icsUrl: string;
   mapUrl: string;
-  when: string;
+  date: string;
+  time: string;
   venue: string;
   title: string;
   videoUrl: string;
@@ -42,12 +43,14 @@ export function RsvpForm({ nightId, full }: { nightId: string; full?: boolean })
     return (
       <div className="thank-you rsvp-confirm">
         <h2>{done.status === "waitlist" ? "You are on the waitlist" : "You are on the list"}</h2>
-        <p>{done.message}</p>
+        {done.message ? <p>{done.message}</p> : null}
         <p>{done.title}</p>
-        <p>{done.when}</p>
-        <p>
-          {done.venue}{" "}
-          <a href={done.mapUrl}>Map</a>
+        <p className="rsvp-confirm-when">
+          <span>{done.date}</span>
+          <span>{done.time}</span>
+          <span>
+            {done.venue} <a href={done.mapUrl}>Map</a>
+          </span>
         </p>
         {done.videoUrl ? (
           <p>
