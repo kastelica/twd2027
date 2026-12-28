@@ -7,6 +7,7 @@ import { TopicVideo } from "@/components/TopicVideo";
 import { VenueLine } from "@/components/VenueLine";
 import { isAdmin } from "@/lib/auth";
 import { formatNightWhen } from "@/lib/format";
+import { isPublicNight } from "@/lib/cities";
 import { getNight, listTopicItems } from "@/lib/queries";
 import { rsvpCounts } from "@/lib/rsvp-lifecycle";
 import { deckPath, nightPath } from "@/lib/slugs";
@@ -20,7 +21,7 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const night = await getNight(id);
-  if (!night) return { title: "Night" };
+  if (!night || !isPublicNight(night)) return { title: "Night" };
   return {
     title: night.title,
     description: night.concept || night.title,
@@ -48,7 +49,7 @@ export default async function NightPage({
 }) {
   const { id } = await params;
   const night = await getNight(id);
-  if (!night || night.is_trial) notFound();
+  if (!night || !isPublicNight(night)) notFound();
   const admin = await isAdmin();
   const counts = await rsvpCounts(night.id).catch(() => ({ going: 0, waitlist: 0, capacity: night.capacity }));
   const questions = night.topic_id

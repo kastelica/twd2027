@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { NightRow } from "@/components/NightRow";
 import { PublicShell } from "@/components/PublicShell";
+import { isPublicCity } from "@/lib/cities";
 import { withNightQuestions } from "@/lib/night-list";
-import { listCities, listUpcomingNights } from "@/lib/queries";
+import { listUpcomingNights } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -11,15 +11,8 @@ export const metadata = {
   alternates: { canonical: "/nights" },
 };
 
-export default async function NightsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ city?: string }>;
-}) {
-  const { city: cityParam } = await searchParams;
-  const cities = await listCities();
-  const city = cityParam || cities[0] || "San Diego";
-  const nights = await listUpcomingNights(city);
+export default async function NightsPage() {
+  const nights = (await listUpcomingNights()).filter((night) => isPublicCity(night.city));
   const listed = await withNightQuestions(nights);
 
   return (
@@ -28,27 +21,16 @@ export default async function NightsPage({
         <div className="wrap stack">
           <h1>Nights</h1>
           <p className="lede measure">
-            San Diego and Phoenix. Thursday nights run 7 to 9 PM. Sunday
-            afternoons run 2 to 4 PM. Each night has its own topic.
+            San Diego. Thursday nights run 7 to 9 PM. Sunday afternoons run 2 to
+            4 PM. Each night has its own topic.
           </p>
-          <div className="city-switch">
-            {cities.map((name) => (
-              <Link
-                key={name}
-                className={`city-badge${name === city ? " is-current" : ""}`}
-                href={`/nights?city=${encodeURIComponent(name)}`}
-              >
-                {name}
-              </Link>
-            ))}
-          </div>
         </div>
       </section>
 
       <section className="band">
         <div className="wrap">
           {nights.length === 0 ? (
-            <p>No upcoming nights in {city} yet.</p>
+            <p>No upcoming nights yet.</p>
           ) : (
             <ul className="night-list">
               {listed.map(({ night, questions }) => (

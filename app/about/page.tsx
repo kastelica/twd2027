@@ -15,8 +15,7 @@ export default function AboutPage() {
         <div className="wrap stack">
           <h1>About</h1>
           <p className="lede measure">
-            Guided conversation nights in San Diego for about ten years, and now
-            Phoenix.
+            Guided conversation nights in San Diego for about ten years.
           </p>
         </div>
       </section>
@@ -28,7 +27,6 @@ export default function AboutPage() {
               More than 1,100 public nights. One topic, a short video, and a
               table of people talking it through.
             </p>
-            <p>San Diego is first. Phoenix public nights start in March.</p>
             <p>
               <Link href="/how">How a night works</Link>
             </p>
