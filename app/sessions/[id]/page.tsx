@@ -7,7 +7,7 @@ import { RsvpForm } from "@/components/RsvpForm";
 import { TopicVideo } from "@/components/TopicVideo";
 import { VenueLine } from "@/components/VenueLine";
 import { isAdmin } from "@/lib/auth";
-import { formatNightWhen } from "@/lib/format";
+import { formatNightWhen, formatRsvpSessionLine, nightHours } from "@/lib/format";
 import { isPublicNight } from "@/lib/cities";
 import { getHostByPersonId } from "@/lib/host-public";
 import { getNight, listTopicItems } from "@/lib/queries";
@@ -35,14 +35,6 @@ export async function generateMetadata({
       url: nightPath(night),
     },
   };
-}
-
-function nightHours(iso: string, city: string): string {
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    timeZone: city === "Phoenix" ? "America/Phoenix" : "America/Los_Angeles",
-  }).format(new Date(iso));
-  return weekday === "Sunday" ? "2 to 4 PM" : "7 to 9 PM";
 }
 
 export default async function NightPage({
@@ -75,6 +67,12 @@ export default async function NightPage({
         rating_count: host.rating_count,
       }
     : null;
+  const rsvpSessionLine = formatRsvpSessionLine({
+    startsAt: night.starts_at,
+    city: night.city,
+    title: night.title,
+    venueName: night.venue_name,
+  });
 
   return (
     <PublicShell>
@@ -169,6 +167,7 @@ export default async function NightPage({
             {night.ticket_url ? (
               <div className="rsvp-card" id="rsvp">
                 <h2>RSVP</h2>
+                <p className="rsvp-session">{rsvpSessionLine}</p>
                 <p>
                   <a className="button" href={night.ticket_url}>
                     Tickets and RSVP
@@ -178,6 +177,7 @@ export default async function NightPage({
             ) : (
               <div className="rsvp-card" id="rsvp">
                 <h2>RSVP</h2>
+                <p className="rsvp-session">{rsvpSessionLine}</p>
                 <p>Leave a name and email so the host has a rough count.</p>
                 <RsvpForm
                   nightId={night.id}

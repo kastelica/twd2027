@@ -25,7 +25,37 @@ export type RsvpRecord = {
   status: RsvpStatus;
   member_free: boolean;
   created_at: string;
+  email_updates: boolean;
 };
+
+function missingPromiseColumn(message: string): boolean {
+  const text = message.toLowerCase();
+  return (
+    text.includes("pay_at_door") ||
+    text.includes("show_up_commit") ||
+    text.includes("email_updates")
+  );
+}
+
+async function saveRsvpPromises(input: {
+  nightId: string;
+  personId: string;
+  payAtDoor: boolean;
+  showUp: boolean;
+  emailUpdates: boolean;
+}): Promise<void> {
+  const { error } = await requireSupabase()
+    .from("rsvps")
+    .update({
+      pay_at_door: input.payAtDoor,
+      show_up_commit: input.showUp,
+      email_updates: input.emailUpdates,
+    })
+    .eq("night_id", input.nightId)
+    .eq("person_id", input.personId);
+  if (error && missingPromiseColumn(error.message)) return;
+  throwIf(error);
+}
 
 function throwIf(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
@@ -153,13 +183,23 @@ async function goingCount(nightId: string): Promise<number> {
 }
 
 export async function listNightRoster(nightId: string): Promise<RsvpRecord[]> {
-  const { data, error } = await requireSupabase()
+  const withPromises = await requireSupabase()
     .from("rsvps")
-    .select("night_id, person_id, email, status, member_free, created_at, people!rsvps_person_id_fkey ( name )")
+    .select(
+      "night_id, person_id, email, status, member_free, created_at, email_updates, people!rsvps_person_id_fkey ( name )",
+    )
     .eq("night_id", nightId)
     .order("created_at");
-  throwIf(error);
-  return ((data ?? []) as Record<string, unknown>[]).map((row) => {
+  const fallback =
+    withPromises.error && missingPromiseColumn(withPromises.error.message)
+      ? await requireSupabase()
+          .from("rsvps")
+          .select("night_id, person_id, email, status, member_free, created_at, people!rsvps_person_id_fkey ( name )")
+          .eq("night_id", nightId)
+          .order("created_at")
+      : withPromises;
+  throwIf(fallback.error);
+  return ((fallback.data ?? []) as Record<string, unknown>[]).map((row) => {
     const person = Array.isArray(row.people) ? row.people[0] : row.people;
     return {
       night_id: String(row.night_id),
@@ -169,6 +209,7 @@ export async function listNightRoster(nightId: string): Promise<RsvpRecord[]> {
       status: String(row.status ?? "going") as RsvpStatus,
       member_free: Boolean(row.member_free),
       created_at: String(row.created_at ?? ""),
+      email_updates: row.email_updates == null ? true : Boolean(row.email_updates),
     };
   });
 }
@@ -187,6 +228,9 @@ export async function submitRsvp(input: {
   nightId: string;
   name: string;
   email: string;
+  payAtDoor?: boolean;
+  showUp?: boolean;
+  emailUpdates?: boolean;
 }): Promise<{
   status: RsvpStatus;
   memberFree: boolean;
@@ -207,6 +251,13 @@ export async function submitRsvp(input: {
     .maybeSingle();
   throwIf(existing.error);
   if (existing.data && existing.data.status !== "canceled") {
+    await saveRsvpPromises({
+      nightId: night.id,
+      personId: person.id,
+      payAtDoor: Boolean(input.payAtDoor),
+      showUp: Boolean(input.showUp),
+      emailUpdates: Boolean(input.emailUpdates),
+    });
     await sendRsvpEmail(
       night,
       {
@@ -234,6 +285,13 @@ export async function submitRsvp(input: {
     personId: person.id,
     email,
     status,
+  });
+  await saveRsvpPromises({
+    nightId: night.id,
+    personId: person.id,
+    payAtDoor: Boolean(input.payAtDoor),
+    showUp: Boolean(input.showUp),
+    emailUpdates: Boolean(input.emailUpdates),
   });
   await sendRsvpEmail(
     night,
@@ -392,6 +450,7 @@ export async function sendDueMail(): Promise<{ reminders: number; postNight: num
     const roster = (await listNightRoster(night.id)).filter((item) => item.status === "going");
     if (start - now <= 26 * 60 * 60 * 1000 && start - now >= 20 * 60 * 60 * 1000) {
       for (const guest of roster) {
+        if (!guest.email_updates) continue;
         if (await alreadySent(night.id, guest.person_id, "reminder")) continue;
         await sendRsvpEmail(night, guest, "reminder");
         reminders += 1;
@@ -403,6 +462,7 @@ export async function sendDueMail(): Promise<{ reminders: number; postNight: num
         (item) => item.status === "going" || item.status === "attended",
       );
       for (const guest of after) {
+        if (!guest.email_updates) continue;
         if (await alreadySent(night.id, guest.person_id, "post_night")) continue;
         await sendRsvpEmail(night, guest, "post_night");
         postNight += 1;

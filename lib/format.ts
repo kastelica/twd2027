@@ -52,6 +52,36 @@ export function formatNextNightLabel(iso: string | Date, city?: string): string 
   return `Next session · ${parts.weekday}, ${parts.month} ${parts.day} · ${time}`;
 }
 
+export function nightHours(iso: string, city: string): string {
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    timeZone: timeZoneForCity(city),
+  }).format(new Date(iso));
+  return weekday === "Sunday" ? "2 to 4 PM" : "7 to 9 PM";
+}
+
+export function venueShortName(venueName: string | null): string {
+  if (!venueName) return "";
+  const match = venueName.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  return (match ? match[1] : venueName).trim();
+}
+
+export function formatRsvpSessionLine(input: {
+  startsAt: string;
+  city: string;
+  title: string;
+  venueName: string | null;
+}): string {
+  const parts = nightDateParts(input.startsAt, input.city);
+  const bits = [
+    `${parts.weekday}, ${parts.month} ${parts.day}`,
+    nightHours(input.startsAt, input.city),
+    input.title.trim(),
+    venueShortName(input.venueName),
+  ].filter(Boolean);
+  return bits.join(" · ");
+}
+
 export function formatNightShort(iso: string | Date, city?: string): string {
   const date = typeof iso === "string" ? new Date(iso) : iso;
   return new Intl.DateTimeFormat("en-US", {

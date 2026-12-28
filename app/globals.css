@@ -1454,6 +1454,41 @@ td {
   margin-bottom: 0.8rem;
 }
 
+.rsvp-session {
+  display: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  margin: -0.35rem 0 0.85rem;
+}
+
+.rsvp-form {
+  gap: 1.1rem;
+}
+
+.rsvp-checks {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.rsvp-checks label {
+  align-items: flex-start;
+  gap: 0.6rem;
+  line-height: 1.4;
+}
+
+.rsvp-checks input[type="checkbox"] {
+  margin-top: 0.28rem;
+  flex: 0 0 auto;
+}
+
+.rsvp-check-note {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  margin: -0.15rem 0 0.1rem 1.55rem;
+}
+
 .rsvp-confirm p {
   margin: 0.35rem 0;
 }
@@ -1481,6 +1516,16 @@ td {
 .rsvp-card .form-grid,
 .recap-card {
   margin-top: 0.8rem;
+}
+
+@media (max-width: 900px) {
+  .rsvp-session {
+    display: block;
+  }
+
+  .rsvp-form button[type="submit"] {
+    width: 100%;
+  }
 }
 
 .host-availability {
