@@ -138,6 +138,32 @@ svg {
   flex-wrap: wrap;
   gap: 0.7rem 1.15rem;
   font-size: 0.98rem;
+  align-items: baseline;
+}
+
+.nav-text,
+.text-button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.site-header .nav-text {
+  color: var(--cream);
+}
+
+.site-header .nav-text:hover,
+.site-header .nav-text:focus-visible {
+  color: var(--brass);
+}
+
+.account-list {
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
 }
 
 .nav-toggle {

@@ -11,6 +11,7 @@ import { formatNightWhen } from "@/lib/format";
 import { isPublicNight } from "@/lib/cities";
 import { getHostByPersonId } from "@/lib/host-public";
 import { getNight, listTopicItems } from "@/lib/queries";
+import { getSignedIn } from "@/lib/session";
 import { rsvpCounts } from "@/lib/rsvp-lifecycle";
 import { deckPath, nightPath } from "@/lib/slugs";
 
@@ -53,6 +54,7 @@ export default async function NightPage({
   const night = await getNight(id);
   if (!night || !isPublicNight(night)) notFound();
   const admin = await isAdmin();
+  const signedIn = await getSignedIn();
   const counts = await rsvpCounts(night.id).catch(() => ({ going: 0, waitlist: 0, capacity: night.capacity }));
   const questions = night.topic_id
     ? (await listTopicItems(night.topic_id))
@@ -165,7 +167,13 @@ export default async function NightPage({
               <div className="rsvp-card" id="rsvp">
                 <h2>RSVP</h2>
                 <p>Leave a name and email so the host has a rough count.</p>
-                <RsvpForm nightId={night.id} full={counts.going >= counts.capacity} />
+                <RsvpForm
+                  nightId={night.id}
+                  full={counts.going >= counts.capacity}
+                  name={signedIn?.person.name ?? ""}
+                  email={signedIn?.email ?? ""}
+                  signedIn={Boolean(signedIn)}
+                />
               </div>
             )}
           </aside>
