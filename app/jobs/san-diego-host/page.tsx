@@ -23,8 +23,8 @@ export default function HostJobPage() {
             table.
           </p>
           <p>
-            Two sessions a week at the same venue: Thursday 7 to 9 PM and Sunday 2 to 4 PM, at a quiet
-            brewery.
+            Two sessions a week: Thursday 7 to 9 PM and Sunday 2 to 4 PM. Sessions rotate across a
+            handful of quiet San Diego breweries and taprooms.
           </p>
           <p>
             We pick the topic, make the video and questions, set up the tablet slideshow, and handle

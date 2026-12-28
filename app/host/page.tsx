@@ -26,8 +26,9 @@ export default async function HostPage({
         <div className="wrap stack">
           <h1>Host this topic</h1>
           <p className="lede measure">
-            One host in San Diego runs both sessions each week at the same venue:
-            Thursday 7 to 9 PM and Sunday 2 to 4 PM.
+            One host in San Diego runs both sessions each week. Sessions rotate
+            across a handful of quiet San Diego breweries and taprooms: Thursday
+            7 to 9 PM and Sunday 2 to 4 PM.
           </p>
           <p className="measure">
             Want Thinking While Drinking in your city?{" "}
