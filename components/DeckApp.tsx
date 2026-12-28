@@ -263,7 +263,7 @@ export function DeckApp({
             ) : null}
 
             {slide.kind === "close" ? (
-              <div className="qr-panel">
+              <div className={`qr-panel${tipQrDataUrl ? " qr-panel-pair" : ""}`}>
                 <div>
                   <h1>Thanks for coming</h1>
                   <p className="deck-note">

@@ -1137,6 +1137,14 @@ td {
   height: auto;
 }
 
+.qr-panel-pair {
+  grid-template-columns: 1fr auto auto;
+}
+
+.qr-panel-pair .qr-frame img {
+  width: min(22vw, 12rem);
+}
+
 .deck-overlay {
   position: fixed;
   left: 50%;
