@@ -1,15 +1,15 @@
 # Thinking While Drinking
 
-Public site, night deck, and a lightweight CRM for Thinking While Drinking. The permanent home is [kastelica/twd2027](https://github.com/kastelica/twd2027). Do not point thinkingwhiledrinking.org, or any other real domain, at this app until that move is planned.
+Public site, session deck, and a lightweight CRM for Thinking While Drinking. The permanent home is [kastelica/twd2027](https://github.com/kastelica/twd2027). Do not point thinkingwhiledrinking.org, or any other real domain, at this app until that move is planned.
 
 ## What is here
 
-- Public pages: home, nights, how a night works, host this topic, host playbook, membership, about, email signup
-- Team nights still live on the current site: [thinkingwhiledrinking.org/business](https://thinkingwhiledrinking.org/business)
-- Night deck for a tablet or TV, a host prep slide, a post-event survey, a host recap form, and a host notes view
+- Public pages: home, sessions, how a session works, host this topic, host playbook, membership, about, email signup
+- Team sessions still live on the current site: [thinkingwhiledrinking.org/business](https://thinkingwhiledrinking.org/business)
+- Session deck for a tablet or TV, a host prep slide, a survey after the session, a host recap form, and a host notes view
 - Admin behind `ADMIN_PASSWORD`. No user accounts.
 
-Paid membership and night tickets will live on [Eventship](https://eventship.com). This app does not take payment.
+Paid membership and session tickets will live on [Eventship](https://eventship.com). This app does not take payment.
 
 Live data lives in the Supabase `twd` schema. The server talks to it with `@supabase/supabase-js` and the service role key. Pages, forms, and admin all read and write those tables.
 
@@ -28,18 +28,19 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Demo night, on the proposed San Diego schedule:
+Demo session, on the proposed San Diego schedule:
 
-- Public night: `/nights/jan-24-are-we-lonelier-than-we-admit`
+- Public session: `/sessions/jan-24-are-we-lonelier-than-we-admit`
 - Tablet deck: `/deck/jan-24-are-we-lonelier-than-we-admit`
-- Survey: `/nights/jan-24-are-we-lonelier-than-we-admit/survey`
-- Recap: `/nights/jan-24-are-we-lonelier-than-we-admit/recap`
-- Old UUID links such as `/nights/dddddddd-dddd-4ddd-8ddd-ddddddddddd1` redirect to the slug.
+- Survey: `/sessions/jan-24-are-we-lonelier-than-we-admit/survey`
+- Recap: `/sessions/jan-24-are-we-lonelier-than-we-admit/recap`
+- Old UUID links such as `/sessions/dddddddd-dddd-4ddd-8ddd-ddddddddddd1` redirect to the slug.
+- Old `/nights` and `/admin/nights` links permanently redirect to `/sessions` and `/admin/sessions`.
 - Host playbook: `/host/playbook`
 - Old guest path `/g/putoff` opens that survey.
-- After signing in at `/admin/login`, the night page shows Start slideshow. Public visitors do not see that button.
+- After signing in at `/admin/login`, the session page shows Start slideshow. Public visitors do not see that button.
 
-Topics live in the `twd` schema after the seed migration. Each night has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube URL, the video title, channel name, duration, the video's core concept, and five questions. Seeded slate titles are marked proposed in admin only. If a topic has no YouTube URL, the night page and the first guest deck slide say the video is not set yet. Admin can edit topics, nights, venues, people, and hosts.
+Topics live in the `twd` schema after the seed migration. Each session has its own topic. When San Diego and Phoenix meet on the same date, they share that topic and its video. Each topic has a title, a YouTube URL, the video title, channel name, duration, the video's core concept, and five questions. Seeded slate titles are marked proposed in admin only. If a topic has no YouTube URL, the session page and the first guest deck slide say the video is not set yet. Admin can edit topics, sessions, venues, people, and hosts.
 
 ## Environment variables
 
@@ -72,9 +73,9 @@ Vercel auto-detects Next.js. The build command is `npm run build`. The build doe
 4. Set `SUPABASE_SERVICE_ROLE_KEY` to the project's secret key. Keep it server-side.
 5. Optionally set `ADMIN_SESSION_SECRET`, `MEMBERSHIP_URL`, and `NEXT_PUBLIC_SITE_URL`.
 6. Deploy. Open `/api/health` and confirm `{ "db": "ok" }`.
-7. Open `/admin/login`, sign in, and check People, Hosts, Venues, Nights, and Topics.
+7. Open `/admin/login`, sign in, and check People, Hosts, Venues, Sessions, and Topics.
 
-Membership is $10 a month or $100 a year, with 2 free nights a month. Extra nights are $10.
+Membership is $10 a month or $100 a year, with 2 free sessions a month. Extra sessions are $10.
 
 ## Admin
 
@@ -83,11 +84,11 @@ Membership is $10 a month or $100 a year, with 2 free nights a month. Extra nigh
 - View and filter people by role: member, guest, host applicant, host, venue contact, business lead
 - Mark a person as a member by hand and store an optional member tier
 - Read host applications at `/admin/hosts`, set status to new, contacted, trial, host, or passed, and keep notes
-- Move city hosts through applied, trial, active, and paused, and record the regular night each host owns
+- Move city hosts through applied, trial, active, and paused, and record the regular session each host owns
 - Keep venues with contact, notes, quiet-enough, and wifi
-- Schedule nights with city, venue, host, topic, RSVPs, attendance, and an optional Eventship ticket or RSVP URL
+- Schedule sessions with city, venue, host, topic, RSVPs, attendance, and an optional Eventship ticket or RSVP URL
 - Edit topics: title, YouTube URL, video title, channel name, duration, core concept, questions, and private host tips.
-- Read survey responses and host recaps for each night.
+- Read survey responses and host recaps for each session.
 
 Email signup, membership interest, host applications, and RSVP forms write into the `twd` schema. This app does not send email.
 
@@ -98,7 +99,7 @@ The current site is a Heroku/Flask app. This version does not migrate that data 
 When this app takes over the domain, keep these paths working so old links do not break:
 
 - `/` and `/home` should keep landing on the public home page. This app already redirects `/home` to `/`.
-- `/calendar` can keep redirecting to `/nights`.
+- `/calendar` can keep redirecting to `/sessions`.
 - `/become-facilitator` can keep redirecting to `/host`.
 - `/event/<id>`, `/venues/<id>`, `/venues`, `/faq`, `/contact`, `/donate`, `/outcomes`, and `/people` need either the same pages or redirects after the old records are imported.
 - `/business` should stay the B2B page. Until that page is rebuilt here, keep serving it from the old app or proxy it.
@@ -114,4 +115,4 @@ Membership and tickets stay on Eventship. A later sync can pull members and RSVP
 - Eventship CSV export, imported by hand or with a small admin upload
 - Eventship API on the Pro plan, to refresh members, ticket buyers, and RSVPs
 
-Until that exists, mark members in admin and paste each night's Eventship ticket URL on the night record.
+Until that exists, mark members in admin and paste each session's Eventship ticket URL on the session record.

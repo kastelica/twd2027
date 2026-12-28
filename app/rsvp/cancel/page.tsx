@@ -22,12 +22,12 @@ export default async function CancelRsvpPage({
           <h1>{night ? "RSVP canceled" : "That cancel link did not work"}</h1>
           <p className="lede measure">
             {night
-              ? "You are off the list for this night."
+              ? "You are off the list for this session."
               : "Use the cancel link from your confirmation email."}
           </p>
           {night ? (
             <p>
-              <Link href={nightPath(night)}>Back to the night</Link>
+              <Link href={nightPath(night)}>Back to the session</Link>
             </p>
           ) : null}
         </div>

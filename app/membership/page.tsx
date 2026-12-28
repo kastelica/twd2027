@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Membership",
   description:
-    "TWD membership is $10 a month or $100 a year, with 2 free nights a month.",
+    "TWD membership is $10 a month or $100 a year, with 2 free sessions a month.",
   alternates: { canonical: "/membership" },
 };
 
@@ -20,7 +20,7 @@ export default async function MembershipPage() {
         <div className="wrap stack">
           <h1>Membership</h1>
           <p className="lede measure">
-            $10 a month or $100 a year. Two free nights a month. Public nights
+            $10 a month or $100 a year. Two free sessions a month. Public sessions
             stay open to everyone.
           </p>
         </div>
@@ -31,8 +31,8 @@ export default async function MembershipPage() {
           <h2>What you get</h2>
           <div className="stack measure">
             <p>$10 a month or $100 a year.</p>
-            <p>Two free nights a month. Extra nights are the regular $10.</p>
-            <p>Early access to topics, so you can see what is coming before the public night page.</p>
+            <p>Two free sessions a month. Extra sessions are the regular $10.</p>
+            <p>Early access to topics, so you can see what is coming before the public session page.</p>
             <p>
               An optional remote seat over video is part of the plan, for people
               who cannot be in the room.
@@ -46,12 +46,12 @@ export default async function MembershipPage() {
           <h2>How it works on Eventship</h2>
           <div className="stack measure">
             <p>
-              Paid membership and night tickets will live on Eventship. This
+              Paid membership and session tickets will live on Eventship. This
               site does not take payment.
             </p>
             <p>
               When the membership page is ready, you will join there. After
-              that, HQ can mark you as a member so the free night is on record.
+              that, HQ can mark you as a member so the free session is on record.
             </p>
             {membershipUrl ? (
               <p>
@@ -72,15 +72,15 @@ export default async function MembershipPage() {
           <div className="compare-row">
             <div className="detail-block">
               <h3>At the door</h3>
-              <p>$10 for that night.</p>
+              <p>$10 for that session.</p>
               <p>No monthly fee.</p>
-              <p>You see topics when the night is posted.</p>
+              <p>You see topics when the session is posted.</p>
             </div>
             <div className="detail-block">
               <h3>Membership</h3>
               <p>$10 a month or $100 a year.</p>
-              <p>Two free nights each month.</p>
-              <p>Extra nights are $10.</p>
+              <p>Two free sessions each month.</p>
+              <p>Extra sessions are $10.</p>
               <p>Early access to topics.</p>
             </div>
           </div>
@@ -103,11 +103,11 @@ export default async function MembershipPage() {
           <dl className="faq-list">
             <div>
               <dt>Do I have to be a member to come?</dt>
-              <dd>No. Public nights stay open. Pay $10 at the door.</dd>
+              <dd>No. Public sessions stay open. Pay $10 at the door.</dd>
             </div>
             <div>
-              <dt>Does membership cover every night?</dt>
-              <dd>No. It covers 2 free nights a month. Extra nights are $10.</dd>
+              <dt>Does membership cover every session?</dt>
+              <dd>No. It covers 2 free sessions a month. Extra sessions are $10.</dd>
             </div>
             <div>
               <dt>Where do I pay?</dt>

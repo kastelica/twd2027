@@ -49,7 +49,7 @@ export const TOPIC_SEED: TopicSeed[] = [
     concept:
       "Many of us are sadder and more restless than we need to be because what's missing is community. The video argues modern life asks one partner to be everything, and imagines living among a close group of 20 or 30 people.",
     hostTips:
-      "A School of Life film on loneliness as a lack of community, a different angle from the 2021 loneliness night.",
+      "A School of Life film on loneliness as a lack of community, a different angle from the 2021 loneliness session.",
     questions: [
       "When did you last feel part of a group, not just around people?",
       "Do we expect too much from one partner or a few friends?",
@@ -222,7 +222,7 @@ export const TOPIC_SEED: TopicSeed[] = [
     concept:
       "Sartre's 'bad faith' is lying to ourselves about our own freedom, acting as if we have no choice. The video treats that self-deception as something that undermines our chances of fulfillment.",
     hostTips:
-      "Short School of Life philosophy film on self-deception about freedom, a fresh angle after the 2025 free will night.",
+      "Short School of Life philosophy film on self-deception about freedom, a fresh angle after the 2025 free will session.",
     questions: [
       "When have you said 'I have no choice' when you actually did?",
       "How much of who you are feels chosen, and how much given?",

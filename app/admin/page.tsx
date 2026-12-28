@@ -17,7 +17,7 @@ export default async function AdminHomePage() {
       <h1>Operations</h1>
       <p>
         {people.length} people · {hosts.length} hosts · {venues.length} venues ·{" "}
-        {nights.length} upcoming nights
+        {nights.length} upcoming sessions
       </p>
       <p>
         <Link href="/admin/people">People</Link>
@@ -26,7 +26,7 @@ export default async function AdminHomePage() {
         {" · "}
         <Link href="/admin/venues">Venues</Link>
         {" · "}
-        <Link href="/admin/nights">Nights</Link>
+        <Link href="/admin/sessions">Sessions</Link>
         {" · "}
         <Link href="/admin/topics">Topics</Link>
       </p>

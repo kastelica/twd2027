@@ -14,7 +14,7 @@ export default function HostPlaybookPage() {
         <div className="wrap stack">
           <h1>Host playbook</h1>
           <p className="lede measure">
-            A short run of the night, from two days out through the recap the
+            A short run of the session, from two days out through the recap the
             next day. Bob K and Aaron K at TWD HQ are a call away if you get
             stuck.
           </p>
@@ -26,7 +26,7 @@ export default function HostPlaybookPage() {
 
       <section className="band band-alt">
         <div className="wrap split">
-          <h2>Before the night</h2>
+          <h2>Before the session</h2>
           <div className="stack measure">
             <p>Two days out, confirm the room with the venue.</p>
             <p>Watch the video and read the concept and questions.</p>
@@ -42,7 +42,7 @@ export default function HostPlaybookPage() {
           <div className="stack measure">
             <p>Arrive 30 minutes early.</p>
             <p>Set up the table and the tablet stand.</p>
-            <p>Open the night&apos;s deck link.</p>
+            <p>Open the session&apos;s deck link.</p>
             <p>Put out the sign if a call is running.</p>
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function HostPlaybookPage() {
             <p>Count headcount.</p>
             <p>
               Send a recap the next day: headcount, how it went, anything to
-              fix. Use the recap form on that night, at the address admin gives
+              fix. Use the recap form on that session, at the address admin gives
               you.
             </p>
           </div>

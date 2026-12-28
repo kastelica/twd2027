@@ -8,8 +8,8 @@ import { listUpcomingNights } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Nights",
-  alternates: { canonical: "/nights" },
+  title: "Sessions",
+  alternates: { canonical: "/sessions" },
 };
 
 export default async function NightsPage() {
@@ -21,10 +21,10 @@ export default async function NightsPage() {
     <PublicShell>
       <section className="band">
         <div className="wrap stack">
-          <h1>Nights</h1>
+          <h1>Sessions</h1>
           <p className="lede measure">
-            San Diego. Thursday nights run 7 to 9 PM. Sunday afternoons run 2 to
-            4 PM. Each night has its own topic.
+            San Diego. Thursday sessions run 7 to 9 PM. Sunday afternoons run 2 to
+            4 PM. Each session has its own topic.
           </p>
         </div>
       </section>
@@ -32,7 +32,7 @@ export default async function NightsPage() {
       <section className="band">
         <div className="wrap">
           {nights.length === 0 ? (
-            <p>No upcoming nights yet.</p>
+            <p>No upcoming sessions yet.</p>
           ) : (
             <ul className="night-list">
               {listed.map(({ night, questions }, index) => {

@@ -84,10 +84,10 @@ export function AccountPanel({
       <p>{email}</p>
       {member ? (
         <p>
-          Member{plan ? ` · ${plan}` : ""}. {freeLeft} free {freeLeft === 1 ? "night" : "nights"} left this month.
+          Member{plan ? ` · ${plan}` : ""}. {freeLeft} free {freeLeft === 1 ? "session" : "sessions"} left this month.
         </p>
       ) : (
-        <p>Not a member. Nights are $10 at the door.</p>
+        <p>Not a member. Sessions are $10 at the door.</p>
       )}
       {isAdmin ? (
         <p>
@@ -95,12 +95,12 @@ export function AccountPanel({
         </p>
       ) : null}
 
-      <h2>My nights</h2>
-      {upcoming.length === 0 ? <p>No upcoming nights.</p> : null}
+      <h2>My sessions</h2>
+      {upcoming.length === 0 ? <p>No upcoming sessions.</p> : null}
       <ul className="account-list">
         {upcoming.map((row) => (
           <li key={`${row.night_id}-${row.status}`}>
-            <Link href={`/nights/${row.slug || row.night_id}`}>{row.title}</Link>
+            <Link href={`/sessions/${row.slug || row.night_id}`}>{row.title}</Link>
             {" · "}
             {row.status}
             {" · "}
@@ -117,8 +117,8 @@ export function AccountPanel({
         ))}
       </ul>
 
-      <h2>Past nights</h2>
-      {past.length === 0 ? <p>No past nights.</p> : null}
+      <h2>Past sessions</h2>
+      {past.length === 0 ? <p>No past sessions.</p> : null}
       <ul className="account-list">
         {past.map((row) => (
           <li key={`${row.night_id}-${row.starts_at}`}>
@@ -136,8 +136,8 @@ export function AccountPanel({
           {dashboard ? (
             <>
               <p>
-                {dashboard.monthCount} nights this month. Estimated pay ${dashboard.payEstimate}. This is an estimate:
-                $50 a night plus 20% of ticket revenue.
+                {dashboard.monthCount} sessions this month. Estimated pay ${dashboard.payEstimate}. This is an estimate:
+                $50 a session plus 20% of ticket revenue.
               </p>
               <p>
                 Rating {dashboard.rating}. Tip link taps: {dashboard.tipTaps}.

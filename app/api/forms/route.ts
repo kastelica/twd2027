@@ -72,11 +72,11 @@ export async function POST(request: Request) {
 
     if (kind === "rsvp") {
       if (!name || !nightId) {
-        return NextResponse.json({ error: "Name and night are required." }, { status: 400 });
+        return NextResponse.json({ error: "Name and session are required." }, { status: 400 });
       }
       const night = await getNight(nightId);
       if (!night || night.is_trial) {
-        return NextResponse.json({ error: "That night was not found." }, { status: 404 });
+        return NextResponse.json({ error: "That session was not found." }, { status: 404 });
       }
       const result = await submitRsvp({ nightId: night.id, name, email });
       const person = await upsertPerson({ name, email, city: night.city, role: "guest" });
@@ -87,11 +87,11 @@ export async function POST(request: Request) {
       });
       const message =
         result.status === "waitlist"
-          ? "This night is full."
+          ? "This session is full."
           : result.memberFree
-            ? "This night is one of your 2 free member nights this month."
+            ? "This session is one of your 2 free member sessions this month."
             : result.paidNight
-              ? "You have used both free member nights this month. This one is a regular $10 night."
+              ? "You have used both free member sessions this month. This one is a regular $10 session."
               : result.resent
                 ? "You are already on the list. We sent the confirmation again."
                 : "";

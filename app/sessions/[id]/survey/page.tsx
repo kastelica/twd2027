@@ -22,7 +22,7 @@ export default async function SurveyPage({
     <PublicShell>
       <section className="band">
         <div className="wrap wrap-narrow stack">
-          <h1>After the night</h1>
+          <h1>After the session</h1>
           <p className="lede">{night.title}</p>
           <p>
             {formatNightWhen(night.starts_at, night.city)} · {night.city}

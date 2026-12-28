@@ -20,7 +20,7 @@ export async function POST(request: Request) {
 
   const night = nightId ? await getNight(nightId) : null;
   if (!night) {
-    return NextResponse.json({ error: "That night was not found." }, { status: 404 });
+    return NextResponse.json({ error: "That session was not found." }, { status: 404 });
   }
   const allowed = (await requestIsAdmin(request)) || night.host_key === hostKey;
   if (!allowed) {
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   }
   if (!Number.isInteger(headcount) || headcount < 0 || !howItWent) {
     return NextResponse.json(
-      { error: "Headcount and how the night went are required." },
+      { error: "Headcount and how the session went are required." },
       { status: 400 },
     );
   }

@@ -5,8 +5,8 @@ import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const LINKS = [
-  { href: "/nights", label: "Nights" },
-  { href: "/how", label: "How a night works" },
+  { href: "/sessions", label: "Sessions" },
+  { href: "/how", label: "How a session works" },
   { href: "/membership", label: "Membership" },
   { href: "/about", label: "About" },
 ];

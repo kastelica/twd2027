@@ -88,19 +88,19 @@ export function HostChip({ host }: { host: HostChipData | null }) {
                 {shown.why_host ? <p>{shown.why_host}</p> : null}
                 {shown.bio ? <p>{shown.bio}</p> : null}
                 <p>
-                  {shown.nights_hosted ?? 0} {(shown.nights_hosted ?? 0) === 1 ? "night" : "nights"} hosted
+                  {shown.nights_hosted ?? 0} {(shown.nights_hosted ?? 0) === 1 ? "session" : "sessions"} hosted
                   {shown.rating_avg ? ` · ${shown.rating_avg} from ${shown.rating_count} ratings` : ""}
                 </p>
                 {(shown.upcoming ?? []).length > 0 ? (
                   <ul className="host-modal-nights">
                     {(shown.upcoming ?? []).slice(0, 2).map((night) => (
                       <li key={night.slug}>
-                        <Link href={`/nights/${night.slug}`}>{night.title}</Link>
+                        <Link href={`/sessions/${night.slug}`}>{night.title}</Link>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p>No upcoming nights.</p>
+                  <p>No upcoming sessions.</p>
                 )}
                 <div className="host-modal-actions">
                   {shown.person_id ? (

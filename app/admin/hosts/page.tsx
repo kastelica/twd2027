@@ -109,7 +109,7 @@ export default async function HostsPage({
             </select>
           </div>
           <div>
-            <label htmlFor={`night-${host.person_id}`}>Regular night</label>
+            <label htmlFor={`night-${host.person_id}`}>Regular session</label>
             <input
               id={`night-${host.person_id}`}
               name="regular_night"

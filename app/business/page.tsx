@@ -14,7 +14,7 @@ export default function BusinessPage() {
         <div className="wrap stack">
           <h1>TWD for teams</h1>
           <p className="lede measure">
-            Team nights still live on the current site. This app does not
+            Team sessions still live on the current site. This app does not
             rebuild that page yet.
           </p>
         </div>
@@ -24,7 +24,7 @@ export default function BusinessPage() {
           <h2>Current page</h2>
           <div className="stack measure">
             <p>
-              Open the team page on the current site for company nights and
+              Open the team page on the current site for company sessions and
               existing team links.
             </p>
             <p>
@@ -37,7 +37,7 @@ export default function BusinessPage() {
       </section>
       <section className="band band-alt">
         <div className="wrap split">
-          <h2>Ask about a team night</h2>
+          <h2>Ask about a team session</h2>
           <BusinessForm />
         </div>
       </section>
@@ -47,7 +47,7 @@ export default function BusinessPage() {
           <div className="stack measure">
             <p>
               Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> if
-              you want a team night and cannot use the old page.
+              you want a team session and cannot use the old page.
             </p>
           </div>
         </div>

@@ -26,7 +26,7 @@ export default async function HostPage({
         <div className="wrap stack">
           <h1>Host this topic</h1>
           <p className="lede measure">
-            One host in San Diego runs both nights each week at the same venue:
+            One host in San Diego runs both sessions each week at the same venue:
             Thursday 7 to 9 PM and Sunday 2 to 4 PM.
           </p>
           <p className="measure">
@@ -67,9 +67,9 @@ export default async function HostPage({
         <div className="wrap split">
           <h2>Pay, proposed</h2>
           <div className="stack measure">
-            <p>$50 per night, plus 20% of that night&apos;s ticket revenue after fees.</p>
+            <p>$50 per session, plus 20% of that session&apos;s ticket revenue after fees.</p>
             <p>A drink tab from the venue, if the venue offers one.</p>
-            <p>A paid trial of 3 nights, with feedback after each.</p>
+            <p>A paid trial of 3 sessions, with feedback after each.</p>
           </div>
         </div>
       </section>
@@ -79,8 +79,8 @@ export default async function HostPage({
           <h2>Onboarding</h2>
           <div className="how-row">
             <p>Apply, then a short call with Aaron K.</p>
-            <p>Shadow a night, then paid trial nights.</p>
-            <p>Then your regular nights.</p>
+            <p>Shadow a session, then paid trial sessions.</p>
+            <p>Then your regular sessions.</p>
           </div>
         </div>
       </section>

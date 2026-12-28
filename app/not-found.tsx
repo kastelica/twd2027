@@ -15,7 +15,7 @@ export default function NotFound() {
           <p>
             <Link href="/">Home</Link>
             {" · "}
-            <Link href="/nights">Nights</Link>
+            <Link href="/sessions">Sessions</Link>
             {" · "}
             <Link href="/contact">Contact</Link>
           </p>

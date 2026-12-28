@@ -199,7 +199,7 @@ export async function saveHostRating(input: {
     .eq("email", email)
     .maybeSingle();
   throwIf(existing.error);
-  if (existing.data) throw new Error("You already rated this host for that night.");
+  if (existing.data) throw new Error("You already rated this host for that session.");
   const { error } = await requireSupabase().from("host_ratings").insert({
     id: newId(),
     night_id: input.nightId,

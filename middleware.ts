@@ -4,11 +4,15 @@ import { isUuid } from "@/lib/slugs";
 
 export const config = {
   matcher: [
+    "/sessions/:id",
+    "/sessions/:id/survey",
+    "/sessions/:id/recap",
     "/nights/:id",
     "/nights/:id/survey",
     "/nights/:id/recap",
     "/deck/:id",
     "/notes/:id",
+    "/admin/sessions/:id",
     "/admin/nights/:id",
     "/admin/topics/:id",
   ],
@@ -34,7 +38,7 @@ async function slugFor(table: "nights" | "topics", id: string): Promise<string |
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const nightMatch = pathname.match(/^\/(nights|deck|notes|admin\/nights)\/([^/]+)(\/survey|\/recap)?$/);
+  const nightMatch = pathname.match(/^\/(sessions|nights|deck|notes|admin\/sessions|admin\/nights)\/([^/]+)(\/survey|\/recap)?$/);
   const topicMatch = pathname.match(/^\/admin\/topics\/([^/]+)$/);
 
   if (nightMatch) {
@@ -43,7 +47,10 @@ export async function middleware(request: NextRequest) {
     const slug = await slugFor("nights", id);
     if (!slug || slug === id) return NextResponse.next();
     const url = request.nextUrl.clone();
-    url.pathname = pathname.replace(`/${id}`, `/${slug}`);
+    url.pathname = pathname
+      .replace(/^\/nights(?=\/)/, "/sessions")
+      .replace(/^\/admin\/nights(?=\/)/, "/admin/sessions")
+      .replace(`/${id}`, `/${slug}`);
     return NextResponse.redirect(url, 301);
   }
 

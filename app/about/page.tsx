@@ -4,7 +4,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata = {
   title: "About",
-  description: "Thinking While Drinking has run guided conversation nights in San Diego for about ten years.",
+  description: "Thinking While Drinking has run guided conversation sessions in San Diego for about ten years.",
   alternates: { canonical: "/about" },
 };
 
@@ -15,20 +15,20 @@ export default function AboutPage() {
         <div className="wrap stack">
           <h1>About</h1>
           <p className="lede measure">
-            Guided conversation nights in San Diego for about ten years.
+            Guided conversation sessions in San Diego for about ten years.
           </p>
         </div>
       </section>
       <section className="band">
         <div className="wrap split">
-          <h2>The nights</h2>
+          <h2>The sessions</h2>
           <div className="stack measure">
             <p>
-              More than 1,100 public nights. One topic, a short video, and a
+              More than 1,100 public sessions. One topic, a short video, and a
               table of people talking it through.
             </p>
             <p>
-              <Link href="/how">How a night works</Link>
+              <Link href="/how">How a session works</Link>
             </p>
           </div>
         </div>

@@ -34,7 +34,7 @@ export function nightSlug(input: { city: string; starts_at: string; title: strin
   );
   const month = MONTHS[Number(parts.month) - 1] ?? "jan";
   const day = String(Number(parts.day));
-  const title = slugify(input.title) || "night";
+  const title = slugify(input.title) || "session";
   const base = `${month}-${day}-${title}`;
   if (input.city === "San Diego") return base;
   const city = slugify(input.city) || "city";
@@ -43,7 +43,7 @@ export function nightSlug(input: { city: string; starts_at: string; title: strin
 
 export function nightPath(night: { slug?: string | null; id: string }, suffix = ""): string {
   const key = night.slug?.trim() || night.id;
-  return `/nights/${key}${suffix}`;
+  return `/sessions/${key}${suffix}`;
 }
 
 export function deckPath(night: { slug?: string | null; id: string }): string {
@@ -55,7 +55,7 @@ export function notesPath(night: { slug?: string | null; id: string }): string {
 }
 
 export function adminNightPath(night: { slug?: string | null; id: string }): string {
-  return `/admin/nights/${night.slug?.trim() || night.id}`;
+  return `/admin/sessions/${night.slug?.trim() || night.id}`;
 }
 
 export function adminTopicPath(topic: { slug?: string | null; id: string }): string {

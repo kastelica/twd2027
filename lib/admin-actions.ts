@@ -137,9 +137,11 @@ export async function saveNight(formData: FormData) {
     ticket_url: ticketUrl,
     capacity: capacityRaw === "" ? existing.capacity || 25 : Math.max(1, Number(capacityRaw) || 25),
   });
-  revalidatePath("/admin/nights");
-  revalidatePath("/nights");
+  revalidatePath("/admin/sessions");
+  revalidatePath("/sessions");
+  revalidatePath("/");
   const saved = (await getNightRecord(id)) ?? { id, slug: existing.slug };
+  if (saved.slug) revalidatePath(`/sessions/${saved.slug}`);
   redirect(adminNightPath(saved));
 }
 
@@ -168,7 +170,7 @@ export async function saveTopic(formData: FormData) {
   };
   await saveTopicRecord(topic);
   revalidatePath("/admin/topics");
-  revalidatePath("/nights");
+  revalidatePath("/sessions");
   const saved = (await getTopic(id)) ?? topic;
   redirect(adminTopicPath(saved));
 }
@@ -226,8 +228,8 @@ export async function deleteNight(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (id) await deleteNightRecord(id);
-  revalidatePath("/admin/nights");
-  redirect("/admin/nights");
+  revalidatePath("/admin/sessions");
+  redirect("/admin/sessions");
 }
 
 export async function deleteVenue(formData: FormData) {
@@ -276,7 +278,7 @@ export async function updateAdminRsvp(formData: FormData) {
   if (["going", "waitlist", "canceled", "attended", "no_show"].includes(status)) {
     await setRsvpStatus(nightId, personId, status as "going" | "waitlist" | "canceled" | "attended" | "no_show");
   }
-  revalidatePath("/admin/nights");
+  revalidatePath("/admin/sessions");
 }
 
 export async function resendAdminRsvp(formData: FormData) {
@@ -287,7 +289,7 @@ export async function resendAdminRsvp(formData: FormData) {
   const roster = night ? await listNightRoster(nightId) : [];
   const guest = roster.find((row) => row.person_id === personId);
   if (night && guest) await sendRsvpEmail(night, guest, "confirmation");
-  revalidatePath("/admin/nights");
+  revalidatePath("/admin/sessions");
 }
 
 export async function emailGoingGuests(formData: FormData) {
@@ -301,7 +303,7 @@ export async function emailGoingGuests(formData: FormData) {
   for (const guest of roster.filter((row) => row.status === "going")) {
     await sendRsvpEmail(night, guest, "admin_blast", { subject, body });
   }
-  revalidatePath("/admin/nights");
+  revalidatePath("/admin/sessions");
 }
 
 export async function saveHostRecap(formData: FormData) {
@@ -322,19 +324,19 @@ export async function assignNightHost(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const hostPersonId = String(formData.get("host_person_id") ?? "") || null;
-  if (!id) redirect("/admin/nights?error=host");
+  if (!id) redirect("/admin/sessions?error=host");
   let saved: { slug: string } | null = null;
   try {
     saved = await setNightHost(id, hostPersonId);
   } catch {
-    redirect("/admin/nights?error=host");
+    redirect("/admin/sessions?error=host");
   }
-  if (!saved) redirect("/admin/nights?error=host");
-  revalidatePath("/admin/nights");
-  revalidatePath("/nights");
+  if (!saved) redirect("/admin/sessions?error=host");
+  revalidatePath("/admin/sessions");
+  revalidatePath("/sessions");
   revalidatePath("/");
-  if (saved.slug) revalidatePath(`/nights/${saved.slug}`);
-  redirect("/admin/nights");
+  if (saved.slug) revalidatePath(`/sessions/${saved.slug}`);
+  redirect("/admin/sessions");
 }
 
 export async function saveCandidate(formData: FormData) {

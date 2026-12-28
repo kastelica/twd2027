@@ -227,7 +227,7 @@ export function DeckApp({
             <p className="deck-note">Skip this when guests are in the room. The video is the first slide they see.</p>
             <p>
               <button type="button" onClick={skipHostPrep}>
-                Start the night
+                Start the session
               </button>
             </p>
           </div>
@@ -236,7 +236,7 @@ export function DeckApp({
             {slide.kind === "video" ? (
               <div className="deck-video">
                 <>
-                  <p className="deck-note">Tonight&apos;s host: {hostName || "Host announced soon"}</p>
+                  <p className="deck-note">Today&apos;s host: {hostName || "Host announced soon"}</p>
                   <TopicVideo
                     youtubeUrl={slide.youtubeUrl}
                     title={slide.topic}
@@ -267,7 +267,7 @@ export function DeckApp({
                 <div>
                   <h1>Thanks for coming</h1>
                   <p className="deck-note">
-                    A short survey is ready if you want to say how the night went.
+                    A short survey is ready if you want to say how the session went.
                   </p>
                 </div>
                 <div className="qr-codes">

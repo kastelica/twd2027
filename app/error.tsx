@@ -17,7 +17,7 @@ export default function ErrorPage({
         <section className="band">
           <div className="wrap stack">
             <h1>Something went wrong</h1>
-            <p className="lede">The page could not load. Try again, or go back to nights.</p>
+            <p className="lede">The page could not load. Try again, or go back to sessions.</p>
           </div>
         </section>
         <section className="band">
@@ -28,7 +28,7 @@ export default function ErrorPage({
               </button>
             </p>
             <p>
-              <Link href="/nights">Nights</Link>
+              <Link href="/sessions">Sessions</Link>
               {" · "}
               <Link href="/contact">Contact</Link>
             </p>

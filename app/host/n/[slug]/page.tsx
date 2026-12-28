@@ -24,7 +24,7 @@ export default async function HostNightPage({
       <PublicShell>
         <section className="band">
           <div className="wrap stack">
-            <h1>Host night</h1>
+            <h1>Host session</h1>
             <p className="lede">Open the host link from admin.</p>
           </div>
         </section>
@@ -52,7 +52,7 @@ export default async function HostNightPage({
       </section>
       <section className="band band-alt">
         <div className="wrap stack">
-          <h2>After the night</h2>
+          <h2>After the session</h2>
           <form className="form-grid" action={saveHostRecap}>
             <input type="hidden" name="nightId" value={night.id} />
             <input type="hidden" name="hostKey" value={night.host_key} />

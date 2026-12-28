@@ -26,7 +26,7 @@ export default function ContactPage() {
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             </p>
             <p>
-              Use this address for nights, hosting, membership, and team
+              Use this address for sessions, hosting, membership, and team
               questions. This site does not send email from its forms.
             </p>
           </div>
@@ -36,7 +36,7 @@ export default function ContactPage() {
         <div className="wrap split">
           <h2>What to write about</h2>
           <div className="stack measure">
-            <p>A night you plan to attend, or a venue that might host one.</p>
+            <p>A session you plan to attend, or a venue that might host one.</p>
             <p>
               Membership: leave a note on the{" "}
               <Link href="/membership">interest list</Link> if you want word

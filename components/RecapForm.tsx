@@ -41,7 +41,7 @@ export function RecapForm({
     return (
       <div className="thank-you">
         <h2>Recap saved</h2>
-        <p>TWD HQ can read this in admin. Send it the day after the night.</p>
+        <p>TWD HQ can read this in admin. Send it the day after the session.</p>
       </div>
     );
   }

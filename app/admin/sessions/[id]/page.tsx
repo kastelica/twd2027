@@ -31,7 +31,7 @@ export default async function AdminNightPage({
       <div className="admin-links">
         <Link href={nightPath(night, "/survey")}>Survey</Link>
         <Link href={deckPath(night)}>Start slideshow</Link>
-        <Link href={nightPath(night)}>Night page</Link>
+        <Link href={nightPath(night)}>Session page</Link>
         <Link href="/host/playbook">Host playbook</Link>
         <Link href={nightPath(night, "/recap")}>Recap form</Link>
       </div>
@@ -134,7 +134,7 @@ export default async function AdminNightPage({
           <input type="checkbox" name="venue_tbc" defaultChecked={night.venue_tbc} /> Venue TBC
         </label>
         <div>
-          <button type="submit">Save night</button>
+          <button type="submit">Save session</button>
         </div>
       </form>
 

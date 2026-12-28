@@ -26,7 +26,7 @@ export default async function HostDashboardPage({
         <section className="band">
           <div className="wrap stack">
             <h1>Host dashboard</h1>
-            <p>Log in as the host, or open this from your host night link.</p>
+            <p>Log in as the host, or open this from your host session link.</p>
           </div>
         </section>
       </PublicShell>
@@ -46,14 +46,14 @@ export default async function HostDashboardPage({
       <section className="band">
         <div className="wrap stack measure">
           <p>
-            {dash.monthCount} nights this month. Estimated pay ${dash.payEstimate}. This is an estimate:
-            $50 a night plus 20% of ticket revenue.
+            {dash.monthCount} sessions this month. Estimated pay ${dash.payEstimate}. This is an estimate:
+            $50 a session plus 20% of ticket revenue.
           </p>
           <p>
             Rating {host?.rating_avg ? `${host.rating_avg} from ${host.rating_count}` : "shows after 5 ratings"}.
             Tip link taps: {dash.tipTaps}.
           </p>
-          <h2>Upcoming nights</h2>
+          <h2>Upcoming sessions</h2>
           <ul>
             {upcoming.map((row) => (
               <li key={String(row.id)}>

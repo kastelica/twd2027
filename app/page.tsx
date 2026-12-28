@@ -66,7 +66,7 @@ export default async function HomePage() {
               <h1>Thinking While Drinking</h1>
             )}
             <p className="home-about">
-              Guided conversation nights in San Diego.
+              Guided conversation sessions in San Diego.
             </p>
           </div>
           <div className="home-art">
@@ -88,9 +88,9 @@ export default async function HomePage() {
 
       <section className="band">
         <div className="wrap stack">
-          <h2>Upcoming nights</h2>
+          <h2>Upcoming sessions</h2>
           {listed.length === 0 ? (
-            <p>No other nights are on the calendar yet.</p>
+            <p>No other sessions are on the calendar yet.</p>
           ) : (
             <ul className="night-list">
               {listed.map(({ night, questions }, index) => {
@@ -121,7 +121,7 @@ export default async function HomePage() {
             </ul>
           )}
           <p>
-            <Link href="/nights">See all nights</Link>
+            <Link href="/sessions">See all sessions</Link>
           </p>
         </div>
       </section>
@@ -151,24 +151,24 @@ export default async function HomePage() {
 
       <section className="band band-alt">
         <div className="wrap stack">
-          <h2>How a night works</h2>
+          <h2>How a session works</h2>
           <div className="how-row">
-            <p>Watch the short video for that night.</p>
+            <p>Watch the short video for that session.</p>
             <p>Sit down at one table.</p>
             <p>Talk through the questions. A host keeps it fair.</p>
           </div>
           <p>
-            <Link href="/how">More on how a night works</Link>
+            <Link href="/how">More on how a session works</Link>
           </p>
         </div>
       </section>
 
       <section className="band band-alt">
         <div className="wrap split">
-          <h2>The nights so far</h2>
+          <h2>The sessions so far</h2>
           <div className="stack measure">
             <p>
-              About ten years and more than 1,100 nights in San Diego. One
+              About ten years and more than 1,100 sessions in San Diego. One
               topic, a short video, and real conversation.
             </p>
             <p>
@@ -182,7 +182,7 @@ export default async function HomePage() {
         <div className="wrap split">
           <h2>Membership</h2>
           <div className="stack measure">
-            <p>$10 a month or $100 a year. Two free nights a month. Extra nights are $10.</p>
+            <p>$10 a month or $100 a year. Two free sessions a month. Extra sessions are $10.</p>
             <p>
               <Link href="/membership">Membership</Link>
             </p>
@@ -195,7 +195,7 @@ export default async function HomePage() {
         <div className="wrap split">
           <h2>Email</h2>
           <div className="stack">
-            <p>Leave an email if you want to hear about upcoming nights.</p>
+            <p>Leave an email if you want to hear about upcoming sessions.</p>
             <SignupForm kind="email_signup" />
           </div>
         </div>

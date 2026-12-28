@@ -60,7 +60,7 @@ export default async function PersonPage({
         {history.map((row) => (
           <li key={`${row.night_id}-${row.created_at}`}>
             {row.title} · {row.status}
-            {row.member_free ? " · member night" : ""}
+            {row.member_free ? " · member session" : ""}
           </li>
         ))}
       </ul>
