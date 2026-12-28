@@ -806,6 +806,10 @@ svg {
 }
 
 .host-launch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.2rem;
   margin-top: 1.4rem;
 }
 
@@ -1124,6 +1128,89 @@ td {
   background: var(--brass);
   z-index: 3;
   transition: width 420ms ease;
+}
+
+.deck-chrome {
+  position: fixed;
+  top: 0.9rem;
+  left: 1.1rem;
+  right: 1.1rem;
+  z-index: 5;
+  display: grid;
+  gap: 0.35rem;
+  max-width: 28rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.deck-chrome.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.deck-back,
+.deck-explain {
+  color: rgba(247, 241, 230, 0.62);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+.deck-back {
+  justify-self: start;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.deck-back:hover,
+.deck-back:focus-visible {
+  color: var(--cream);
+}
+
+.deck-explain {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.deck-host {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 34rem;
+}
+
+.deck-host h1 {
+  max-width: none;
+}
+
+.deck-host h1 a {
+  color: var(--cream);
+  text-decoration: none;
+}
+
+.deck-host h1 a:hover,
+.deck-host h1 a:focus-visible {
+  text-decoration: underline;
+}
+
+.deck-host-photo,
+.deck-host-initial {
+  width: 7.2rem;
+  height: 7.2rem;
+  border-radius: 999px;
+}
+
+.deck-host-photo {
+  object-fit: cover;
+}
+
+.deck-host-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  color: var(--wine-deep);
+  font-family: var(--font-display), Fraunces, Georgia, serif;
+  font-size: 2.4rem;
 }
 
 .deck-stage {
@@ -1532,6 +1619,14 @@ td {
 
 .deck-video {
   width: 100%;
+}
+
+.deck-video-slide .deck-video {
+  padding-top: 5.8rem;
+}
+
+.deck-video-slide .deck-note {
+  padding: 0 1.1rem;
 }
 
 .deck-video-slide .deck-backdrop,

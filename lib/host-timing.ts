@@ -38,7 +38,8 @@ export function slideTimingCue(
   slide: { kind: string; position?: number },
   questionCount: number,
 ): string {
-  if (slide.kind === "video") return "Play the video, then give the concept.";
+  if (slide.kind === "video") return "Play the video, then introduce the host.";
+  if (slide.kind === "host") return "Introduce the host, then give the concept.";
   if (slide.kind === "concept") return "Give the concept, then take the first question.";
   if (slide.kind === "question") {
     const position = slide.position ?? 1;

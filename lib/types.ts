@@ -177,6 +177,14 @@ export type LiveSlide =
       duration: string;
     }
   | {
+      kind: "host";
+      slug: string;
+      displayName: string;
+      photoUrl: string;
+      bio: string;
+      hasTip: boolean;
+    }
+  | {
       kind: "concept";
       topic: string;
       concept: string;

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { TopicVideo } from "@/components/TopicVideo";
+import { DeckChrome, useDeckChromeVisible } from "@/components/DeckChrome";
+import { DeckSlideView } from "@/components/DeckSlideView";
 import type { LivePayload } from "@/lib/live";
 
 export function DeckApp({
@@ -14,6 +15,7 @@ export function DeckApp({
   surveyQrDataUrl,
   hostName,
   tipQrDataUrl,
+  sessionHref,
 }: {
   nightId: string;
   hostKey: string;
@@ -23,6 +25,7 @@ export function DeckApp({
   surveyQrDataUrl: string;
   hostName: string;
   tipQrDataUrl: string;
+  sessionHref: string;
 }) {
   const [live, setLive] = useState<LivePayload | null>(null);
   const [error, setError] = useState("");
@@ -33,6 +36,7 @@ export function DeckApp({
   const touchX = useRef<number | null>(null);
   const touchOnVideo = useRef(false);
   const prepKey = `twd-host-prep-${nightId}`;
+  const chromeVisible = useDeckChromeVisible();
 
   const hostQuery = hostKey ? `?k=${encodeURIComponent(hostKey)}` : "";
 
@@ -131,6 +135,7 @@ export function DeckApp({
   if (!live) {
     return (
       <div className="deck">
+        <DeckChrome sessionHref={sessionHref} visible />
         <div className="deck-stage">
           <p>{error || "Loading the deck…"}</p>
         </div>
@@ -180,6 +185,7 @@ export function DeckApp({
         void act(delta < 0 ? "next" : "back");
       }}
     >
+      <DeckChrome sessionHref={sessionHref} visible={chromeVisible || overlay} />
       <div className="deck-backdrop" aria-hidden="true">
         {stillUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -233,63 +239,13 @@ export function DeckApp({
           </div>
         ) : (
           <div className="deck-slide" key={`${slide.kind}-${live.slideIndex}`}>
-            {slide.kind === "video" ? (
-              <div className="deck-video">
-                <>
-                  <p className="deck-note">Today&apos;s host: {hostName || "Host announced soon"}</p>
-                  <TopicVideo
-                    youtubeUrl={slide.youtubeUrl}
-                    title={slide.topic}
-                    videoTitle={slide.videoTitle}
-                    channelName={slide.channelName}
-                    duration={slide.duration}
-                    variant="deck"
-                  />
-                </>
-              </div>
-            ) : null}
-
-            {slide.kind === "concept" ? (
-              <p className="pull-quote">{slide.concept}</p>
-            ) : null}
-
-            {slide.kind === "question" ? <p className="question">{slide.body}</p> : null}
-
-            {slide.kind === "cue" ? (
-              <div>
-                <p className="question">{slide.body}</p>
-                {remaining ? <p className="deck-note">{remaining}</p> : null}
-              </div>
-            ) : null}
-
-            {slide.kind === "close" ? (
-              <div className="qr-panel">
-                <div>
-                  <h1>Thanks for coming</h1>
-                  <p className="deck-note">
-                    A short survey is ready if you want to say how the session went.
-                  </p>
-                </div>
-                <div className="qr-codes">
-                  <div className="qr-item">
-                    <div className="qr-frame">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={surveyQr} alt="QR code for the survey" />
-                    </div>
-                    <p className="qr-caption">Survey</p>
-                  </div>
-                  {tipQrDataUrl ? (
-                    <div className="qr-item">
-                      <div className="qr-frame">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={tipQrDataUrl} alt="QR code to tip the host" />
-                      </div>
-                      <p className="qr-caption">Tip your host</p>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
+            <DeckSlideView
+              slide={slide}
+              hostName={hostName}
+              remaining={remaining}
+              surveyQr={surveyQr}
+              tipQrDataUrl={tipQrDataUrl}
+            />
           </div>
         )}
       </div>

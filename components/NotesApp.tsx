@@ -34,11 +34,13 @@ export function NotesApp({ nightId, hostKey }: { nightId: string; hostKey: strin
   const slideText =
     slide.kind === "video"
       ? slide.videoTitle || slide.topic
-      : slide.kind === "concept"
-        ? slide.topic
-        : slide.kind === "close"
-          ? "Close"
-          : slide.body;
+      : slide.kind === "host"
+        ? slide.displayName
+        : slide.kind === "concept"
+          ? slide.topic
+          : slide.kind === "close"
+            ? "Close"
+            : slide.body;
 
   return (
     <div className="stack">
