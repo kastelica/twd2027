@@ -10,7 +10,7 @@ export const metadata = {
 export default function HostPlaybookPage() {
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>Host playbook</h1>
           <p className="lede measure">

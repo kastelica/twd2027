@@ -11,7 +11,7 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>About</h1>
           <p className="lede measure">

@@ -12,7 +12,7 @@ export const metadata = {
 export default function ContactPage() {
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>Contact</h1>
           <p className="lede">Write to TWD HQ. We read every note.</p>

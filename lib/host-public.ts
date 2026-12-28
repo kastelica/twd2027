@@ -1,6 +1,6 @@
 import { requireSupabase } from "./db";
 import { newId, normalizeEmail } from "./ids";
-import { slugify } from "./slugs";
+import { publicHostSlug } from "./host-slug";
 import { sendTwdEmail } from "./mail";
 
 export type PublicHost = {
@@ -56,7 +56,7 @@ async function nightsHosted(personId: string): Promise<number> {
 }
 
 function fromRow(row: Record<string, unknown>, name: string, rating: { avg: number | null; count: number }, hosted: number): PublicHost {
-  const slug = String(row.slug ?? "") || slugify(name) || String(row.person_id);
+  const slug = publicHostSlug(String(row.slug ?? ""), name, String(row.person_id));
   return {
     person_id: String(row.person_id),
     slug,
@@ -93,22 +93,34 @@ export async function getHostByPersonId(personId: string | null | undefined): Pr
 }
 
 export async function getHostBySlug(slug: string): Promise<PublicHost | null> {
-  const { data, error } = await requireSupabase()
+  const wanted = slug.trim();
+  if (!wanted) return null;
+  const exact = await requireSupabase()
     .from("hosts")
     .select("person_id")
-    .eq("slug", slug)
+    .eq("slug", wanted)
     .maybeSingle();
+  throwIf(exact.error);
+  if (exact.data) return getHostByPersonId(String(exact.data.person_id));
+
+  const { data, error } = await requireSupabase()
+    .from("hosts")
+    .select("person_id, slug, people!hosts_person_id_fkey ( name )");
   throwIf(error);
-  if (!data) return null;
-  return getHostByPersonId(String(data.person_id));
+  const match = (data ?? []).find((row) => {
+    const person = Array.isArray(row.people) ? row.people[0] : row.people;
+    const name = String(person?.name ?? "");
+    return publicHostSlug(String(row.slug ?? ""), name, String(row.person_id)) === wanted;
+  });
+  if (!match) return null;
+  return getHostByPersonId(String(match.person_id));
 }
 
 export async function listPublicHosts(): Promise<PublicHost[]> {
   const { data, error } = await requireSupabase()
     .from("hosts")
     .select("person_id")
-    .eq("status", "active")
-    .neq("slug", "");
+    .eq("status", "active");
   throwIf(error);
   const hosts = await Promise.all((data ?? []).map((row) => getHostByPersonId(String(row.person_id))));
   return hosts.filter((host): host is PublicHost => Boolean(host?.slug));

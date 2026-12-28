@@ -28,7 +28,7 @@ export default async function HomePage() {
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap home-hero">
           <div className="stack">
             {featured ? (
@@ -163,7 +163,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="band band-ink">
+      <section className="band band-alt">
         <div className="wrap split">
           <h2>The nights so far</h2>
           <div className="stack measure">

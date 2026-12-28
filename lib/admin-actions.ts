@@ -21,6 +21,7 @@ import {
   listTopicItems,
   saveMember,
   saveNightRecord,
+  setNightHost,
   saveTopicItem,
   saveTopicRecord,
   saveVenueRecord,
@@ -321,11 +322,19 @@ export async function assignNightHost(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const hostPersonId = String(formData.get("host_person_id") ?? "") || null;
-  if (!id) return;
-  const existing = await getNightRecord(id);
-  if (!existing) return;
-  await saveNightRecord({ ...existing, host_person_id: hostPersonId });
+  if (!id) redirect("/admin/nights?error=host");
+  let saved: { slug: string } | null = null;
+  try {
+    saved = await setNightHost(id, hostPersonId);
+  } catch {
+    redirect("/admin/nights?error=host");
+  }
+  if (!saved) redirect("/admin/nights?error=host");
   revalidatePath("/admin/nights");
+  revalidatePath("/nights");
+  revalidatePath("/");
+  if (saved.slug) revalidatePath(`/nights/${saved.slug}`);
+  redirect("/admin/nights");
 }
 
 export async function saveCandidate(formData: FormData) {

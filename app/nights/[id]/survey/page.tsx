@@ -20,7 +20,7 @@ export default async function SurveyPage({
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap wrap-narrow stack">
           <h1>After the night</h1>
           <p className="lede">{night.title}</p>

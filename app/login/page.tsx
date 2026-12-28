@@ -10,7 +10,7 @@ export default async function LoginPage() {
   if (signedIn) redirect("/account");
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap wrap-narrow stack">
           <h1>Log in</h1>
           <p className="lede">Enter your email. We will send a sign-in link and a code.</p>

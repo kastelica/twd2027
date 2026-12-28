@@ -579,6 +579,22 @@ async function uniqueTopicSlug(topic: Topic): Promise<string> {
   return `${base}-${n}`;
 }
 
+export async function setNightHost(nightId: string, hostPersonId: string | null): Promise<{ slug: string } | null> {
+  return write("setNightHost", async () => {
+    const { data, error } = await requireSupabase()
+      .from("nights")
+      .update({ host_person_id: hostPersonId, updated_at: new Date().toISOString() })
+      .eq("id", nightId)
+      .select("id, slug, host_person_id")
+      .maybeSingle();
+    throwIf(error);
+    if (!data) return null;
+    const saved = (data.host_person_id as string | null) ?? null;
+    if (saved !== hostPersonId) return null;
+    return { slug: String(data.slug ?? "") };
+  });
+}
+
 export async function saveNightRecord(night: NightRecord): Promise<void> {
   return write("saveNightRecord", async () => {
     const client = requireSupabase();

@@ -38,7 +38,7 @@ export default async function HostDashboardPage({
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>{host?.display_name ?? "Host"}</h1>
         </div>

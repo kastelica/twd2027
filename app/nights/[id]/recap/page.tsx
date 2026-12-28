@@ -28,7 +28,7 @@ export default async function RecapPage({
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>Night recap</h1>
           <p className="lede">

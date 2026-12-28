@@ -17,7 +17,7 @@ export default async function CancelRsvpPage({
 
   return (
     <PublicShell>
-      <section className="band band-ink">
+      <section className="band">
         <div className="wrap stack">
           <h1>{night ? "RSVP canceled" : "That cancel link did not work"}</h1>
           <p className="lede measure">
